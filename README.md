@@ -6,28 +6,20 @@
 
 **English.** Codex Game Studios is a fork of [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios), reworked for game development in Codex. It includes 75 skills, three aliases, and 49 subagent roles for planning, prototyping, development, playtesting, and release.
 
-## Install from GitHub
+## Установка из GitHub · Install from GitHub
 
 ```powershell
 codex plugin marketplace add DaemonSharps/codex-game-studios
 codex plugin add codex-game-studios@codex-game-studios
 ```
 
-Open your game project in Codex and invoke `$game-studios-setup` to install the project-local helpers, references, and subagent roles. Start a new chat, then invoke `$next-step` or `$start`. Codex keeps the plugin in its managed cache. See the [marketplace setup guide](docs/codex-port.md#install-from-the-marketplace).
+**Русский.** Эти команды выполняются один раз в терминале. Для каждой игры настройка запускается отдельно из её папки в Codex через `$game-studios-setup`. После применения настройки новый чат и `$next-step` помогут проверить, что студия видит игру. [Инструкция по установке](docs/codex-port.md#установка-из-маркетплейса)
 
-## Get started from a clone
+**English.** Run these commands once in a terminal. In each game project, run `$game-studios-setup` from its own folder in Codex. After applying setup, start a new chat and run `$next-step` to check that the studio recognizes the game. [Installation guide](docs/codex-port.md#install-from-the-marketplace)
 
-1. Clone this repository into a new project folder.
-2. Open the folder in Codex Desktop or run Codex CLI from the repository root.
-3. Invoke `$prototype` with a game idea, or use `$start` for engine setup and guided onboarding. Use `$next-step` to see where an existing project stands.
+## Use a local clone as a template
 
-```text
-$prototype a puzzle game where shadows reveal paths the player can walk
-```
-
-Project skills live in `.agents/skills/`, roles in `.codex/agents/`, and optional project hooks in `.codex/hooks.json`. Workflows that rely on upstream helpers need Python 3.11+ and Bash. Windows users can use Git for Windows with Git Bash.
-
-See the [Codex workflow guide](docs/codex-port.md) for commands, requirements, and maintenance, and the [hook migration table](docs/codex-hooks.md) for event coverage. Retained source and templates are licensed under [MIT](LICENSE).
+The repository also works as a game project template when opened directly in Codex. See the [template instructions](docs/codex-port.md#use-the-repository-as-a-project-template) and the [hook migration table](docs/codex-hooks.md). Retained source and templates are licensed under [MIT](LICENSE).
 
 **The upstream Claude Code guide follows.** It documents the original template and its workflow meanings. In Codex, invoke skills with `$skill-name`, follow [AGENTS.md](AGENTS.md), and use the Codex guide for setup.
 
