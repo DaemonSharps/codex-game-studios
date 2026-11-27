@@ -1,5 +1,7 @@
 # Claude Code Game Studios -- Complete Workflow Guide
 
+[Сценарии Codex](../RU/workflows.md) · [Codex workflows](../EN/workflows.md)
+
 > **How to go from zero to a shipped game using the Agent Architecture.**
 >
 > This guide walks you through every phase of game development using the

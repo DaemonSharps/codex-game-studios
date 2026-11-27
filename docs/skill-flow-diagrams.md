@@ -1,5 +1,7 @@
 # Skill Flow Diagrams
 
+[Схемы Codex](../RU/workflow-diagrams.md) · [Codex workflow diagrams](../EN/workflow-diagrams.md)
+
 Visual maps of how skills chain together across the 7 development phases.
 These show what runs before and after each skill, and what artifacts flow between them.
 
