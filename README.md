@@ -1,21 +1,22 @@
-<p align="center">
-  <h1 align="center">Claude Code Game Studios</h1>
-  <p align="center">
-    Describe a game. Claude Code asks a few questions, writes a one-page brief,
-    and builds a playable browser game from it.
-    <br />
-    Then you change it, grow it and finish it, one step at a time.
-  </p>
-</p>
+# Codex Game Studios
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Built for Claude Code"></a>
-  <a href="https://www.buymeacoffee.com/donchitos3"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20this%20project-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
-  <a href="https://github.com/sponsors/Donchitos"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Support%20this%20project-ea4aaa?logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"></a>
-</p>
+Codex Game Studios is a fork of [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) for building original games with Codex. It includes 75 workflows, three compatibility aliases, and 49 studio roles for planning, design, implementation, playtesting, and release.
 
----
+## Get started in Codex
+
+1. Clone this repository into a new project folder.
+2. Open the folder in Codex Desktop or run Codex CLI from the repository root.
+3. Invoke `$prototype` with a game idea, or use `$start` for engine setup and guided onboarding. Use `$next-step` to see where an existing project stands.
+
+```text
+$prototype a puzzle game where shadows reveal paths the player can walk
+```
+
+Project skills live in `.agents/skills/`, roles in `.codex/agents/`, and optional project hooks in `.codex/hooks.json`. Workflows that rely on upstream helpers need Python 3.11+ and Bash. Windows users can use Git for Windows with Git Bash.
+
+See the [Codex workflow guide](docs/codex-port.md) for commands, requirements, and maintenance, and the [hook migration table](docs/codex-hooks.md) for event coverage. Retained source and templates are licensed under [MIT](LICENSE).
+
+**The upstream Claude Code guide follows.** It documents the original template and its workflow meanings. In Codex, invoke skills with `$skill-name`, follow [AGENTS.md](AGENTS.md), and use the Codex guide for setup.
 
 ## Make me a game
 
