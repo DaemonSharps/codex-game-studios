@@ -1,5 +1,20 @@
 # Using Game Studios in Codex
 
+## Install from the marketplace
+
+```powershell
+codex plugin marketplace add DaemonSharps/codex-game-studios
+codex plugin add codex-game-studios@codex-game-studios
+```
+
+1. Open your game folder as a Codex project and invoke `$game-studios-setup` to preview the project setup. Ask it to apply the setup to that folder when ready.
+2. Open the game as a trusted local project and start a new chat to load its subagent roles. Invoke `$next-step` to see the project status, or use `$start` to configure the game.
+3. After upgrading the plugin, invoke `$game-studios-setup` again to refresh the project runtime.
+
+The plugin supplies the skills from the Codex cache. Setup copies the shared scripts, templates, and native roles into the game project. It keeps existing `AGENTS.md`, engine settings, and game files. Future setup runs update previously installed files whose content still matches the recorded version. If a managed path contains a different file, setup reports the path before making changes. Ask for `--with-hooks` if you want the project hooks, then review them in Codex.
+
+## Use the repository as a project template
+
 Open a clone of `codex-game-studios` as a project in Codex Desktop, or start Codex CLI in the repository root. Codex discovers `.agents/skills/` and custom roles in `.codex/agents/`. Use `$prototype`, `$start`, `$next-step`, or select a skill in the skill picker. Give the skill its options, files, or engine in the same message.
 
 ## How to run a workflow

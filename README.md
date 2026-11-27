@@ -6,7 +6,16 @@
 
 **English.** Codex Game Studios is a fork of [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios), reworked for game development in Codex. It includes 75 skills, three aliases, and 49 subagent roles for planning, prototyping, development, playtesting, and release.
 
-## Get started in Codex
+## Install from GitHub
+
+```powershell
+codex plugin marketplace add DaemonSharps/codex-game-studios
+codex plugin add codex-game-studios@codex-game-studios
+```
+
+Open your game project in Codex and invoke `$game-studios-setup` to install the project-local helpers, references, and subagent roles. Start a new chat, then invoke `$next-step` or `$start`. Codex keeps the plugin in its managed cache. See the [marketplace setup guide](docs/codex-port.md#install-from-the-marketplace).
+
+## Get started from a clone
 
 1. Clone this repository into a new project folder.
 2. Open the folder in Codex Desktop or run Codex CLI from the repository root.

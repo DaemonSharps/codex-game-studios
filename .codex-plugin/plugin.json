@@ -1,0 +1,15 @@
+{
+  "name": "codex-game-studios",
+  "version": "0.1.0",
+  "description": "Game development workflows for Codex, from prototype to playtest and release.",
+  "repository": "https://github.com/DaemonSharps/codex-game-studios",
+  "license": "MIT",
+  "skills": "./.agents/skills/",
+  "onboardingSkill": "./.agents/skills/game-studios-setup/SKILL.md",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "Codex Game Studios",
+    "shortDescription": "Plan, build, and playtest games in Codex",
+    "category": "Development"
+  }
+}
