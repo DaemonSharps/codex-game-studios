@@ -1,6 +1,10 @@
 # Codex Game Studios
 
-Codex Game Studios is a fork of [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) for building original games with Codex. It includes 75 workflows, three compatibility aliases, and 49 studio roles for planning, design, implementation, playtesting, and release.
+## О проекте · About
+
+**Русский.** Codex Game Studios — форк [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) для создания оригинальных игр в Codex. В нём 75 скиллов, три алиаса и 49 ролей субагентов для планирования, прототипирования, разработки, плейтестов и выпуска.
+
+**English.** Codex Game Studios is a fork of [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) for building original games in Codex. It includes 75 skills, three aliases, and 49 subagent roles for planning, prototyping, development, playtesting, and release.
 
 ## Get started in Codex
 
