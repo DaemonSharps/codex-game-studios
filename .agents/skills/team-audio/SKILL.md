@@ -6,9 +6,9 @@ description: "Orchestrate the audio team — audio-director, sound-designer, tec
 ## Codex invocation and environment
 
 Invoke this workflow as `$team-audio`. Treat any text following the skill name as its arguments (expected form: `[feature or area to design audio for] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,team.size`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,team.size`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Team Audio
 
 If no argument is provided, output usage guidance and exit without spawning any agents:
@@ -24,12 +24,11 @@ In `guided` mode the pipeline advances automatically unless a step is BLOCKED;
 in `autonomous` mode it runs end to end, recording each step outcome via
 `log_decision`. Decisions in `automation_always_ask` categories
 (`is_always_ask_category` helper) always prompt regardless of mode. See
-`.claude/docs/automation-modes.md`.
+`.codex/game-studios/docs/automation-modes.md`.
 
 ## Phase 0: Resolve Config
 
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+Apply `--review` to override the resolved `review_mode`.
 
 `review_mode` sets director-gate depth, and this pipeline has no director gate:
 no phase below spawns CD-, TD-, PR- or AD-PHASE-GATE, at any `review_mode`. Its
@@ -37,7 +36,7 @@ phase gates are the pipeline's own decision points (defined under `team.size`
 below), and the agents that work at them are team members, not director gates.
 
 `automation` drives the Decision Points note above. See the Decision Points note above and
-`.claude/docs/automation-modes.md` for how each mode changes pipeline behavior.
+`.codex/game-studios/docs/automation-modes.md` for how each mode changes pipeline behavior.
 
 **`team.size`**: which agents are active (orthogonal to review_mode gate-depth and workflow docs).
 - **`individual`** (default): `sound-designer` only. Other agents consulted via the sound-designer, not spawned separately.
@@ -119,7 +118,7 @@ the "Save to" step uses. One file per agent, so parallel steps never share one:
 These are working drafts; the durable record is the audio design document you
 compile from them.
 
-> **Why this does not violate the Collaboration Protocol.** `CLAUDE.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `ask the user` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
+> **Why this does not violate the Collaboration Protocol.** `AGENTS.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `ask the user` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
 
 3. **Orchestrate the audio team** in sequence:
 
@@ -160,7 +159,7 @@ Spawn the `technical-artist` agent to:
 - Plan streaming vs preloaded asset strategy
 - Design any audio-reactive visual effects
 
-Spawn the **primary engine specialist** in parallel (`<engine>-specialist` derived from `engine.name` — Godot→`godot-specialist`, Unity→`unity-specialist`, Unreal→`unreal-specialist`, Web→`lead-programmer`; fall back to the Primary line of `## Engine Specialists` in `.claude/docs/technical-preferences.md`) to validate the integration approach:
+Spawn the **primary engine specialist** in parallel (`<engine>-specialist` derived from `engine.name` — Godot→`godot-specialist`, Unity→`unity-specialist`, Unreal→`unreal-specialist`, Web→`lead-programmer`; fall back to the Primary line of `## Engine Specialists` in `.codex/game-studios/docs/technical-preferences.md`) to validate the integration approach:
 - Is the proposed audio middleware integration idiomatic for the engine? (e.g., Godot's built-in AudioStreamPlayer vs FMOD, Unity's Audio Mixer vs Wwise, Unreal's MetaSounds vs FMOD)
 - Any engine-specific audio node/component patterns that should be used?
 - Known audio system changes in the pinned engine version that affect the integration plan?
@@ -227,7 +226,7 @@ document**: the orchestrator already holds every input, so it compiles and write
 - Run `$asset-audit` after audio assets are created to verify naming and format compliance.
 - If there was no sound bible, create one before the next audio pass: ask the
   `audio-director` agent to draft `design/audio/sound-bible.md` from
-  `.claude/docs/templates/sound-bible.md`, starting from this run's Step 1
+  `.codex/game-studios/docs/templates/sound-bible.md`, starting from this run's Step 1
   direction (it asks before writing under `design/`).
 
 ## Error Recovery Protocol
@@ -242,7 +241,7 @@ usually still there.
 
 If any spawned agent returns BLOCKED, errors, or cannot complete: **surface it
 immediately, don't proceed past a dependency it blocks, and always produce a
-partial report.** A skipped agent's section stays a named gap — never fill it with content of your own. Full procedure: `.claude/docs/error-recovery-protocol.md`.
+partial report.** A skipped agent's section stays a named gap — never fill it with content of your own. Full procedure: `.codex/game-studios/docs/error-recovery-protocol.md`.
 
 Common blockers:
 - Input file missing (story not found, GDD absent) → redirect to the skill that creates it

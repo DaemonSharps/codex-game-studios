@@ -6,16 +6,15 @@ description: "Pre-release checklist — build verification, certification requir
 ## Codex invocation and environment
 
 Invoke this workflow as `$release-checklist`. Treat any text following the skill name as its arguments (expected form: `[platform: pc|console|mobile|all]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys rigor,workflow,project.stage,cert_tier,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys rigor,workflow,project.stage,cert_tier,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
-Resolved above — use as-is. No block → defaults in `.claude/docs/config-resolution.md`.
 
 # Release Checklist
 
@@ -34,7 +33,7 @@ trains the reader to skip the list, which defeats the gate:
   decision, unset is a missing one, and they must not produce the same output.
   Branch on the **four values this key takes** — `none | itch | steam | console` —
   and not on platform names. The full requirement table is the `## platform.cert_tier`
-  section of `.claude/docs/effects-map.md` — read **only that section** (Grep its
+  section of `.codex/game-studios/docs/effects-map.md` — read **only that section** (Grep its
   heading, then a bounded Read); the file as a whole is not a runtime input.
   - `none` — **emit no certification section at all.** Internal release, alpha or
     jam game. Say the section was omitted and why; do not leave it blank.
@@ -77,7 +76,7 @@ certification track.
 
 ## Phase 2: Load Project Context
 
-- Read `CLAUDE.md` for project context, version information, and platform targets.
+- Read `AGENTS.md` for project context, version information, and platform targets.
 - Read the current milestone from `production/milestones/` to understand what features and content should be included in this release.
 - Read the open bugs from `production/qa/bugs/`: grep the `**Severity**` and `**Status**` lines of `production/qa/bugs/*.md`, as `$bug-triage` does. A bug is open unless its Status is `Closed` or `Verified Fixed`. The bug items use the thresholds `$gate-check release` applies for the resolved `workflow`: at `full` an open S1, S2 or S3 bug fails its item; at `standard` and `minimal` only an open S1 does, and an open S2 or S3 is listed in the Rationale as a risk. Each failing bug is named in the Rationale as a blocking item. **No bug files in `production/qa/bugs/`** → the bug items read `NOT ASSESSED — no bug records` — never zero and never ticked, since an absent record and a clean one must not produce the same checklist; bugs are filed with `$bug-report`.
 
@@ -90,7 +89,7 @@ certification track.
 > and on a release gate those are opposite findings. Report
 > `scanned [N] source files: [M] TODO, [M] FIXME, [M] HACK` — or, when the code
 > root (`src/`, `Assets/` or `Source/`; resolve per
-> `.claude/docs/code-root-resolution.md`) is unresolved,
+> `.codex/game-studios/docs/code-root-resolution.md`) is unresolved,
 > **`NOT ASSESSED — code root unresolved`**, and when it is absent or holds no
 > source files, **`NOT ASSESSED — no source files found to scan`**. A bare `0` is
 > not a result.

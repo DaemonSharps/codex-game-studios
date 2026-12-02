@@ -6,11 +6,12 @@ description: "Author the architecture blueprint before code is written. Validate
 ## Codex invocation and environment
 
 Invoke this workflow as `$create-architecture`. Treat any text following the skill name as its arguments (expected form: `[focus-area: full | layers | data-flow | api-boundaries | adr-audit] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow,docs.density`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow,docs.density`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Apply `--review` to override the resolved `review_mode`.
 
 # Create Architecture
 
@@ -21,9 +22,9 @@ It sits between design and implementation, and must exist before sprint planning
 **Distinct from `$architecture-decision`**: ADRs record individual point decisions.
 This skill creates the whole-system blueprint that gives ADRs their context.
 
-See `.claude/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.claude/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
+See `.codex/game-studios/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.codex/game-studios/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -34,7 +35,7 @@ no essays; `balanced` = diagrams + paragraph explanations of layer choices
 (`rigor: standard`); `thorough` = full prose with rationale, trade-offs, and alternatives
 considered per layer. Apply it to every section you author.
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`):
+**`workflow`** (see `.codex/game-studios/docs/workflow-modes.md`):
 - `full` — full architecture: all layers, module ownership, data flow, API
   boundaries, full ADR audit.
 - `standard` — simplified: system layer map + critical ADR list only.
@@ -88,7 +89,7 @@ considered per layer. Apply it to every section you author.
 ## Collaborative Protocol
 
 **Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
+`autonomous` modes, see `.codex/game-studios/docs/automation-modes.md` — the rules below
 describe what collaborative mode requires, not universal behavior.
 
 This skill follows the collaborative design principle at every phase:

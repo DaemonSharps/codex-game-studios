@@ -8,7 +8,7 @@
 1. **Read engine config**:
    - Read `engine.name` from `project.yaml`; if that key is absent or empty
      (including when `project.yaml` has no `engine:` block), fall back to the
-     `Engine:` value in `.claude/docs/technical-preferences.md`.
+     `Engine:` value in `.codex/game-studios/docs/technical-preferences.md`.
    - If neither source yields a configured engine (project.yaml `engine.name`
      absent/empty and technical-preferences.md shows `[TO BE CONFIGURED]` or is
      missing), stop:
@@ -22,7 +22,7 @@
      `Assets/Tests/EditMode/` (Unity) or `Source/*/Private/Tests/` (Unreal) or
      `package.json` and `playwright.config.ts` (Web) for
      engine-specific artifacts. These are the **test roots** in
-     `.claude/docs/directory-structure.md`; tests anywhere else are never compiled
+     `.codex/game-studios/docs/directory-structure.md`; tests anywhere else are never compiled
      on Unity or Unreal.
 
 3. **Report findings**:

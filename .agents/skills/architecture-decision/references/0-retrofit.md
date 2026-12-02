@@ -10,8 +10,7 @@
 Enter **retrofit mode**:
 
 1. Read the existing ADR file completely. This step needs the whole ADR: read it
-   in ranges by its headings (found with the Grep tool: pattern `^#`, content
-   mode), since a whole-file Read over 40 KB is refused.
+   in ranges by its headings (found with `rg -n '^#' <file>`, to keep large documents manageable.
 2. Identify which template sections are present by scanning headings:
    - `## Status` — **BLOCKING if missing**: `$story-readiness` cannot check ADR acceptance
    - `## ADR Dependencies` — HIGH if missing: dependency ordering breaks
@@ -55,7 +54,7 @@ Enter **retrofit mode**:
      and add the row under **Domain**. It adds a row and changes none.
    - For **GDD Requirements Addressed**: ask — "Which GDD systems motivated this decision?
      What specific requirement in each GDD does this ADR address?"
-   - Append each missing section to the ADR file using the Edit tool.
+   - Append each missing section to the ADR file using a targeted edit.
    - For **Date** (counted only when there is no `## Last Verified`): append
      `## Date` with today's date — even when it is the only missing section, the
      case `$dev-story` sends you here for — and say that it records the retrofit,

@@ -60,17 +60,17 @@ and read only those line ranges using available file-reading tools.
    ```
    rg -n -- '^## ' 'docs/architecture/[adr-file].md'
    ```
-2. **Under ~40KB** (`Bash: wc -c "docs/architecture/[adr-file].md"`) — one full
+2. **Under ~40KB** (`wc -c "docs/architecture/[adr-file].md"`) — one full
    `Read` is fine; per-call overhead exceeds the savings from bounded reads at
    this size.
 3. **~40KB or larger** — bounded-read only `## Context`, `## Decision`, and
    `## Consequences` (the sections that carry reasoning, not just facts) via
-   `Read(offset, limit)` from the heading map.
+   a targeted file read from the heading map.
 
 Read GDDs the same way `$design-system` Step 2b does: only GDDs the registry
 or the ADR list names as directly relevant, and only their `## Dependencies`,
 `## Formulas`, and `## Edge Cases` sections
-(`Grep pattern="^## (Dependencies|Formulas|Edge Cases)" ... -A 40`) — never a
+(`rg -n -A 40 -- '^## (Dependencies|Formulas|Edge Cases)' .`) — never a
 speculative full read of `design/gdd/*.md` looking for anything that might
 relate.
 

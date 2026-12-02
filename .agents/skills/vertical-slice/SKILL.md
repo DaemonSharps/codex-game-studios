@@ -6,11 +6,11 @@ description: "Pre-production validation — end-to-end build to confirm the full
 ## Codex invocation and environment
 
 Invoke this workflow as `$vertical-slice`. Treat any text following the skill name as its arguments (expected form: `[--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
-block → defaults in `.claude/docs/config-resolution.md`.
+block → defaults in `.codex/game-studios/docs/config-resolution.md`.
 
 # Vertical Slice
 
@@ -44,17 +44,17 @@ whether the core idea is worth designing, run `$prototype` (concept prototype) i
 ## Phase 1: Resolve Review Mode and Load Context
 
 
-See `.claude/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.claude/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
+See `.codex/game-studios/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.codex/game-studios/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
 
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
 Read the following files to understand the full design intent. Read each GDD, ADR
 and the control manifest by section: find the headings you need with
 `rg -n '^#' <file>` and read only those line ranges using available file-reading tools.
-- `CLAUDE.md` — tech stack and engine
+- `AGENTS.md` — tech stack and engine
 - `design/gdd/game-concept.md` — core fantasy and game pillars (or
   `design/game-brief.md`, the one-page brief that replaces it at `rigor: minimal` —
   pitch, core loop and "what they feel" line; it has no pillars)
@@ -137,7 +137,7 @@ files) are exempt.
 
 **Quality standards** — higher than concept prototype, not full production:
 - Follow architecture layers from `docs/architecture/control-manifest.md`
-- Naming conventions — `naming.*` from `project.yaml`; for any key absent or empty (including when `project.yaml` has no `naming` block), from `.claude/docs/technical-preferences.md`
+- Naming conventions — `naming.*` from `project.yaml`; for any key absent or empty (including when `project.yaml` has no `naming` block), from `.codex/game-studios/docs/technical-preferences.md`
 - No hardcoded gameplay values — use constants or config files
 - Basic error handling on critical paths
 - Placeholder art acceptable; representative art preferred
@@ -258,7 +258,7 @@ This is the most honest data you will ever have about your production rate. Do n
 skip it. It feeds directly into sprint planning (at `workflow: minimal`, which has
 no sprints, into the brief's build order).
 
-Read `.claude/docs/templates/vertical-slice-report.md` to get the report structure.
+Read `.codex/game-studios/docs/templates/vertical-slice-report.md` to get the report structure.
 If the template file is not found, use this fallback structure:
 - `## Vertical Slice Report — [Game Title] — [Date]`
 - `### Executive Summary` (PROCEED / PIVOT / KILL / NOT ASSESSED verdict + 2-sentence rationale)
@@ -294,8 +294,8 @@ the project — cross-reference it with sprint estimates.
 **Review mode check:**
 - `solo` → skip. Note: "CD-PLAYTEST skipped — Solo mode."
 - `lean` → skip (not a PHASE-GATE). Note: "CD-PLAYTEST skipped — Lean mode."
-- `full` → spawn `creative-director` via `Agent` using gate **CD-PLAYTEST**
-  (`.claude/docs/director-gates/cd-playtest.md`) — unless the slice's verdict is
+- `full` → spawn `creative-director` using gate **CD-PLAYTEST**
+  (`.codex/game-studios/docs/director-gates/cd-playtest.md`) — unless the slice's verdict is
   NOT ASSESSED: with no playthrough there is nothing to review, so note
   "CD-PLAYTEST skipped — the slice has not been played yet."
 
@@ -315,7 +315,7 @@ CONCERNS or REJECT. Apply it to the recommendation:
   stand. Use `ask the user` to ask the user to choose `PIVOT` or `KILL`, and run
   Phase 8 for that choice. A PIVOT or KILL recommendation stands.
 - **NOT ASSESSED** [missing input] → the director made no judgement, so it neither
-  backs nor overturns the recommendation (`.claude/docs/director-gates.md`): name
+  backs nor overturns the recommendation (`.codex/game-studios/docs/director-gates.md`): name
   what was missing, then supply it and re-run the gate, or record
   `CD-PLAYTEST: NOT ASSESSED — [input]` in the report.
 

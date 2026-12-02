@@ -6,15 +6,13 @@ description: "Performance profiling — find bottlenecks, measure against budget
 ## Codex invocation and environment
 
 Invoke this workflow as `$perf-profile`. Treat any text following the skill name as its arguments (expected form: `[system-name or 'full']`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys performance.enforce,automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is. No block → defaults in
-`.claude/docs/config-resolution.md`.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys performance.enforce,automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 
 # Performance Profile
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -88,17 +86,14 @@ python scripts/codex/studio.py helper yaml-helper.sh get_effective_yaml_key perf
 python scripts/codex/studio.py helper yaml-helper.sh get_effective_yaml_key performance.memory_ceiling_mb
 ```
 
-Run each line as its own plain command, one key per call: the helper moves to
-the project root itself, so it works when the session was started in a
-subfolder, and this skill pre-approves that form only (a `source` or `cd ... &&`
-wrapper asks the user every time). Empty output means that budget is not set.
+Run the commands from the game root, one key per call. Empty output means that budget is unset.
 
 > **Resolve these budgets from `project.yaml`, not from prose.** Phase 0 above
 > states these four budgets "are profiled the same way at every level". A user
 > who set `performance.target_framerate: 60` in `project.yaml` has it ignored if
-> the budget is read from design docs or CLAUDE.md instead.
+> the budget is read from design docs or AGENTS.md instead.
 
-Then fall back to design docs or CLAUDE.md for anything config does not carry:
+Then fall back to design docs or AGENTS.md for anything config does not carry:
 
 - Target FPS (e.g., 60fps = 16.67ms frame budget)
 - Memory budget (total and per-system)

@@ -6,9 +6,9 @@ description: "Scan GDDs against the entity registry for cross-document conflicts
 ## Codex invocation and environment
 
 Invoke this workflow as `$consistency-check`. Treat any text following the skill name as its arguments (expected form: `[full | since-last-review | entity:<name> | item:<name>]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Consistency Check
 
 Detects cross-document inconsistencies by comparing all GDDs against the
@@ -30,11 +30,11 @@ catches too late.
 
 ---
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`), applied per GDD at its
+**`workflow`** (see `.codex/game-studios/docs/workflow-modes.md`), applied per GDD at its
 **effective** tier — the `system_overrides` row for that GDD's system (its
 filename stem) when the block lists one, else the project value:
 - `full` — full entity-registry cross-check against all GDD sections.
@@ -54,7 +54,7 @@ filename stem) when the block lists one, else the project value:
 **Load the registry:**
 
 ```
-Read path="design/registry/entities.yaml"
+cat design/registry/entities.yaml
 ```
 
 If the file does not exist or has no entries:
@@ -86,7 +86,7 @@ nothing, and that is not a PASS.
 ## Phase 2: Locate In-Scope GDDs
 
 ```
-Glob pattern="design/gdd/*.md"
+rg --files --hidden -g 'design/gdd/*.md'
 ```
 
 Exclude the docs that live in `design/gdd/` but are not system GDDs:
@@ -109,7 +109,7 @@ A scan of nothing finds no conflicts, and that is not a PASS.
 
 ---
 
-## Phase 3: Grep-First Conflict Scan
+## Phase 3: Search for potential conflicts
 
 For each registered entry, grep every in-scope GDD for the entry's name.
 Do NOT do full reads — extract only the matching lines and their immediate
@@ -189,7 +189,7 @@ For each conflict found in Phase 3, do a targeted full-section read of the
 conflicting GDD to get precise context:
 
 ```
-Read path="design/gdd/[conflicting_gdd].md"
+cat 'design/gdd/[conflicting_gdd].md'
 ```
 (Or use Grep with wider context if the file is large)
 
@@ -327,7 +327,7 @@ If `docs/consistency-failures.md` does not exist, create it with this header bef
 ```markdown
 # Consistency Failure Log
 
-<!-- Auto-maintained by /consistency-check. Do not edit manually. -->
+<!-- Auto-maintained by $consistency-check. Do not edit manually. -->
 <!-- One entry per detected conflict, in chronological order. -->
 
 | Date | GDD A | GDD B | Conflict Type | Status |

@@ -2,7 +2,7 @@
 
 [English](EN/README.md)
 
-Codex Game Studios — адаптация Claude Code Game Studios для разработки игр в Codex. В комплекте 75 скиллов студии, три алиаса, скилл настройки проекта и 49 ролей субагентов. Студия охватывает путь от идеи и браузерного прототипа до разработки, плейтестов и выпуска. [Исходный репозиторий Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios)
+Codex Game Studios — плагин для разработки игр в Codex. В комплекте 75 скиллов студии, три алиаса, скилл настройки проекта и 49 ролей субагентов. Студия охватывает путь от идеи и браузерного прототипа до разработки, плейтестов и выпуска.
 
 <a id="install-from-github"></a>
 <a id="установка-из-github--install-from-github"></a>
@@ -34,7 +34,7 @@ codex plugin add codex-game-studios@codex-game-studios
 
 ## Настройки проекта
 
-`project.yaml` хранит настройки проекта, а `project.local.yaml` — личные переопределения. [Настройки и скрипты](RU/workflows.md#настройки-проекта-и-скрипты)
+`project.yaml` хранит настройки игры, а `project.local.yaml` — личные переопределения. Справочники движков поставляются с плагином. Игра хранит только свои страницы в `.game-studios/engine-reference/`. [Настройки и скрипты](RU/workflows.md#настройки-проекта-и-скрипты)
 
 ## Документация
 
@@ -46,4 +46,4 @@ codex plugin add codex-game-studios@codex-game-studios
 
 ## Лицензия
 
-Исходный шаблон и его адаптация распространяются по лицензии MIT. [Текст лицензии](LICENSE)
+Студия распространяется по лицензии MIT. [Текст лицензии](LICENSE)

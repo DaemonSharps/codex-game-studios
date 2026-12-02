@@ -6,12 +6,12 @@ description: "Quality review of test files and evidence — goes beyond existenc
 ## Codex invocation and environment
 
 Invoke this workflow as `$test-evidence-review`. Treat any text following the skill name as its arguments (expected form: `[story-path | sprint | system-name]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,testing.strict`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,testing.strict`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -27,7 +27,7 @@ item here is one that would stop `$story-done`:
   block (Logic→`logic`, Integration→`integration`, Visual/Feel→`visual`,
   UI→`ui`, Config/Data→`config`): `true` → BLOCKING, `false` → ADVISORY, `unset`
   → a plain-boolean `testing.strict: true|false` (legacy form) applies to every
-  type; else the Default Gate Level in `.claude/docs/coding-standards.md`
+  type; else the Default Gate Level in `.codex/game-studios/docs/coding-standards.md`
   (BLOCKING for Logic, Integration, Visual/Feel and UI; ADVISORY for
   Config/Data). Every "BLOCKING" below means that story type's gate level.
 
@@ -111,9 +111,9 @@ it. Fall back to searching only when no path is stated or it is not found:
 
 **Logic stories**: search the engine's unit-test root — `tests/unit/[system]/`
 (Godot), `Assets/Tests/EditMode/` (Unity), `Source/<Module>/Private/Tests/`
-(Unreal); see `.claude/docs/directory-structure.md` — for a file whose name
+(Unreal); see `.codex/game-studios/docs/directory-structure.md` — for a file whose name
 contains the story slug or its system. Test files are named per
-`.claude/rules/test-standards.md`, not necessarily `[story-slug]_test.*`.
+`.codex/game-studios/rules/test-standards.md`, not necessarily `[story-slug]_test.*`.
 
 **Integration stories**: the same, under the integration root (`tests/integration/[system]/`,
 `Assets/Tests/PlayMode/`, or Unreal's test root)
@@ -162,7 +162,7 @@ Heuristics:
 ### Naming quality
 
 Test function names should describe: the scenario + the expected result.
-Pattern per engine (`.claude/rules/test-standards.md`): Godot
+Pattern per engine (`.codex/game-studios/rules/test-standards.md`): Godot
 `test_[scenario]_[expected]`, Unity `[Scenario]_[Expected]`, Unreal
 `<Project>.[System].[Scenario]`.
 
@@ -198,7 +198,7 @@ Missing criteria mean a criterion was never verified.
 ### Sign-off completeness
 
 What closes the story follows the evidence table in
-`.claude/docs/coding-standards.md` — the same rule `$story-done` applies, at every
+`.codex/game-studios/docs/coding-standards.md` — the same rule `$story-done` applies, at every
 `qa.level`:
 - **Visual/Feel**: the evidence doc (from the test-evidence template) must have
   every sign-off row `[x] Approved`. A blank or missing row is INCOMPLETE.
@@ -251,7 +251,7 @@ For each story, assign a verdict:
 > at all. Use `NOT ASSESSED` when:
 >
 > - the story's **type cannot be determined**, so the required evidence is
->   unknown (the type→evidence mapping in `.claude/docs/coding-standards.md` is
+>   unknown (the type→evidence mapping in `.codex/game-studios/docs/coding-standards.md` is
 >   what makes any other verdict meaningful);
 > - the evidence path is named but **unreadable or outside this run's scope**;
 > - the story file itself could not be parsed.

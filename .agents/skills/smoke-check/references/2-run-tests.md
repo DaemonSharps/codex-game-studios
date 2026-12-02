@@ -111,7 +111,7 @@ nothing changed; a failed build is a FAIL.
 **Pick the commands for this machine** with `uname -s`: `Linux` → Linux,
 `Darwin` → macOS, anything else (`MINGW*`, `MSYS*`, `CYGWIN*`) → Windows. The
 Windows forms below were run on UE 5.7; the Linux and macOS forms come from
-Epic's documentation — `docs/engine-reference/unreal/current-best-practices.md`,
+Epic's documentation — `$setup-engine reference unreal current-best-practices.md`,
 "Command Line", has them with their sources. On Windows use
 `UnrealBuildTool.exe`, not `Build.bat`: run from bash, `Build.bat` fails on an
 engine path with spaces.
@@ -188,7 +188,7 @@ cannot tell a run of zero tests from a full one, so say so in the report;
 
 **Unknown engine / not configured:**
 "Engine not configured in `project.yaml` or
-`.claude/docs/technical-preferences.md`. Run `$setup-engine` to specify the
+`.codex/game-studios/docs/technical-preferences.md`. Run `$setup-engine` to specify the
 engine, then re-run `$smoke-check`."
 
 **If the test runner is not available in this environment** (no editor

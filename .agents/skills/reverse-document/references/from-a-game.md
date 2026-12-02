@@ -4,7 +4,7 @@
 > resolved and the rules under its later headings still apply here.
 
 Reads a browser game someone already made (one `.html` file, or a folder with `index.html`) and
-writes its brief, the 1.3.0 one-page shape (`.claude/docs/templates/game-brief.md`), with the
+writes its brief, the 1.3.0 one-page shape (`.codex/game-studios/docs/templates/game-brief.md`), with the
 Features it has marked built, so the next story is new work and never a rebuild. It says what it
 could not read, by name, instead of guessing. Run as `$reverse-document brief <file or folder>`,
 or read by `$prototype`'s door (One-shot 0) for a game it just brought in.

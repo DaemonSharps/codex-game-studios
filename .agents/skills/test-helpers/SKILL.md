@@ -6,12 +6,14 @@ description: "Generate engine-specific test helper libraries — assertion utili
 ## Codex invocation and environment
 
 Invoke this workflow as `$test-helpers`. Treat any text following the skill name as its arguments (expected form: `[system-name | all | scaffold]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -23,7 +25,7 @@ and assertion patterns are abstracted into helpers. This skill generates a
 and systems — so every developer writes less boilerplate and more assertions.
 
 **Output:** engine-specific helper files in the engine's **helper root** —
-the only place its test runner compiles them (`.claude/docs/directory-structure.md`):
+the only place its test runner compiles them (`.codex/game-studios/docs/directory-structure.md`):
 
 | Engine | Helper root |
 |---|---|
@@ -84,7 +86,7 @@ extend the suite.
 
 ## 2. Detect Engine and Language
 
-Read from `project.yaml` first, falling back to `.claude/docs/technical-preferences.md` for any key that is absent or empty:
+Read from `project.yaml` first, falling back to `.codex/game-studios/docs/technical-preferences.md` for any key that is absent or empty:
 - `engine.name` (else the `Engine:` value)
 - `engine.language` (else the `Language:` value)
 - `testing.framework` (else `Framework:` from the Testing section)
@@ -99,9 +101,9 @@ Scan the engine's test root for patterns already in use (Godot `tests/`, Unity
 `Assets/Tests/`, Unreal `Source/<Module>/Private/Tests/`):
 
 ```
-Glob pattern="tests/**/*_test.*"                  (Godot)
-Glob pattern="Assets/Tests/**/*Tests.cs"          (Unity)
-Glob pattern="Source/*/Private/Tests/**/*.cpp"    (Unreal)
+rg --files --hidden -g 'tests/**/*_test.*'   # Godot
+rg --files --hidden -g 'Assets/Tests/**/*Tests.cs'   # Unity
+rg --files --hidden -g 'Source/*/Private/Tests/**/*.cpp'   # Unreal
 ```
 
 For a representative sample (up to 5 files), read the test files and extract:
@@ -116,8 +118,7 @@ generic template.
 Also read:
 - `design/gdd/systems-index.md` — to know which systems exist
 - In-scope GDD(s) — to understand what data types and values need testing. Read
-  them by section: find the headings you need with the Grep tool (pattern `^#`,
-  content mode) and read only those line ranges using available file-reading tools.
+  them by section: find the headings you need with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools.
 - `docs/architecture/tr-registry.yaml` — to map requirements to tested systems
 
 ---
@@ -134,7 +135,7 @@ Also read:
 >
 > **It is deliberately not spelled `assert_that`, `assert_eq` or `assert_true`.**
 > All three appear somewhere in this repo, they disagree, and **GdUnit4's API is
-> not covered by `docs/engine-reference/`** — so writing any of them here would be
+> not covered by `$setup-engine reference <engine>`** — so writing any of them here would be
 > asserting an API this repo cannot source, in the file whose whole job is to stop
 > people doing that. If you cannot confirm the correct call for the configured
 > framework, §2 already tells you the answer: **generate no helper.** An
@@ -381,7 +382,7 @@ namespace GameTestHelpers
 
 For `[system-name]` or `all` modes, generate a helper per system:
 
-Read only the GDD sections this needs — `Grep pattern="^## ([0-9]+\. )?(Formulas|Edge Cases|Detailed Rules|Detailed Design)" path="design/gdd/[system].md" output_mode="content" -A 30` (the optional number matches a reverse-documented GDD's `## 4. Formulas`) — rather than a full read (every peer skill section-greps GDDs; in `all` mode a full read multiplies across each system's 400+-line GDD). Extract:
+Read only the GDD sections this needs — `rg -n -A 30 -- '^## ([0-9]+\. )?(Formulas|Edge Cases|Detailed Rules|Detailed Design)' 'design/gdd/[system].md'` (the optional number matches a reverse-documented GDD's `## 4. Formulas`) — rather than a full read (every peer skill section-greps GDDs; in `all` mode a full read multiplies across each system's 400+-line GDD). Extract:
 - Data types (entity types, component names)
 - Formula variables and their bounds
 - Common test scenarios mentioned in Edge Cases

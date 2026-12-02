@@ -213,7 +213,7 @@ jobs:
         run: npm ci
 
       # Playwright launches the runner's Chrome, the browser
-      # .claude/scripts/page-shot.sh finds, so no browser is downloaded.
+      # .codex/game-studios/scripts/page-shot.sh finds, so no browser is downloaded.
       - name: Run Tests
         run: npm test
 
@@ -228,8 +228,8 @@ jobs:
 
 `npm test` exits non-zero when either half fails, so the job fails with it.
 GitHub's `ubuntu-latest` image has Google Chrome on the `PATH`, which is what
-`page-shot.sh --which` finds there; `.claude/` must be in the repository, as it
-is in every Claude Code Game Studios project. `test-results/` holds Playwright's traces and
+`page-shot.sh --which` finds there; `.codex/game-studios/` must be in the repository, as it
+is in every Codex Game Studios project. `test-results/` holds Playwright's traces and
 screenshots of a failing test, and is empty when every test passed.
 
 ---

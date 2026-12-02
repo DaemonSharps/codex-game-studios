@@ -6,12 +6,14 @@ description: "Find flaky tests from CI logs — aggregates pass rates, spots int
 ## Codex invocation and environment
 
 Invoke this workflow as `$test-flakiness`. Treat any text following the skill name as its arguments (expected form: `[ci-log-path | scan | registry]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -65,7 +67,7 @@ by default.
 For Unreal projects: automation logs go to `Saved/Logs/`. Grep for
 `Result={Success}` and `Result={Fail}` — each test prints
 `Test Completed. Result={<status>}`
-(`docs/engine-reference/unreal/current-best-practices.md`, "Command Line").
+(`$setup-engine reference unreal current-best-practices.md`, "Command Line").
 
 ### Option B — Local log files
 
@@ -98,7 +100,7 @@ For each CI log or result file found, parse:
 reads):
 - Each test is a `<test-case` element; its `fullname` attribute is the identifier
 - Its `result` attribute is `Passed`, `Failed`, `Inconclusive` or `Skipped`
-  (`docs/engine-reference/unity/current-best-practices.md`, "Command Line");
+  (`$setup-engine reference unity current-best-practices.md`, "Command Line");
   only `Passed` and `Failed` enter the history
 
 **Plain text logs**:
@@ -162,11 +164,11 @@ Skip mechanisms, by engine — name only the one for the project's engine:
   `addons/gdUnit4/src/core/GdUnitTestSuiteScanner.gd`, as of gdUnit4 6.2.2;
   confirm them there for the installed version.
 - **Godot (gdUnit4), C#**: **NOT SOURCEABLE** — gdUnit4's C# test attributes are
-  not in the `addons/gdUnit4/` source, and `docs/engine-reference/godot/` does not
+  not in the `addons/gdUnit4/` source, and `$setup-engine reference godot` does not
   cover them. Log it in the quarantine section and ask the user how their C#
   tests are skipped; do not invent an attribute.
 - **Unity (NUnit)**: `[Ignore("flaky: [cause]")]` — NUnit 3 requires the reason
-- **Unreal**: **NOT SOURCEABLE** — `docs/engine-reference/unreal/` documents no way
+- **Unreal**: **NOT SOURCEABLE** — `$setup-engine reference unreal` documents no way
   to skip an automation test. Log it in the quarantine section and ask the user
   how their CI excludes a test; do not invent a flag.
 

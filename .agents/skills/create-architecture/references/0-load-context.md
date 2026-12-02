@@ -17,22 +17,22 @@ Before anything else, load the full project context in this order:
 
 ### 0a. Engine Context (Critical)
 
-Read the four project-wide engine documents in full — they are small, and every
+Read engine.name and engine.version from project.yaml and resolve the four engine documents in full — they are small, and every
 part of each is used:
 
-1. `docs/engine-reference/[engine]/VERSION.md`
-   → Extract: engine name, version, LLM cutoff, post-cutoff risk levels
-2. `docs/engine-reference/[engine]/breaking-changes.md`
+1. `$setup-engine reference <engine> VERSION.md`
+   → Extract: documented version, timeline baseline and applicable risk levels. Check the version against the project pin.
+2. `$setup-engine reference <engine> breaking-changes.md`
    → Extract: all HIGH and MEDIUM risk changes
-3. `docs/engine-reference/[engine]/deprecated-apis.md`
+3. `$setup-engine reference <engine> deprecated-apis.md`
    → Extract: APIs to avoid
-4. `docs/engine-reference/[engine]/current-best-practices.md`
+4. `$setup-engine reference <engine> current-best-practices.md`
    → Extract: post-cutoff best practices that differ from training data
 
 Then read **only the module docs whose domain this game actually uses** —
 not the whole `modules/` directory:
 
-5. `docs/engine-reference/[engine]/modules/` — glob it to establish what exists,
+5. `$setup-engine reference <engine>` — filter the effective file listing for module pages,
    then match against the domains present in `design/gdd/systems-index.md`
    (the same domain vocabulary the ADR template uses: Physics, Rendering, UI,
    Audio, Navigation, Animation, Networking, Core, Input). Read the matching
@@ -52,8 +52,7 @@ If no engine is configured, stop and prompt:
 ### 0b. Design Context + Technical Requirements Extraction
 
 Load the approved design documents and extract technical requirements from each.
-Read each one by section: find the headings you need with the Grep tool (pattern
-`^#`, content mode) and read only those line ranges using available file-reading tools.
+Read each one by section: find the headings you need with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools.
 
 1. `design/gdd/game-concept.md` — game pillars, genre, core loop
 2. `design/gdd/systems-index.md` — all systems, dependencies, priority tiers
@@ -78,9 +77,9 @@ Do not proceed on a partial read and note it later. This phase is where design
 assumptions get baked into ADRs, and an assumption made here is re-derived by
 everything downstream rather than re-checked.
 3. Project config — `naming.*` and `performance.*` from `project.yaml` (for any
-   key absent or empty, fall back to `.claude/docs/technical-preferences.md`);
+   key absent or empty, fall back to `.codex/game-studios/docs/technical-preferences.md`);
    allowed libraries and forbidden patterns from
-   `.claude/docs/technical-preferences.md` (not migrated to project.yaml)
+   `.codex/game-studios/docs/technical-preferences.md` (not migrated to project.yaml)
 4. **Every GDD in `design/gdd/`** — extract technical requirements from the
    sections that carry them, **not from whole files**. Establish the denominator
    first (glob `design/gdd/*.md`, count **N**), then:

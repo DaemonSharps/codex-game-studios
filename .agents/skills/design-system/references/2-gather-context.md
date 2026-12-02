@@ -15,8 +15,7 @@
 
 Read all relevant context **before** asking the user anything. This is the skill's
 primary advantage over ad-hoc design — it arrives informed. Read each GDD and ADR
-by section: find the headings you need with the Grep tool (pattern `^#`, content
-mode) and read only those line ranges using available file-reading tools.
+by section: find the headings you need with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools.
 
 ### 2a: Required Reads
 
@@ -27,7 +26,7 @@ mode) and read only those line ranges using available file-reading tools.
 >
 > **This callout keys on the PROJECT tier, not this system's effective tier.**
 > The two differ whenever `workflow_overrides.system_overrides` bumps one system
-> above a `minimal` project — the configuration `.claude/docs/settings-guidance.md`
+> above a `minimal` project — the configuration `.codex/game-studios/docs/settings-guidance.md`
 > advertises as the reason the override exists ("bump one deep system"). Those two
 > files are absent because the *project* is `minimal`; raising *this system* to
 > `standard` or `full` does not create them. So on a `minimal` project, take this
@@ -173,14 +172,14 @@ which you picked.
 > you read the reference for, whichever row you came in on.
 
 **Step 2 — Read engine context (if available):**
-- Identify the engine and version: read `engine.name` and `engine.version` from `project.yaml`. Resolve each field independently — if its key is absent or empty (including when `project.yaml` has no `engine:` block), fall back to `.claude/docs/technical-preferences.md` (a `[TO BE CONFIGURED]` value means not set)
-- If engine is configured, read `docs/engine-reference/[engine]/VERSION.md`
-- Read `docs/engine-reference/[engine]/modules/[domain].md` if it exists.
+- Identify the engine and version: read `engine.name` and `engine.version` from `project.yaml`. Resolve each field independently — if its key is absent or empty (including when `project.yaml` has no `engine:` block), fall back to `.codex/game-studios/docs/technical-preferences.md` (a `[TO BE CONFIGURED]` value means not set)
+- If engine is configured, read `$setup-engine reference <engine> VERSION.md`
+- Read `$setup-engine reference <engine> modules/[domain].md` if it exists.
   **If it does not exist, say so by name** — *"no engine reference for `[domain]`
-  under `docs/engine-reference/[engine]/modules/`; feasibility not checked against
+  under `$setup-engine reference <engine>`; feasibility not checked against
   the pinned engine"* — and carry that into §5-pre. A silent skip here is
   indistinguishable from a feasibility check that ran and found nothing wrong,
-  which is the failure `.claude/rules/skill-authoring.md` obligation 3 exists to
+  which is the failure `.codex/game-studios/rules/skill-authoring.md` obligation 3 exists to
   stop.
 
   > **This is not a rare branch.** The domain table above names `Scripting` and
@@ -190,7 +189,7 @@ which you picked.
   > navigation, networking, physics, rendering, ui` — **there is no
   > `scripting.md` and no `core.md`**. So the majority of non-`Gameplay` systems
   > hit the absent branch every time: report it every time.
-- Read `docs/engine-reference/[engine]/breaking-changes.md` for domain-relevant entries
+- Read `$setup-engine reference <engine> breaking-changes.md` for domain-relevant entries
 - Find the domain-matching ADRs without reading every ADR to learn the field you
   filter on — grep the Domain field first, then read only the matches:
   ```

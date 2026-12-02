@@ -6,11 +6,13 @@ description: "Builds a short list of must-do and never-do coding rules per syste
 ## Codex invocation and environment
 
 Invoke this workflow as `$create-control-manifest`. Treat any text following the skill name as its arguments (expected form: `[update — regenerate from current ADRs] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
-block → defaults in `.claude/docs/config-resolution.md`.
+block → defaults in `.codex/game-studios/docs/config-resolution.md`.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
 to wait. A skipped or dismissed question is not an answer: ask again in plain text.
@@ -26,7 +28,7 @@ manifest says *what*.
 **When:** after `$architecture-review` passes and the ADRs are Accepted. Run it
 again whenever an ADR is accepted or revised.
 
-Asks follow `.claude/docs/automation-modes.md` (collaborative always asks, guided
+Asks follow `.codex/game-studios/docs/automation-modes.md` (collaborative always asks, guided
 asks on major choices, autonomous logs and goes on; `automation_always_ask`
 categories always ask).
 
@@ -53,15 +55,15 @@ title of every ADR a rule comes from.
 ### Project config
 
 - `naming.*` and `performance.*` from `project.yaml`; for any key absent or empty,
-  `.claude/docs/technical-preferences.md`.
+  `.codex/game-studios/docs/technical-preferences.md`.
 - Approved libraries and forbidden patterns from
-  `.claude/docs/technical-preferences.md` (not migrated to `project.yaml`).
+  `.codex/game-studios/docs/technical-preferences.md` (not migrated to `project.yaml`).
 
 ### Engine reference
 
-- `docs/engine-reference/[engine]/VERSION.md` for the engine and version.
-- `docs/engine-reference/[engine]/deprecated-apis.md`: these become forbidden APIs.
-- `docs/engine-reference/[engine]/current-best-practices.md`, when it exists.
+- `$setup-engine reference <engine> VERSION.md` for reference coverage; get the configured engine and version from `project.yaml`.
+- `$setup-engine reference <engine> deprecated-apis.md`: these become forbidden APIs.
+- `$setup-engine reference <engine> current-best-practices.md`, when it exists.
 
 ### What exists already
 
@@ -155,7 +157,7 @@ I need to review the ADRs first.
 **The technical review.** Read the `review_gate` line above. `skill-gates=skip`
 (solo or lean): no agent; note `TD-MANIFEST skipped — [Solo | Lean] mode`.
 `skill-gates=run`: hand the review to the `technical-director` agent with gate
-**TD-MANIFEST** (`.claude/docs/director-gates/td-manifest.md`; the agent reads it
+**TD-MANIFEST** (`.codex/game-studios/docs/director-gates/td-manifest.md`; the agent reads it
 itself). Brief:
 
 - **Objective:** check the extracted rules before they are written.
@@ -174,7 +176,7 @@ Act on the verdict:
 - **CONCERNS:** ask: "The technical director raised concerns. How do you want to go
   on?" Options: Revise the flagged rules / Accept and go on / Discuss further.
 - **REJECT:** write nothing; fix the flagged rules and show the summary again.
-- **NOT ASSESSED:** it is not an approval (`.claude/docs/director-gates.md`). Name
+- **NOT ASSESSED:** it is not an approval (`.codex/game-studios/docs/director-gates.md`). Name
   what was missing, then supply it and run the review again; or, when the user
   chooses to go on without it, go to Phase 5 and state `TD-MANIFEST: NOT ASSESSED —
   [input]` in the reply and the final verdict line.
@@ -284,7 +286,7 @@ read its ADR.
 ### Forbidden APIs ([engine version])
 These APIs are deprecated or unverified for [engine + version]:
 - `[api name]` — deprecated since [version] / unverified post-cutoff
-- Source: `docs/engine-reference/[engine]/deprecated-apis.md`
+- Source: `$setup-engine reference <engine> deprecated-apis.md`
 
 ### Cross-Cutting Constraints
 - [constraint that applies in every layer] — source: [ADR-NNNN, preference key or engine-reference file]

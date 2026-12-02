@@ -283,7 +283,7 @@ Ask: "May I create the skeleton file at `design/ux/[filename].md`?" — except i
 
 ### Skeleton for Accessibility Requirements
 
-Section list mirrors `.claude/docs/templates/accessibility-requirements.md` — if
+Section list mirrors `.codex/game-studios/docs/templates/accessibility-requirements.md` — if
 the template gains or loses a section, this skeleton follows it, not the reverse.
 
 ```markdown

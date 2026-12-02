@@ -5,11 +5,12 @@ description: "Proposes cuts and a polish list to finish the game from its brief 
 
 ## Codex invocation and environment
 
-Invoke this workflow as `$cut`. Treat any text following the skill name as its arguments (expected form: `[no arguments]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is. No block → defaults in `.claude/docs/config-resolution.md`.
+Invoke this workflow as `$cut`. Treat any text following the skill name as its arguments (expected form: `[no arguments]`).
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 
 # Cut
 
@@ -23,7 +24,7 @@ the game `design/game-brief.md` describes. A project with GDDs and no brief is `
 
 Ask with the question tool. Without one, list the options numbered and end your turn to wait. The
 question is the last thing in the reply. A skipped or dismissed question is not an answer: ask
-again in plain text. Every ask follows `.claude/docs/automation-modes.md`: in `collaborative` and
+again in plain text. Every ask follows `.codex/game-studios/docs/automation-modes.md`: in `collaborative` and
 `guided` the cuts and the dates are asked, as scope changes are major decisions; in `autonomous`
 $cut writes the polish list only and leaves the proposals in its report: cuts and dates wait for
 the person, and nothing is committed.
@@ -35,7 +36,7 @@ Run `python scripts/codex/studio.py helper cut-read.sh` and keep its rows:
 | Rows | Use |
 |---|---|
 | `brief`, `title` | The briefs written, both copies while they are the same text. `brief none`: say "$cut works from the brief's Features list, and there is no `design/game-brief.md`", name `$scope-check` when `design/gdd/` has files, and stop. `brief_differs`: the game's folder copy differs; only `design/game-brief.md` is written, said in one line |
-| `goal`, `dates` | `dates asked` or `not_asked` follows the goal. `goal - unset` (or `unknown`): guess it with `$start`'s goal table (`.claude/skills/start/SKILL.md`, Phase 4) from the brief's In your words, `hobby` when nothing fits, and show it *guessed* |
+| `goal`, `dates` | `dates asked` or `not_asked` follows the goal. `goal - unset` (or `unknown`): guess it with `$start`'s goal table (`$STUDIO_SKILLS/start/SKILL.md`, Phase 4) from the brief's In your words, `hobby` when nothing fits, and show it *guessed* |
 | `feature`, `keep`, `avoid`, `out`, `cut` | The Features list by number, with its marks; the lists the proposals check |
 | `recorded`, `passed` | Dates already on the brief's Dates line, and any date already past |
 | `game`, `record`, `open` | A one-shot's last check record and its fails not marked deliberate |
@@ -55,7 +56,7 @@ Build order give the reasons.
   run `find prototypes/<name> -type f -newer prototypes/<name>/evidence/<marker> ! -path '*/evidence/*' ! -path '*/dist/*' ! -name brief.md ! -name feel-log.md ! -name polish-list.md`.
   - **One prints nothing:** that light check is fresh, so run nothing. Errors and a bot stop on
     `changes.tsv`'s last line that the polish list lacks become rows.
-  - **Otherwise,** run the light check once, as `.claude/skills/prototype/references/one-shot-4-change.md` section 7 does before accept: its step 1 (keep) and step 2 (play it once), the shot
+  - **Otherwise,** run the light check once, as `$STUDIO_SKILLS/prototype/references/one-shot-4-change.md` section 7 does before accept: its step 1 (keep) and step 2 (play it once), the shot
     `prototypes/<name>/evidence/cut-end.png`. A `not_assessed` row: say "not checked: <why>"
     in one line. Fix nothing: each error, bot stop and `changed` or `gone` keep row becomes a
     polish row.

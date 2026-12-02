@@ -6,14 +6,14 @@ description: "Track, categorize and prioritize technical debt across the codebas
 ## Codex invocation and environment
 
 Invoke this workflow as `$tech-debt`. Treat any text following the skill name as its arguments (expected form: `[scan|add|prioritize|report]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Tech Debt
 
 
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -32,7 +32,7 @@ If no subcommand is provided, output usage and stop. Verdict: **FAIL** — missi
 
 ## Phase 2A: Scan Mode
 
-Search the **code root** (resolve per `.claude/docs/code-root-resolution.md`:
+Search the **code root** (resolve per `.codex/game-studios/docs/code-root-resolution.md`:
 `src/`, `Assets/` or `Source/` by engine) for debt indicators:
 
 - `TODO` comments (count and categorize)
@@ -87,7 +87,7 @@ If no, stop here. Verdict: **BLOCKED** — user declined write.
 
 Ask the user for the description and affected files (plain text prompts).
 
-**Run as a subagent?** `lead-programmer` preloads this skill, and a subagent has
+**Run as a subagent?** when `lead-programmer` uses this workflow, the subagent has
 no `ask the user`. Return the three questions below (category, effort,
 impact) in one reply, each as a short list of its options, and stop: whoever
 called you asks the user. Nothing goes into the register until the answers

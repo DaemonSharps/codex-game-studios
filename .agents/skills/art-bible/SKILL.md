@@ -1,16 +1,17 @@
 ---
 name: art-bible
-description: "Author the Art Bible — visual identity gating asset production. Run before /map-systems."
+description: "Author the Art Bible — visual identity gating asset production. Run before $map-systems."
 ---
 
 ## Codex invocation and environment
 
 Invoke this workflow as `$art-bible`. Treat any text following the skill name as its arguments (expected form: `[--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow,docs.density`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow,docs.density`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Apply `--review` to override the resolved `review_mode`.
 
 # Art Bible
 
@@ -18,7 +19,7 @@ defaults in `.claude/docs/config-resolution.md`.
 ## Phase 0: Parse Arguments and Context Check
 
 
-See `.claude/docs/director-gates.md` for the standard rules. This skill runs its one gate, AD-ART-BIBLE, itself (Phase 5) and reads `.claude/docs/director-gates/ad-art-bible.md` as its checklist.
+See `.codex/game-studios/docs/director-gates.md` for the standard rules. This skill runs its one gate, AD-ART-BIBLE, itself (Phase 5) and reads `.codex/game-studios/docs/director-gates/ad-art-bible.md` as its checklist.
 
 **Who drafts what.** `art-director` is spawned for Sections 1–4 and Section 9
 only: those drafts scored better from the agent than from this conversation.
@@ -35,7 +36,7 @@ Sections 7 and 8, do not load `references/lens-ux-designer.md` or
 `references/lens-technical-artist.md`.
 
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -46,7 +47,7 @@ constraints + references; `balanced` = paragraphs explaining each visual choice
 (`rigor: standard`); `thorough` = full prose including style explorations, references, and
 rationale per choice. Apply it to every section you author.
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`):
+**`workflow`** (see `.codex/game-studios/docs/workflow-modes.md`):
 - `full` — all 9 art bible sections required.
 - `standard` — required only if visual asset stories exist in the project;
   sections 1–4 are the minimum when required. `workflow_overrides.art_bible_strict:
@@ -84,7 +85,7 @@ rg -n -- '\[To be designed\]|\[TBD\]|\[To be written\]|^_?TODO' 'design/art/art-
   no placeholder marker inside it; **Placeholder** if a marker falls in its range;
   **Empty** if consecutive headings sit adjacent.
 - Where the two greps leave a section genuinely ambiguous, read *that section's*
-  line range with `Read(offset, limit)` — never the whole file.
+  line range with a targeted file read — never the whole file.
 - Build a section status table:
 
 ```
@@ -106,7 +107,7 @@ Section | Status
 - Only work on sections with Status: Empty or Placeholder. Do not re-author sections that are already complete.
 
 If the file does not exist, this is a fresh authoring session. The first
-approved section creates the file from `.claude/docs/templates/art-bible.md`,
+approved section creates the file from `.codex/game-studios/docs/templates/art-bible.md`,
 whose nine `## N. Name` headings are the ones retrofit mode reads — ask first:
 "May I create `design/art/art-bible.md` from the art bible template?" Each
 approved section then replaces its own `[To be designed]` line with `Edit`;
@@ -118,7 +119,7 @@ design/art/art-bible.md` (Section 1's full option list is below). Choosing it is
 the approval to write that section; no section is written without it, fresh or
 retrofit.
 
-Extract performance budgets and the engine for asset standard constraints: read `performance.*` and `engine.name` from `project.yaml`; for any key absent or empty (including when `project.yaml` has no `performance` or `engine` block), fall back to `.claude/docs/technical-preferences.md`.
+Extract performance budgets and the engine for asset standard constraints: read `performance.*` and `engine.name` from `project.yaml`; for any key absent or empty (including when `project.yaml` has no `performance` or `engine` block), fall back to `.codex/game-studios/docs/technical-preferences.md`.
 
 ---
 
@@ -171,7 +172,7 @@ These four sections define the core visual language. **All other sections flow f
 > had just written.
 >
 > **This is not reduced specialist involvement** — every section is still
-> authored by the specialist, which is the point `.claude/docs/effects-map.md`
+> authored by the specialist, which is the point `.codex/game-studios/docs/effects-map.md`
 > makes about art-bible delegation being mandatory. It is one call instead of
 > three for the same three sections. Per-section user approval and
 > write-to-file-immediately are unchanged.
@@ -185,7 +186,7 @@ If a visual anchor exists from game-concept.md: present it and ask:
 - "Revise it before expanding?"
 - "Start fresh with new options?"
 
-**Agent delegation (MANDATORY)**: Spawn `art-director` via `Agent`:
+**Agent delegation (MANDATORY)**: Spawn `art-director`:
 - Provide: game concept (elevator pitch, core fantasy), full pillar set, platform target, any reference games/art from Phase 1 framing, the visual anchor if it exists
 - Ask: "Draft a Visual Identity Statement for this game. Provide: (1) a one-line visual rule that could resolve any visual decision ambiguity, (2) 2–3 supporting visual principles, each with a one-sentence design test ('when X is ambiguous, this principle says choose Y'). Anchor all principles directly in the stated pillars — each principle must serve a specific pillar. (From a one-page brief, which has no pillars, anchor them in its pitch and "what they feel" line.)"
 
@@ -205,7 +206,7 @@ For each major game state (e.g., exploration, combat, victory, defeat, menus —
 - Energy level (frenetic / measured / contemplative / etc.)
 
 **Agent delegation for Sections 2–4 — one call, issued here.** Spawn
-`art-director` via `Agent` with the locked Visual Identity Statement and pillar set,
+`art-director` with the locked Visual Identity Statement and pillar set,
 and ask for all three sections in a single brief:
 
 1. **Mood & atmosphere** — "Define mood and atmosphere targets for each major game state in this game. Be specific — 'dark and foreboding' is not enough. Name the exact emotional target, the lighting character (warm/cool, high/low contrast, time of day direction), and at least one visual element that carries the mood. Each game state must feel visually distinct from the others."
@@ -288,7 +289,7 @@ Write the approved section to file.
 
 ### Section 8: Asset Standards
 
-**Two views, written separately.** First draft the **art view** under the art lens: file format preferences, naming convention direction, texture resolution tiers, LOD level expectations, export settings philosophy. Then read `references/lens-technical-artist.md` and write the **technical view** as its own block: engine-specific hard constraints — poly count budgets per asset category, texture memory limits, material slot counts, importer constraints, anything from the performance budgets (`performance.*` in `project.yaml`, falling back to `.claude/docs/technical-preferences.md`).
+**Two views, written separately.** First draft the **art view** under the art lens: file format preferences, naming convention direction, texture resolution tiers, LOD level expectations, export settings philosophy. Then read `references/lens-technical-artist.md` and write the **technical view** as its own block: engine-specific hard constraints — poly count budgets per asset category, texture memory limits, material slot counts, importer constraints, anything from the performance budgets (`performance.*` in `project.yaml`, falling back to `.codex/game-studios/docs/technical-preferences.md`).
 
 If any art preference conflicts with a technical constraint (e.g., art-director wants 4K textures but performance budget requires 2K for mobile), surface the conflict explicitly with both positions — the ideal and the constrained standard, and the tradeoff. Do not silently resolve it — use `ask the user` to let the user pick (options: the ideal standard, the constrained standard, or document both and let per-asset judgment apply). Ambiguity in asset standards is where production costs are born.
 
@@ -300,7 +301,7 @@ Write the approved section to file.
 
 **Goal**: A curated reference set that is specific about what to take and what to avoid from each source.
 
-**Agent delegation**: Spawn `art-director` via `Agent` with the completed sections 1–8. Ask: "Compile a reference direction for this game. Provide 3–5 reference sources (games, films, art styles, or specific artists). For each: name it, specify exactly what visual element to draw from it (not 'the general aesthetic' — a specific technique, color choice, or compositional rule), and specify what to explicitly avoid or diverge from (to prevent the 'trying to copy X' reading). References should be additive — no two references should be pointing in exactly the same direction."
+**Agent delegation**: Spawn `art-director` with the completed sections 1–8. Ask: "Compile a reference direction for this game. Provide 3–5 reference sources (games, films, art styles, or specific artists). For each: name it, specify exactly what visual element to draw from it (not 'the general aesthetic' — a specific technique, color choice, or compositional rule), and specify what to explicitly avoid or diverge from (to prevent the 'trying to copy X' reading). References should be additive — no two references should be pointing in exactly the same direction."
 
 Write the approved section to file.
 
@@ -321,12 +322,12 @@ On either skip, ask "May I record the skipped sign-off in
 `> **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED [date] — [solo|lean] mode`
 — the gate accepts either form as a recorded sign-off.
 
-After all sections are complete (or the scoped set from Phase 1 is complete), run gate **AD-ART-BIBLE** yourself, in this conversation — do not spawn `art-director` or any agent for it; the gate file's note that a spawned agent reads it, and director-gates.md's spawn steps, do not apply in this skill: read `.claude/docs/director-gates/ad-art-bible.md` and apply its Prompt as a checklist to the bible as written on disk (re-read it by section; do not judge from memory of your drafts), with the sign-off rules in `references/lens-art-director.md`. Name the section behind every finding. Look hardest for what is missing (a UI palette, a backup cue, a budget), not only at what is there.
+After all sections are complete (or the scoped set from Phase 1 is complete), run gate **AD-ART-BIBLE** yourself, in this conversation — do not spawn `art-director` or any agent for it; the gate file's note that a spawned agent reads it, and director-gates.md's spawn steps, do not apply in this skill: read `.codex/game-studios/docs/director-gates/ad-art-bible.md` and apply its Prompt as a checklist to the bible as written on disk (re-read it by section; do not judge from memory of your drafts), with the sign-off rules in `references/lens-art-director.md`. Name the section behind every finding. Look hardest for what is missing (a UI palette, a backup cue, a budget), not only at what is there.
 
 Its inputs: the art bible path (`design/art/art-bible.md`); the game pillars and core
 fantasy; the platform and performance constraints (`platform.*` and
 `performance.*` from `project.yaml`, falling back to
-`.claude/docs/technical-preferences.md`); and the visual identity anchor. When
+`.codex/game-studios/docs/technical-preferences.md`); and the visual identity anchor. When
 Phase 0 read the one-page brief, use its pitch and "what they feel" line as the
 pillars and fantasy, and its Label line ("Art & audio direction" in older briefs) as the anchor.
 Print the verdict token first, on its own line (`AD-ART-BIBLE: APPROVE`), then the findings.
@@ -353,7 +354,7 @@ after Section 4 must not read like a finished bible.
 
 Before presenting next steps, check project state:
 - Does `design/gdd/systems-index.md` exist? → map-systems is done, skip that option
-- Is an engine configured — `engine.name` present in `project.yaml`, or a configured Engine field (not `[TO BE CONFIGURED]`) in `.claude/docs/technical-preferences.md`? → setup-engine is done, skip that option
+- Is an engine configured — `engine.name` present in `project.yaml`, or a configured Engine field (not `[TO BE CONFIGURED]`) in `.codex/game-studios/docs/technical-preferences.md`? → setup-engine is done, skip that option
 - Does `design/gdd/` contain any `*.md` files? → design-system has been run, skip that option
 - Does `design/gdd/gdd-cross-review-*.md` exist? → review-all-gdds is done
 - Do GDDs exist (check above)? → include $consistency-check option
@@ -383,7 +384,7 @@ Assign letters A, B, C… only to the options actually included. Mark the most l
 ## Collaborative Protocol
 
 **Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
+`autonomous` modes, see `.codex/game-studios/docs/automation-modes.md` — the rules below
 describe what collaborative mode requires, not universal behavior.
 
 Every section follows: **Question → Options → Decision → Draft (`art-director` for 1–4 and 9; its lens for 5–8) → Approval → Write to file**

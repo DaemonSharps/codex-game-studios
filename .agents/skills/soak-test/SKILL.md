@@ -6,12 +6,14 @@ description: "Soak test protocol for extended play — what to observe and log f
 ## Codex invocation and environment
 
 Invoke this workflow as `$soak-test`. Treat any text following the skill name as its arguments (expected form: `[duration: 30m | 1h | 2h | 4h] [focus: memory | stability | balance | all]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -64,7 +66,7 @@ Read:
 - `project.yaml` — `engine.name` (for engine-specific memory monitoring
   guidance) and `performance.*` budgets (memory ceiling, target FPS); for any
   key absent or empty (including when `project.yaml` has no `performance` or
-  `engine` block), fall back to `.claude/docs/technical-preferences.md`
+  `engine` block), fall back to `.codex/game-studios/docs/technical-preferences.md`
 - `design/gdd/game-concept.md` — intended session length (for comparison against
   soak duration), core loop description (or `design/game-brief.md`, the one-page
   brief that replaces it at `rigor: minimal` — core loop, and session length only
@@ -76,7 +78,7 @@ Read:
 - Most recent file in `production/qa/qa-plan-*.md` — current sprint test coverage
   (to understand what has been formally tested vs. what the soak covers)
 
-Note any performance budget targets (`performance.*` from `project.yaml`, else `.claude/docs/technical-preferences.md`):
+Note any performance budget targets (`performance.*` from `project.yaml`, else `.codex/game-studios/docs/technical-preferences.md`):
 - Memory ceiling: [N MB, or "not set"]
 - Target FPS: [N, or "not set"]
 - Frame budget: [N ms, or "not set"]
@@ -110,7 +112,7 @@ Engine-specific monitoring guidance.
 > T+0 exactly as displayed and use it consistently for the rest of the run.
 
 > **NOT SOURCEABLE — the tool, panel and counter names below are not covered by
-> `docs/engine-reference/`**: Godot's Debugger → Monitors and its memory
+> `$setup-engine reference <engine>`**: Godot's Debugger → Monitors and its memory
 > counters, Unity's Memory Profiler and its fields, Unreal's `stat memory`. Mark
 > them so in the protocol: they are pointers for the tester to confirm in their
 > own editor at T+0, not verified paths. If no memory tool can be found, nothing
@@ -185,7 +187,7 @@ Before starting the soak:
   - **Unity**: Memory Profiler window open
   - **Unreal**: `stat memory` ready in console
   - Tool actually used, as named in this editor: [record it — the names above
-    are NOT SOURCEABLE from `docs/engine-reference/`; none found → NOT ASSESSED]
+    are NOT SOURCEABLE from `$setup-engine reference <engine>`; none found → NOT ASSESSED]
 - [ ] Soak target confirmed: [session design intent from game concept]
 - [ ] Prior known issues to watch for: [from most recent playtest / qa-plan]
 

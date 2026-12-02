@@ -3,7 +3,7 @@
 > Part of `$prototype`. `SKILL.md` names when to read this file; the settings it
 > resolved and the rules under its later headings still apply here.
 
-A good brief built at high effort makes the deepest games; the same brief at medium makes thinner ones. The build follows the brief and the rules below, nothing else from Claude Code Game Studios: the genre sheet has done its work in the brief.
+Build from the approved brief and the rules below. The genre sheet's choices are already in the brief.
 
 **In this file:** 1 Who builds · 2 The rules · 3 Build it · 4 Day-one screens · 5 The small
 check · 6 The report
@@ -17,23 +17,8 @@ check · 6 The report
    `design/game-brief.md`, which is the other game's. An `exists` row means the folder is
    already there: ask One-shot 1 section 6's question (carry on with that game, or a new one
    beside it). Any other failure: say what it printed and stop.
-2. **This session builds the game,** from section 2 on, at its own effort. A builder is started
-   only when the brief's Effort line names a level the person picked ("build it at medium") and
-   the Agent tool has an `effort` input: `subagent_type` general-purpose, `effort` that level, no
-   model, in the foreground, and this whole prompt, filled in:
-
-   ```text
-   Build the browser game in prototypes/<name>/ from its brief, prototypes/<name>/brief.md.
-   Read .claude/skills/prototype/references/one-shot-2-build.md from "## 2. The rules" to its
-   end and follow it. Images the brief names: <its references/ files, or none>.
-   ```
-
-   An Agent tool with no `effort` input means `CLAUDE_CODE_EFFORT_LEVEL` fixes every agent's
-   effort: build it here.
-3. Say one line as it starts, with the time it started (the `time` row `one-shot-new.sh`
-   printed) and no estimate: "Building at this session's effort since <time>", "Building at
-   <effort> effort on a builder since <time>", or "Building at the effort
-   CLAUDE_CODE_EFFORT_LEVEL sets since <time>".
+2. Build the game in this Codex session from section 2 onward. Use the user’s selected effort if the current session supports it.
+3. Report the start time from the `time` row of `one-shot-new.sh`. Describe effort as the current session setting unless explicitly known.
 
    **Asked how long, or what we are waiting for,** while a build or a change is being made: run
    `date +%H:%M` first and count the minutes since it started (this `time` row, or the clock
@@ -44,10 +29,8 @@ check · 6 The report
    brief line by line. During a change those files are the first build's and say nothing: what
    is left is the One-shot 4 step this session is on (making it, its light check, then the
    accept question).
-4. The handover's Effort line is the true one: `this session's`, `<effort> (set on the
-   builder)`, or `set by CLAUDE_CODE_EFFORT_LEVEL`. Never a level nobody set.
-5. The report (section 6) is the handover's material: a builder's comes back to this session,
-   and built here, the lines go straight on the card. Check that
+4. For the handover, record the actual effort if known or “this session’s setting”.
+5. Use section 6 to prepare the handover. Check that
    `prototypes/<name>/evidence/check-run.yaml` is there; without it, the handover says "Not
    checked: the build recorded no check". Go on to One-shot 3.
 
@@ -96,10 +79,7 @@ And how to build:
   as written there, about 5 minutes in all; never read the scripts to learn them. Write no robot
   player, simulator, probe or test harness of your own, and play nothing headless yourself. What
   the small check cannot show, the card names as not checked, and the person's play covers it.
-- **A browser the sandbox stopped:** a `not_assessed` row with "no headless shell to try" and
-  `socket() failed: Operation not permitted` is Claude Code's sandbox: install the shell once,
-  outside it (`npx playwright install chromium-headless-shell`), and run the step again. Refused
-  or failed: go on, and the report names what could not run.
+- **A browser check that could not run:** record which capability was missing or denied. Retry with a supported local browser if available, then report any unassessed rows.
 
 ## 3. Build it
 

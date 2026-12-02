@@ -2,7 +2,7 @@
 
 [Русский](../README.md)
 
-Codex Game Studios adapts Claude Code Game Studios for game development in Codex. It includes 75 studio skills, three aliases, a project setup skill, and 49 subagent roles. The studio covers the path from an idea and a browser prototype to development, playtesting, and release. [Original Claude Code Game Studios repository](https://github.com/Donchitos/Claude-Code-Game-Studios)
+Codex Game Studios is a game development plugin for Codex. It includes 75 studio skills, three aliases, a project setup skill, and 49 subagent roles. The studio covers the path from an idea and a browser prototype to development, playtesting, and release.
 
 ## Install from GitHub
 
@@ -27,7 +27,7 @@ You can open a clone of this repository in Codex as a standalone game template. 
 
 ## Project settings
 
-`project.yaml` holds the project settings, and `project.local.yaml` holds personal overrides. [Project settings and helpers](workflows.md#project-settings-and-helpers)
+`project.yaml` holds project settings and `project.local.yaml` holds personal overrides. Engine reference pages ship with the plugin. A game can supply its own pages under `.game-studios/engine-reference/`. [Project settings and helpers](workflows.md#project-settings-and-helpers)
 
 ## Documentation
 
@@ -39,4 +39,4 @@ You can open a clone of this repository in Codex as a standalone game template. 
 
 ## License
 
-The original template and this adaptation are distributed under the MIT license. [License text](../LICENSE)
+The studio is distributed under the MIT license. [License text](../LICENSE)

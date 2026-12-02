@@ -6,9 +6,9 @@ description: "Analyze project state, detect stage, identify gaps, recommend next
 ## Codex invocation and environment
 
 Invoke this workflow as `$project-stage-detect`. Treat any text following the skill name as its arguments (expected form: `[optional: role filter like 'programmer' or 'designer']`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Project Stage Detection
 
 This skill scans your project to determine its current development stage, completeness
@@ -24,12 +24,10 @@ of artifacts, and gaps that need attention. It's especially useful when:
 
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
-Resolved above — use as-is. No block → defaults in
-`.claude/docs/config-resolution.md`.
 
 > **Resolve the tier — do not assume it.** The tier decides what counts as a gap
 > at all: at `full` every missing doc is one; at `minimal` none of them are,
@@ -38,7 +36,7 @@ Resolved above — use as-is. No block → defaults in
 > and ADRs — the exact "process feels mismatched to my project" experience
 > `modes.rigor` exists to prevent.
 
-**`workflow`** (per `.claude/docs/workflow-modes.md`). The tier governs
+**`workflow`** (per `.codex/game-studios/docs/workflow-modes.md`). The tier governs
 which absent documents count as gaps (step 3) — below `full`, optional docs are
 not flagged.
 
@@ -48,7 +46,7 @@ not flagged.
 catalogued artifact in one call:**
 
 ```
-Bash: python scripts/codex/studio.py helper artifact-check.sh
+python scripts/codex/studio.py helper artifact-check.sh
 ```
 
 Run it exactly as written — from the project root, relative path, no
@@ -73,12 +71,11 @@ track, and the judgement calls.
 - Check for game-concept.md (or `design/game-brief.md` at `minimal`), game-pillars.md, systems-index.md
 - If systems-index.md exists, count total systems vs. designed systems
 - Analyze completeness (Overview, Detailed Design, Edge Cases, etc.). Read GDDs
-  by section: find the headings you need with the Grep tool (pattern `^#`, content
-  mode) and read only those line ranges using available file-reading tools.
+  by section: find the headings you need with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools.
 - Count narrative docs in `design/narrative/`
 - Count level designs in `design/levels/`
 
-**Source Code** (the code root — `src/` Godot and Web, `Assets/` Unity, `Source/` Unreal; resolve per `.claude/docs/code-root-resolution.md`):
+**Source Code** (the code root — `src/` Godot and Web, `Assets/` Unity, `Source/` Unreal; resolve per `.codex/game-studios/docs/code-root-resolution.md`):
 - Count source files (language-agnostic)
 - Identify major systems (directories with 5+ files)
 - Check for core/, gameplay/, ai/, networking/, ui/ directories
@@ -167,7 +164,7 @@ for gaps the tier above says to surface):
 
 ### 4. Generate Stage Report
 
-Use template: `.claude/docs/templates/project-stage-report.md`
+Use template: `.codex/game-studios/docs/templates/project-stage-report.md`
 
 **Report structure**:
 ```markdown

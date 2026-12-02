@@ -5,10 +5,12 @@ description: "Names the one next step: make a game, change it after play, grow i
 
 ## Codex invocation and environment
 
-Invoke this workflow as `$next-step`. Treat any text following the skill name as its arguments (expected form: `[optional: what you just finished, e.g. 'finished design-review' or 'stuck on ADRs']`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys project.stage,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Invoke this workflow as `$next-step`. Treat any text following the skill name as its arguments (expected form: `[optional: what you just finished, e.g. 'finished design-review' or 'stuck on ADRs']`).
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys project.stage,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Next Step — What Do I Do Next?
 
 This skill is read-only — it reports findings but writes no files.
@@ -22,20 +24,19 @@ audit. For a full gap analysis, use `$project-stage-detect`.
 
 ## Live Project State
 
-These are resolved before this skill runs. Use them as-is:
+Use the output of the resolve-config command in the invocation instructions.
 
 - **`project.stage`** from the config block is the authoritative phase for Step 2
   — it already applies the `project.yaml` → `production/stage.txt` fallback, and
   preserves values containing spaces (`Systems Design`).
 - **`workflow`** from the config block is the tier for Steps 2 and 5 — do not re-read it.
-- If no config block rendered, shell preprocessing is disabled; fall back to the
-  defaults in `.claude/docs/config-resolution.md`.
+- If the helper fails, resolve the same keys from project settings as described above.
 
 ---
 
 ## Step 1: Read the Catalog
 
-Read `.claude/docs/workflow-catalog.yaml`. This is the authoritative list of all
+Read `.codex/game-studios/docs/workflow-catalog.yaml`. This is the authoritative list of all
 phases, their steps (in order), whether each step is required or optional, and
 the artifact globs that indicate completion.
 
@@ -43,7 +44,7 @@ the artifact globs that indicate completion.
 
 ## Step 1b: Find Skills Not in the Catalog
 
-After reading the catalog, list `.claude/skills/*/SKILL.md` to get the full list
+After reading the catalog, list `$STUDIO_SKILLS/*/SKILL.md` to get the full list
 of installed skills. For each file, extract the `name:` field from its frontmatter.
 
 Compare against the `command:` values in the catalog. Any skill whose name does
@@ -54,8 +55,8 @@ Collect these for the output in Step 7 — show them as a footer block:
 
 ```
 ### Also installed (not in workflow)
-- `/skill-name` — [description from SKILL.md frontmatter]
-- `/skill-name` — [description]
+- `$skill-name` — [description from SKILL.md frontmatter]
+- `$skill-name` — [description]
 ```
 
 Only show this block if at least one uncataloged skill exists. Limit to the 10
@@ -94,7 +95,7 @@ Otherwise, check in this order:
    - Nothing → `concept` (fresh project)
 
 3. **`workflow`** was taken at the top of this step (per
-   `.claude/docs/workflow-modes.md`). It controls whether optional docs are
+   `.codex/game-studios/docs/workflow-modes.md`). It controls whether optional docs are
    surfaced as next steps (Step 5).
 
 ---
@@ -102,7 +103,7 @@ Otherwise, check in this order:
 ## Step 3: Read Session Context
 
 Read `production/session-state/active.md` if it exists — but only its STATUS
-and CHECKPOINT blocks (schema: `.claude/docs/templates/session-state.md`); the
+and CHECKPOINT blocks (schema: `.codex/game-studios/docs/templates/session-state.md`); the
 narrative below them can be long. Find the markers
 (search `production/session-state/active.md` for `<!-- /?(STATUS|CHECKPOINT) -->`, with line numbers)
 and read from the first to the last. A file with no markers predates the schema: read its
@@ -149,7 +150,7 @@ Do not re-derive any of this by searching the files yourself. `any_of` in partic
 **alternatives** — one match is enough — and hand-evaluating it risks a false
 "incomplete": `engine-setup` is satisfied by `engine.name`
 in `project.yaml` **or** by the legacy `Engine:` line in
-`.claude/docs/technical-preferences.md`, and the script reports which alternative
+`.codex/game-studios/docs/technical-preferences.md`, and the script reports which alternative
 matched (`alt=`/`match=`).
 
 **`NO_CHECK` never means done.** The script prints a `NO_CHECK:` total before the
@@ -237,8 +238,7 @@ step is the first of these that applies:
      say what to add next, in your own words, and `$create-stories` adds it to
      the brief's Features (with your yes) and makes its stories. `$cut` goes
      under "Coming up after that"
-4. Stories exist → the list below was printed by `.claude/scripts/story-status.sh`
-   before you read this skill: one line per unfinished story, **already in
+4. Stories exist → run `python scripts/codex/studio.py helper story-status.sh`. Its output has one line per unfinished story, **already in
    the route's order** — `IN_REVIEW`, then `IN_PROGRESS`, then `TODO` (a
    `Ready` or `Not Started` story) in build order — then `BLOCKED`, `OTHER`,
    `NO_STATUS` and the `COMPLETE` count:
@@ -283,7 +283,7 @@ step is the first of these that applies:
    list (count its `[x]` and `[ ]` items, not a cut `[-]`) and its Skeleton line, if
    it has one. The game has outgrown the light path when `M` on the `COMPLETE`
    line is 9 or more, the Features list has 9 or more items, or the Skeleton line
-   names four or more systems. Nine is `.claude/docs/settings-guidance.md` § 4's
+   names four or more systems. Nine is `.codex/game-studios/docs/settings-guidance.md` § 4's
    "about 9 systems"; four systems is the brief's own mark for a systemic game.
    Then add the **Studio mode** line to the `minimal` shape in Step 7, naming the
    count that passed. It is a suggestion: Next up stays the story, and nothing
@@ -295,7 +295,7 @@ step is the first of these that applies:
 game concept doc, art bible, systems map, GDDs, `$create-epics`, a sprint plan,
 `$gate-check`, or sprint close-out (`$smoke-check`, `$team-qa`,
 `$retrospective`). The brief replaces the design documents and its build order
-replaces the sprint plan (`.claude/docs/workflow-modes.md` — `minimal` floor).
+replaces the sprint plan (`.codex/game-studios/docs/workflow-modes.md` — `minimal` floor).
 Every one of them still runs if the user asks for it; mention one only when the
 user's argument asks about it. The one exception is a deepen story's design doc
 above: one system's, named before that story only.
@@ -440,7 +440,7 @@ Need more detail?
 - `$start` — re-orient from scratch
 - `$project-settings` — if the process feels mismatched to your project, adjust
   `modes.rigor`. Apply the change-triggers in
-  `.claude/docs/settings-guidance.md § 4`: a **lower** tier when the user sounds
+  `.codex/game-studios/docs/settings-guidance.md § 4`: a **lower** tier when the user sounds
   overwhelmed by process (and rigor isn't already `minimal`), or a **higher** tier
   when the project has outgrown it (many systems, or in Production on
   `workflow: minimal`)

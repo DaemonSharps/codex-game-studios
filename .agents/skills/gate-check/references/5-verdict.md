@@ -121,7 +121,7 @@ After drafting the verdict in Phase 5, challenge it before finalising.
 
 **Step 1 — Generate 5 challenge questions** designed to disprove the verdict:
 
-> **Tool-action requirement**: At least 2 of the 5 challenge questions below must be answered by re-reading a specific file (Read tool) or re-running a specific check (Grep tool) — not by reflection alone. Mark these with [TOOL ACTION] to indicate a tool was used.
+> **Tool-action requirement**: At least 2 of the 5 challenge questions below must be answered by re-reading a specific file (file reader) or re-running a specific check (text search) — not by reflection alone. Mark these with [TOOL ACTION] to indicate a tool was used.
 
 For a **PASS** draft:
 - "Which quality checks did I verify by actually reading a file, vs. inferring they passed?"

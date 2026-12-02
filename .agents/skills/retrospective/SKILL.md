@@ -6,14 +6,14 @@ description: "Sprint or milestone retrospective from completed work, velocity, b
 ## Codex invocation and environment
 
 Invoke this workflow as `$retrospective`. Treat any text following the skill name as its arguments (expected form: `[sprint-N|milestone-name]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Retrospective
 
 
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -107,10 +107,10 @@ are `NOT ASSESSED — NO DATA`.
 
 Extract: planned tasks, estimated effort, owners, and goals.
 
-Run git log for the sprint period to understand what was actually committed and when. Use the Bash tool (which uses Git Bash on Windows — the `2>/dev/null` is bash syntax, not PowerShell):
+Run git log for the sprint period to understand what was actually committed and when. Use Bash (Git Bash on Windows — the `2>/dev/null` is bash syntax, not PowerShell):
 
 ```
-Bash: git log --oneline --since="4 weeks ago" 2>/dev/null || git log --oneline -20
+git log --oneline --since="4 weeks ago" 2>/dev/null || git log --oneline -20
 ```
 
 Adjust the `--since` date to match the sprint duration if known from the sprint plan.

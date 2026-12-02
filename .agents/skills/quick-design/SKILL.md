@@ -6,9 +6,9 @@ description: "Lightweight spec for small changes — tuning adjustments, minor m
 ## Codex invocation and environment
 
 Invoke this workflow as `$quick-design`. Treat any text following the skill name as its arguments (expected form: `[brief description of the change]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Quick Design
 
 This is the **lightweight design path** for changes that don't need a full GDD.
@@ -25,7 +25,7 @@ meaningful to implement without a written rationale.
 
 ---
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -72,8 +72,7 @@ Otherwise: proceed with the selected type.
 ## 2. Context Scan
 
 Before drafting anything, read the relevant context. Read the GDD and the systems
-index by section: find the headings you need with the Grep tool (pattern `^#`,
-content mode) and read only those line ranges using available file-reading tools.
+index by section: find the headings you need with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools.
 
 - Search `design/gdd/` for the GDD most relevant to this change. Read the
   sections that this change would affect. If no GDD covers this system — usually

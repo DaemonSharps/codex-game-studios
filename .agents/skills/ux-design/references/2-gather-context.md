@@ -44,7 +44,7 @@ If the player journey file does not exist, note the gap and proceed:
 > journey session after this spec is drafted."
 
 Also add to the UX spec's Open Questions section:
-> "Player journey map not yet created. Author it from the template at `.claude/docs/templates/player-journey.md` to establish player context for this screen."
+> "Player journey map not yet created. Author it from the template at `.codex/game-studios/docs/templates/player-journey.md` to establish player context for this screen."
 
 > **Do not tell the user to "run `$ux-design` Phase 2b" to create it.** Phase 2b
 > is this step — the one that *reads* the file. That remediation is circular: it
@@ -104,7 +104,7 @@ must satisfy the accessibility tier committed to there.
 
 Read the `platform` block from `project.yaml`; if `project.yaml` has no
 `platform` block, fall back to the `## Input & Platform` section of
-`.claude/docs/technical-preferences.md`. Store these values for use throughout
+`.codex/game-studios/docs/technical-preferences.md`. Store these values for use throughout
 the skill — they drive the Interaction Map and inform accessibility
 requirements:
 

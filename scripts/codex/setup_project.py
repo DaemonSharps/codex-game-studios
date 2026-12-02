@@ -3,28 +3,36 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 import hashlib
 import json
 import os
+import stat
 from pathlib import Path
 import tempfile
 
 
 PACKAGE = Path(__file__).resolve().parents[2]
 STATE = ".codex/game-studios-runtime.json"
+RUNTIME = ".codex/game-studios"
 MANAGED_DIRECTORIES = (
-    ".claude/agents", ".claude/docs", ".claude/engines", ".claude/genres",
-    ".claude/hooks", ".claude/rules", ".claude/scripts", ".claude/skills",
-    ".codex/agents", "studio-tests",
+    ".codex/agents",
+    f"{RUNTIME}/docs",
+    f"{RUNTIME}/engines",
+    f"{RUNTIME}/genres",
+    f"{RUNTIME}/hooks",
+    f"{RUNTIME}/rules",
+    f"{RUNTIME}/scripts",
+    f"{RUNTIME}/studio-tests",
 )
+OPTIONAL_HOOKS = {".codex/hooks.json", "scripts/codex/hooks.py"}
 SEED_FILES = (
-    "project.yaml", "CLAUDE.md", "design/CLAUDE.md", "design/registry/entities.yaml",
-    "docs/CLAUDE.md", "docs/architecture/tr-registry.yaml", "docs/registry/architecture.yaml",
-    "production/.gdignore", "production/session-state/.gitkeep", "src/CLAUDE.md",
+    "project.yaml", "AGENTS.md", "design/AGENTS.md", "design/registry/entities.yaml",
+    "docs/AGENTS.md", "docs/architecture/tr-registry.yaml", "docs/registry/architecture.yaml",
+    "production/.gdignore", "production/session-state/.gitkeep", "src/AGENTS.md",
 )
-CUSTOMIZABLE_REFERENCE = ".claude/docs/technical-preferences.md"
+CUSTOMIZABLE_REFERENCE = f"{RUNTIME}/docs/technical-preferences.md"
 
 
 def digest(content: bytes) -> str:
@@ -52,16 +60,20 @@ def package_files(package: Path, with_hooks: bool) -> list[File]:
     sources = {}
     managed = {"scripts/codex/studio.py", "docs/COLLABORATIVE-DESIGN-PRINCIPLE.md"}
     if with_hooks:
-        managed.update({".codex/hooks.json", "scripts/codex/hooks.py"})
-    for directory in MANAGED_DIRECTORIES + ("docs/engine-reference",):
+        managed.update(OPTIONAL_HOOKS)
+    for directory in MANAGED_DIRECTORIES:
         root = package / directory
         if not root.is_dir():
             raise ValueError(f"Missing package directory: {directory}")
-        for source in root.rglob("*"):
+        if directory == ".codex/agents":
+            candidates = root.glob("*.toml")
+        else:
+            candidates = root.rglob("*")
+        for source in candidates:
             if source.is_file() and "__pycache__" not in source.parts:
                 relative = source.relative_to(package).as_posix()
                 sources[relative] = source
-                if directory in MANAGED_DIRECTORIES and relative != CUSTOMIZABLE_REFERENCE:
+                if relative != CUSTOMIZABLE_REFERENCE:
                     managed.add(relative)
     for relative in set(SEED_FILES) | managed:
         sources[relative] = package / relative
@@ -71,9 +83,26 @@ def package_files(package: Path, with_hooks: bool) -> list[File]:
     return [File(relative, source.read_bytes(), relative in managed) for relative, source in sorted(sources.items())]
 
 
+def is_project_link(path: Path) -> bool:
+    if path.is_symlink():
+        return True
+    if os.name == "nt" and path.exists():
+        return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    return False
+
+
 def target_path(project: Path, relative: str) -> Path:
-    destination = project / relative
-    if destination.is_symlink() or not destination.resolve().is_relative_to(project):
+    path = Path(relative)
+    if path.anchor or not path.parts or any(part.lower() in {"..", ".git"} for part in path.parts):
+        raise ValueError(f"Invalid project-relative path: {relative}")
+    destination = project
+    for part in path.parts:
+        if destination.exists() and not destination.is_dir():
+            raise ValueError(f"Expected a directory: {destination}")
+        destination = destination / part
+        if is_project_link(destination):
+            raise ValueError(f"Project path contains a link: {relative}")
+    if not destination.resolve().is_relative_to(project):
         raise ValueError(f"Project path must resolve inside the project: {relative}")
     return destination
 
@@ -92,14 +121,25 @@ def read_state(project: Path) -> dict[str, list[str]]:
 
 
 def digest_at(path: Path) -> str | None:
-    if path.exists():
-        return digest(path.read_bytes())
-    return None
+    if not path.exists():
+        return None
+    if not path.is_file():
+        raise ValueError(f"Expected a regular file: {path}")
+    return digest(path.read_bytes())
 
 
-def plan(project: Path, files: list[File], installed: dict[str, list[str]]) -> tuple[list[tuple[File, str | None]], list[str], dict[str, list[str]]]:
+@dataclass
+class Plan:
+    changes: list[tuple[File, str | None]]
+    conflicts: list[str]
+    preserved: set[str]
+    state: dict[str, list[str]]
+
+
+def plan(project: Path, files: list[File], installed: dict[str, list[str]]) -> Plan:
     changes = []
     conflicts = []
+    preserved = set()
     next_state = installed.copy()
     for file in files:
         current = digest_at(target_path(project, file.relative))
@@ -108,13 +148,14 @@ def plan(project: Path, files: list[File], installed: dict[str, list[str]]) -> t
         if current == desired:
             if previous:
                 next_state[file.relative] = [desired]
-        elif current is None or (file.managed and current in previous):
+        elif current is None or current in previous:
             changes.append((file, current))
-            if file.managed:
-                next_state[file.relative] = [desired]
+            next_state[file.relative] = [desired]
         elif file.managed:
             conflicts.append(file.relative)
-    return changes, conflicts, next_state
+        elif previous:
+            preserved.add(file.relative)
+    return Plan(changes, conflicts, preserved, next_state)
 
 
 def replace_file(path: Path, content: bytes) -> None:
@@ -156,35 +197,40 @@ def project_lock(project: Path):
 
 def setup(project: Path, files: list[File], apply: bool) -> int:
     installed = read_state(project)
-    changes, conflicts, next_state = plan(project, files, installed)
-    if conflicts:
-        for relative in conflicts:
+    result = plan(project, files, installed)
+    for relative in sorted(result.preserved):
+        print(f"Keep project file (local changes): {relative}")
+    additions = sum(current is None for _, current in result.changes)
+    updates = len(result.changes) - additions
+    print(f"{additions} new files, {updates} updates.")
+    if not apply:
+        for file, current in result.changes:
+            action = "Add" if current is None else "Update"
+            print(f"{action}: {file.relative}")
+    if result.conflicts:
+        for relative in result.conflicts:
             print(f"Conflict: {relative}")
         print("Resolve the listed paths and retry. Existing files were kept.")
         return 1
-
-    additions = sum(current is None for _, current in changes)
-    print(f"{additions} new files, {len(changes) - additions} managed updates.")
     if not apply:
         print("Preview complete. Pass --apply to set up this project.")
         return 0
 
-    if changes or next_state != installed:
+    if result.changes or result.state != installed:
         # Keep both versions acceptable until every copy completes. A retry can
         # recognize files already written by a partially completed setup.
         pending = installed.copy()
-        for file, current in changes:
-            if file.managed:
-                pending[file.relative] = [digest for digest in (current, file.digest) if digest is not None]
+        for file, current in result.changes:
+            pending[file.relative] = [digest for digest in (current, file.digest) if digest is not None]
         if pending != installed:
             save_state(project, pending)
-        for file, current in changes:
+        for file, current in result.changes:
             target = target_path(project, file.relative)
             if digest_at(target) != current:
                 raise RuntimeError(f"File changed during setup: {file.relative}")
             replace_file(target, file.content)
-        if next_state != pending:
-            save_state(project, next_state)
+        if result.state != pending:
+            save_state(project, result.state)
     print("Game Studios runtime is ready. Open a new Codex session for project roles.")
     return 0
 
@@ -199,11 +245,9 @@ def main() -> int:
         project = options.project.resolve(strict=True)
         if not project.is_dir():
             raise ValueError("Choose an existing game project directory.")
-        files = package_files(PACKAGE, options.with_hooks)
-        if options.apply:
-            with project_lock(project):
-                return setup(project, files, apply=True)
-        return setup(project, files, apply=False)
+        with project_lock(project) if options.apply else nullcontext():
+            hooks = options.with_hooks or bool(OPTIONAL_HOOKS.intersection(read_state(project)))
+            return setup(project, package_files(PACKAGE, hooks), apply=options.apply)
     except (OSError, ValueError, RuntimeError) as error:
         parser.exit(1, f"{error}\n")
 

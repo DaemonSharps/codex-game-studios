@@ -6,14 +6,14 @@ description: "Estimate task effort from complexity, dependencies, velocity, risk
 ## Codex invocation and environment
 
 Invoke this workflow as `$estimate`. Treat any text following the skill name as its arguments (expected form: `[task-description]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 # Estimate
 
 ## Phase 1: Understand the Task
 
 Read the task description from the argument. If the description is too vague to estimate meaningfully, ask for clarification before proceeding.
 
-Read CLAUDE.md for project context: tech stack, coding standards, architectural patterns, and any estimation guidelines.
+Read AGENTS.md for project context: tech stack, coding standards, architectural patterns, and any estimation guidelines.
 
 Read relevant design documents from `design/gdd/` if the task relates to a documented feature or system. Read them by section: find the headings you need with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools.
 
@@ -23,11 +23,10 @@ Read relevant design documents from `design/gdd/` if the task relates to a docum
 
 Identify files and modules that would need to change:
 
-- Measure size and branching with Grep, per affected file — Read, Glob and Grep
-  are this skill's only tools, so these counts are the measurement:
-  - **Size:** `Grep pattern="[^[:space:]]" path="[file]" output_mode="count"` —
+- Measure size and branching for each affected file with ripgrep:
+  - **Size:** `rg -c -- '[^[:space:]]' '[file]'` —
     non-blank lines.
-  - **Branching:** `Grep pattern="(^|[^A-Za-z0-9_])(if|elif|for|foreach|while|match|switch|case|catch)([^A-Za-z0-9_]|$)|&&|[|][|]" path="[file]" output_mode="count"` —
+  - **Branching:** `rg -c -- '(^|[^A-Za-z0-9_])(if|elif|for|foreach|while|match|switch|case|catch)([^A-Za-z0-9_]|$)|&&|[|][|]' '[file]'` —
     lines holding a branch or a boolean operator. The count
     approximates cyclomatic complexity (comments and strings count too); report
     it as that, never as a measured complexity.

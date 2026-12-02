@@ -41,8 +41,7 @@ the section cycle's Write step as for any other section.
 
 Read back the complete GDD from file (not from conversation memory — the file is
 the source of truth). This step needs the whole GDD: read it in ranges by its
-headings (found with the Grep tool: pattern `^#`, content mode), since a whole-file
-Read over 40 KB is refused. Verify:
+headings (found with `rg -n '^#' <file>`), to keep large documents manageable. Verify:
 - The `## Summary` and its Quick reference are populated (not the placeholder)
 - Every section **required at this system's effective tier** has real content
   (not placeholders) — §1: 8 at `full`, 5 + conditional Formulas at `standard`,
@@ -60,7 +59,7 @@ Read over 40 KB is refused. Verify:
 - `lean` → skip (not a PHASE-GATE). Note: "CD-GDD-ALIGN skipped — Lean mode." Proceed to Step 5b.
 - `full` → run it as below.
 
-Before finalizing the GDD, run gate **CD-GDD-ALIGN** yourself, in this conversation — do not spawn `creative-director` or any agent for it; the gate file's note that a spawned agent reads it, and the gate index's spawn steps, do not apply in this skill. Read `.claude/docs/director-gates/cd-gdd-align.md` and apply its Prompt as a checklist, with the CD-GDD-ALIGN part of `references/lens-creative-director.md`, to the GDD as written on disk (re-read it by section), against the game pillars (from `design/gdd/game-concept.md` or `design/gdd/game-pillars.md`; if there is neither, the pitch and "what they feel" line of `design/game-brief.md`), the MDA aesthetics target, and the GDD's Player Fantasy section — or, when this tier did not author one, say so. Name the section behind every finding.
+Before finalizing the GDD, run gate **CD-GDD-ALIGN** yourself, in this conversation — do not spawn `creative-director` or any agent for it; the gate file's note that a spawned agent reads it, and the gate index's spawn steps, do not apply in this skill. Read `.codex/game-studios/docs/director-gates/cd-gdd-align.md` and apply its Prompt as a checklist, with the CD-GDD-ALIGN part of `references/lens-creative-director.md`, to the GDD as written on disk (re-read it by section), against the game pillars (from `design/gdd/game-concept.md` or `design/gdd/game-pillars.md`; if there is neither, the pitch and "what they feel" line of `design/game-brief.md`), the MDA aesthetics target, and the GDD's Player Fantasy section — or, when this tier did not author one, say so. Name the section behind every finding.
 
 Handle the verdict (APPROVE / CONCERNS / REJECT) per the standard rules in `director-gates.md`.
 On `Revise flagged items`, or to resolve a REJECT, each flagged section runs its

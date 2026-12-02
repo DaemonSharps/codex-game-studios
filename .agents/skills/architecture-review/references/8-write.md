@@ -42,8 +42,18 @@ never from the Phase 7 draft. Both files are review inputs: a receipt taken
 before this run edited them records the old content, and the next run reads
 this run's own edit as `CHANGED`.
 
-```
-Bash: python scripts/codex/studio.py helper review-receipts.sh hash docs/architecture/adr-*.md design/gdd/*.md docs/architecture/tr-registry.yaml docs/architecture/architecture.md docs/engine-reference/[engine]/*.md docs/engine-reference/[engine]/modules/*.md project.yaml .claude/docs/technical-preferences.md docs/consistency-failures.md .claude/skills/architecture-review/SKILL.md .claude/skills/architecture-review/references/*.md
+Run from the game root in Bash. Set `engine` to the lowercase project engine from `project.yaml`, or to the empty string for a game with no engine. Set `STUDIO_SKILLS` to the installed skills directory as described in SKILL.md. Preserve each absolute reference path as one argument even when it contains spaces.
+
+```bash
+engine_pages=()
+if [[ -n "$engine" ]]; then
+  listing=$(python "$STUDIO_SKILLS/../../scripts/codex/engine_reference.py" --project "$PWD" "$engine") || exit 1
+  if [[ -z "$listing" ]]; then exit 1; fi
+  while IFS= read -r page; do
+    engine_pages+=("$page")
+  done <<< "$listing"
+fi
+python scripts/codex/studio.py helper review-receipts.sh hash docs/architecture/adr-*.md design/gdd/*.md docs/architecture/tr-registry.yaml docs/architecture/architecture.md "${engine_pages[@]}" project.yaml .codex/game-studios/docs/technical-preferences.md docs/consistency-failures.md "$STUDIO_SKILLS"/architecture-review/SKILL.md "$STUDIO_SKILLS"/architecture-review/references/*.md
 ```
 
 It is the same list as Phase 1a's check, with `[engine]` filled in the same way.

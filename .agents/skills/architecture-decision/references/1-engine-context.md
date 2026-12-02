@@ -7,22 +7,19 @@
 
 Before doing anything else, establish the engine environment:
 
-1. Read `docs/engine-reference/[engine]/VERSION.md` to get:
-   - Engine name and version
-   - LLM knowledge cutoff date
-   - Post-cutoff version risk levels (LOW / MEDIUM / HIGH)
+1. Read the engine name and version in `project.yaml`. Read the effective VERSION.md and establish the documented version and risk levels for the project pin. Verify any gap with versioned sources.
 
 2. Identify the **domain** of this architecture decision from the title or
    user description. Common domains: Physics, Rendering, UI, Audio, Navigation,
    Animation, Networking, Core, Input, Scripting.
 
 3. Read the corresponding module reference if it exists:
-   `docs/engine-reference/[engine]/modules/[domain].md`
+   `$setup-engine reference <engine> modules/[domain].md`
 
-4. Read `docs/engine-reference/[engine]/breaking-changes.md` — flag any
+4. Read `$setup-engine reference <engine> breaking-changes.md` — flag any
    changes in the relevant domain that post-date the LLM's training cutoff.
 
-5. Read `docs/engine-reference/[engine]/deprecated-apis.md` — flag any APIs
+5. Read `$setup-engine reference <engine> deprecated-apis.md` — flag any APIs
    in the relevant domain that should not be used.
 
 6. **Display a knowledge gap warning** before proceeding if the domain carries

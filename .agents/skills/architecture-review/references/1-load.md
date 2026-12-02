@@ -28,11 +28,20 @@ Otherwise locate the latest prior report — Glob
 `docs/architecture/architecture-review-*.md` and take the newest — and check
 **the review inputs**: every file the phases below read that can change a
 finding or the verdict. `[engine]` is the lowercased `engine.name` from
-`project.yaml`, the value Phase 5 uses; with no engine configured, leave the two
-engine-reference paths out.
+`project.yaml`, the value Phase 5 uses; with no engine configured, omit the engine pages. If the resolver fails, report incomplete evidence and skip the receipt-based shortcut.
 
-```
-Bash: python scripts/codex/studio.py helper review-receipts.sh check "[latest-report]" docs/architecture/adr-*.md design/gdd/*.md docs/architecture/tr-registry.yaml docs/architecture/architecture.md docs/engine-reference/[engine]/*.md docs/engine-reference/[engine]/modules/*.md project.yaml .claude/docs/technical-preferences.md docs/consistency-failures.md .claude/skills/architecture-review/SKILL.md .claude/skills/architecture-review/references/*.md
+Run from the game root in Bash. Set `engine` to the lowercase project engine from `project.yaml`, or to the empty string for a game with no engine. Set `STUDIO_SKILLS` to the installed skills directory as described in SKILL.md. Preserve each absolute reference path as one argument even when it contains spaces.
+
+```bash
+engine_pages=()
+if [[ -n "$engine" ]]; then
+  listing=$(python "$STUDIO_SKILLS/../../scripts/codex/engine_reference.py" --project "$PWD" "$engine") || exit 1
+  if [[ -z "$listing" ]]; then exit 1; fi
+  while IFS= read -r page; do
+    engine_pages+=("$page")
+  done <<< "$listing"
+fi
+python scripts/codex/studio.py helper review-receipts.sh check "[latest-report]" docs/architecture/adr-*.md design/gdd/*.md docs/architecture/tr-registry.yaml docs/architecture/architecture.md "${engine_pages[@]}" project.yaml .codex/game-studios/docs/technical-preferences.md docs/consistency-failures.md "$STUDIO_SKILLS"/architecture-review/SKILL.md "$STUDIO_SKILLS"/architecture-review/references/*.md
 ```
 
 Phase 8 stamps the same list into this run's report; keep the two identical,
@@ -163,9 +172,9 @@ reasoning (Phase 4) — that is a per-ADR decision, not a blanket load.
 - `docs/architecture/architecture.md` if it exists
 
 ### Engine Reference
-- `docs/engine-reference/[engine]/VERSION.md`
-- `docs/engine-reference/[engine]/breaking-changes.md`
-- `docs/engine-reference/[engine]/deprecated-apis.md`
+- `$setup-engine reference <engine> VERSION.md`
+- `$setup-engine reference <engine> breaking-changes.md`
+- `$setup-engine reference <engine> deprecated-apis.md`
 - **Only the module docs the in-scope ADRs actually name** — take the union of
   each ADR's `References Consulted` and `Post-Cutoff APIs Used` fields (already
   captured by the `## Engine Compatibility` scan above) and read those files.
@@ -174,7 +183,7 @@ reasoning (Phase 4) — that is a per-ADR decision, not a blanket load.
   cannot cross-check engine claims that were never made.
 
 ### Project Standards
-- `project.yaml` — `naming.*` and `performance.*`; plus `.claude/docs/technical-preferences.md` for those keys when absent and for forbidden patterns / allowed libraries
+- `project.yaml` — `naming.*` and `performance.*`; plus `.codex/game-studios/docs/technical-preferences.md` for those keys when absent and for forbidden patterns / allowed libraries
 
 Report a count: "Loaded [N] GDDs, [M] ADRs, engine: [name + version]."
 

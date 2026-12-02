@@ -53,7 +53,7 @@ Context  ->  Questions  ->  Options  ->  Decision  ->  Draft  ->  Approval  ->  
    provisional assumptions about undesigned dependencies.
 
 6. **Approval**: Per the resolved `modes.automation` mode
-   (`.claude/docs/automation-modes.md`):
+   (`.codex/game-studios/docs/automation-modes.md`):
 
    **In `collaborative` mode**: Immediately after the draft — in the SAME
    response — use `ask the user`, not plain text, and do not skip
@@ -72,10 +72,10 @@ Context  ->  Questions  ->  Options  ->  Decision  ->  Draft  ->  Approval  ->  
    `log_decision` with `Decision point: Approve [Section Name] section`,
    `Chosen: [A] Approve`, `Category: minor`.
 
-7. **Write**: Use the Edit tool to replace the placeholder with the approved content.
+7. **Write**: Use a targeted edit to replace the placeholder with the approved content.
    Always include the section heading in the `old_string` to ensure
    uniqueness — never match `[To be designed]` alone, as multiple sections use the
-   same placeholder and the Edit tool requires a unique match. Use this pattern:
+   same placeholder and a targeted edit requires a unique match. Use this pattern:
    ```
    old_string: "## [Section Name]\n\n[To be designed]"
    new_string: "## [Section Name]\n\n[approved content]"

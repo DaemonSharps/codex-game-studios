@@ -1,132 +1,18 @@
-# $setup-engine — Section 7: Populate Engine Reference Docs
+# $setup-engine — Engine reference coverage
 
-> Part of `$setup-engine`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+## Read the effective pages
 
-## 7. Populate Engine Reference Docs
+Read the selected engine and version from `project.yaml`. Use the reference resolver described in `SKILL.md` for `VERSION.md` and the pages relevant to the project's engine features. The packaged reference is shared. Each page under `.game-studios/engine-reference/<engine>/` overrides only the page with that relative name; other pages still come from the plugin.
 
-**In this file:**
+- When the effective documentation covers the selected pin, reuse it. Report the installed binary probe separately; a setup date or a probe result alone does not require a project reference page.
+- When the documented version differs, cite both the project pin and the documented version. Verify changed APIs against official documentation for the project's actual version. Ask before changing an existing override, especially one targeting a newer version.
+- When the version or sources cannot be verified, report exactly which claims remain unverified. A baseline for another version cannot establish that the game's API works.
+- On Web, read `references/web.md` W1 or W4 according to the project type.
 
-- First: does a reference set already exist for this engine?
-- Sourcing rule for everything written in this section
-- If WITHIN training data (LOW RISK):
-- If BEYOND training data (MEDIUM or HIGH RISK):
+## Write project-specific changes
 
-**Web:** the reference ships complete; compare it with the scaffold and write
-nothing (`references/web.md`, W4).
+When verified changes or project guidance are needed, propose the affected relative pages and source URLs. After approval, edit an existing override in place. For a new override of a packaged page, start from that one effective page, retain relevant guidance and add the verified differences. For a new subject, create just that page. All writes go under `.game-studios/engine-reference/<engine>/<relative-page>`. Compare the result with the effective text before writing; when it is identical, skip the write. Keep the project's engine selection in `project.yaml`.
 
-### First: does a reference set already exist for this engine?
+Use `VERSION.md` for a documented release span, version and verified risk assessment. Add breaking changes, deprecated APIs with replacements and current practices only to the applicable pages. Put a new subsystem under `modules/` only when there is sourced guidance to record. Record source URLs, dates and the exact versions they cover; identify any information the source did not establish.
 
-**Check before doing anything else.** The template ships
-`docs/engine-reference/godot/`, `unity/` and `unreal/` **already populated**, so
-"the directory exists and pins a version" is the state of *every* fresh project,
-not an edge case. Both branches below say "create", and following either one
-literally on a pre-populated directory either overwrites curated content or
-leaves `project.yaml` and the CLAUDE.md-imported reference disagreeing.
-
-Read `docs/engine-reference/<engine>/VERSION.md` and compare its
-**Engine Version** to the version chosen in Section 3:
-
-- **No directory, or no `VERSION.md`** → create, using the risk branch below.
-- **Same version** → nothing to regenerate. Refresh `Last Docs Verified` only if you
-  actually re-verified against the docs this run. Do not restamp a date you did
-  not check. The one row still written is `Installed at pin time`, from
-  Section 3 — its probe result is recorded whatever the outcome, after asking
-  "May I record `Installed at pin time: [result]` in
-  `docs/engine-reference/<engine>/VERSION.md`?" (it is a tracked file).
-- **Directory pins an OLDER version than the one chosen** → **update, do not
-  replace.** This is the common case. Show the changes below, then ask "May I
-  update the `docs/engine-reference/<engine>/` files for [version]?" before editing.
-  1. Edit `VERSION.md` in place: new **Engine Version**, new **Project Pinned**
-     and **Last Docs Verified**, the `Installed at pin time` row from Section 3,
-     and a new row in the post-cutoff timeline for each version added.
-  2. **Append** to `breaking-changes.md`, `deprecated-apis.md` and
-     `current-best-practices.md` under a heading naming the version span
-     (`## 4.6 → 4.7`). Never truncate the older spans — a project migrating
-     across two versions still needs the earlier one.
-  3. Re-grade the older timeline rows if the cutoff moved past them.
-- **Directory pins a NEWER version than the one chosen** → stop and ask. Someone
-  pinned forward deliberately, or the version choice is wrong. Do not silently
-  downgrade a curated reference.
-
-### Sourcing rule for everything written in this section
-
-**Never fill a gap from training data. Write the gap down instead.**
-
-The whole purpose of these files is to be the thing agents consult *instead of*
-their training data. A confidently wrong entry here is worse than no entry: it
-produces work that looks verified and is not.
-
-- Every claim must come from a page you fetched this run. Record the URL.
-- If the official docs do not state something the template asks for — a release
-  date, a subsystem's behaviour, web-export specifics — write
-  **`NOT SOURCEABLE — <what>, not stated at <url>`** and move on.
-- A `NOT SOURCEABLE` line is a successful outcome, not a failure to finish.
-- Do not infer one fact from an adjacent one. "The migration guide lists no
-  physics change" is not "the physics default is unchanged"; if you record the
-  inference, label it as an inference and name what it rests on.
-
-### If WITHIN training data (LOW RISK):
-
-Ask: "May I create `docs/engine-reference/<engine>/VERSION.md`?" Wait for
-confirmation, then create this minimal file:
-
-```markdown
-# [Engine] — Version Reference
-
-| Field | Value |
-|-------|-------|
-| **Engine Version** | [version] |
-| **Project Pinned** | [today's date] |
-| **Installed at pin time** | [Section 3 result — the installed version, or NOT DETERMINED] |
-| **LLM Knowledge Cutoff** | [the cutoff from the Section 6 coverage table] |
-| **Risk Level** | LOW — version is within LLM training data |
-
-## Note
-
-This engine version is within the LLM's training data. Engine reference
-docs are optional but can be added later if agents suggest incorrect APIs.
-
-Run `$setup-engine refresh` to populate full reference docs at any time.
-```
-
-Do not create breaking-changes.md, deprecated-apis.md, etc. — they would
-add context cost with minimal value.
-
-### If BEYOND training data (MEDIUM or HIGH RISK):
-
-Create the full reference doc set by searching the web:
-
-1. **Search for the official migration/upgrade guide**:
-   - `"[engine] [old version] to [new version] migration guide"`
-   - `"[engine] [version] breaking changes"`
-   - `"[engine] [version] changelog"`
-   - `"[engine] [version] deprecated API"`
-
-2. **Fetch and extract** from official documentation:
-   - Breaking changes between each version from the training cutoff to current
-   - Deprecated APIs with replacements
-   - New features and best practices
-
-Ask: "May I create the engine reference docs under `docs/engine-reference/<engine>/`?"
-
-Wait for confirmation before writing any files.
-
-3. **Create the full reference directory**:
-   ```
-   docs/engine-reference/<engine>/
-   ├── VERSION.md              # Version pin + knowledge gap analysis
-   ├── breaking-changes.md     # Version-by-version breaking changes
-   ├── deprecated-apis.md      # "Don't use X → Use Y" tables
-   ├── current-best-practices.md  # New practices since training cutoff
-   └── modules/                # Per-subsystem references (create as needed)
-   ```
-
-4. **Populate each file** using real data from the web searches, following
-   the format established in existing reference docs. Every file must have
-   a "Last verified: [date]" header.
-
-5. **For module files**: Only create modules for subsystems where significant
-   changes occurred. Don't create empty or minimal module files.
-
----
+Resolve changed pages again and verify the selected absolute paths and contents. Include the relative paths of any project overrides in the setup report.

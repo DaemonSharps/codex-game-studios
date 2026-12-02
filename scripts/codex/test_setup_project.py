@@ -37,6 +37,67 @@ class ProjectSetupTests(unittest.TestCase):
         self.assertEqual(b"new role\n", (root / role).read_bytes())
         self.assertEqual(b"custom config\n", (root / "project.yaml").read_bytes())
 
+    def test_package_excludes_plugin_skills_and_private_runtime_files(self):
+        package = self.make_project()
+        for directory in setup_project.MANAGED_DIRECTORIES:
+            (package / directory).mkdir(parents=True)
+        private = {
+            ".agents/skills/play/SKILL.md",
+            ".codex/game-studios/agent-memory/private.md",
+            ".codex/agents/work-notes.txt",
+            "resources/engine-reference/web/VERSION.md",
+            "docs/engine-reference/web/VERSION.md",
+        }
+        published = {
+            "LICENSE", "scripts/codex/studio.py", "docs/COLLABORATIVE-DESIGN-PRINCIPLE.md",
+            ".codex/agents/qa.toml", ".codex/game-studios/docs/config-resolution.md",
+        }
+        for relative in private | published | set(setup_project.SEED_FILES) | setup_project.OPTIONAL_HOOKS:
+            path = package / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"fixture")
+        basic = {file.relative for file in setup_project.package_files(package, False)}
+        hooks = {file.relative for file in setup_project.package_files(package, True)}
+        self.assertTrue(basic.isdisjoint(private | setup_project.OPTIONAL_HOOKS))
+        self.assertTrue(published - {"LICENSE"} <= basic)
+        self.assertEqual(setup_project.OPTIONAL_HOOKS, hooks - basic)
+
+    def test_setup_leaves_unlisted_project_paths_in_place(self):
+        root = self.make_project()
+        page = "docs/engine-reference/web/phaser.md"
+        content = b"existing game notes"
+        original_package = [File(page, content, True)]
+        self.assertEqual(0, self.run_setup(root, original_package))
+        empty = root / "studio-tests/empty"
+        empty.mkdir(parents=True)
+        files = [File(".codex/agents/qa.toml", b"name = 'qa'\n", True)]
+
+        self.assertEqual(0, self.run_setup(root, files, apply=False))
+        self.assertEqual(0, self.run_setup(root, files))
+        self.assertEqual(0, self.run_setup(root, files))
+        self.assertEqual(content, (root / page).read_bytes())
+        self.assertTrue(empty.is_dir())
+        self.assertFalse((root / ".game-studios").exists())
+
+    def test_existing_project_instructions_remain_project_owned(self):
+        root = self.make_project()
+        (root / "AGENTS.md").write_text("Project rules")
+        self.run_setup(root, [File("AGENTS.md", b"Studio rules", False)])
+        self.assertEqual("Project rules", (root / "AGENTS.md").read_text())
+        self.assertNotIn("AGENTS.md", setup_project.read_state(root))
+
+    def test_symlink_to_other_directory_is_never_followed(self):
+        root = self.make_project()
+        unrelated = root / "game"
+        unrelated.mkdir()
+        try:
+            (root / "runtime").symlink_to(unrelated, target_is_directory=True)
+        except OSError as error:
+            self.skipTest(f"Directory symlinks are unavailable: {error}")
+        with self.assertRaisesRegex(ValueError, "link"):
+            self.run_setup(root, [File("runtime/file.md", b"sample", True)])
+        self.assertEqual([], list(unrelated.iterdir()))
+
     def test_conflict_prevents_any_writes(self):
         root = self.make_project()
         (root / "helper.py").write_bytes(b"user file\n")

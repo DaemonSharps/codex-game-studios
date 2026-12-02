@@ -12,10 +12,10 @@
 - Detect retrofit mode
 - `workflow` for this system, and `## Summary` at every tier
 
-This skill runs its one gate, CD-GDD-ALIGN, itself (Step 5a-bis), spawns no director, and reads `.claude/docs/director-gates/cd-gdd-align.md` as its checklist.
+This skill runs its one gate, CD-GDD-ALIGN, itself (Step 5a-bis), spawns no director, and reads `.codex/game-studios/docs/director-gates/cd-gdd-align.md` as its checklist.
 
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -77,13 +77,13 @@ existing `.md` file in `design/gdd/`, enter **retrofit mode**:
    skip creating the skeleton (file already exists) and in **Phase 4** skip
    sections that are already complete. Only run the section cycle for missing/
    incomplete sections.
-7. **Never overwrite existing section content.** Use Edit tool to replace only
+7. **Never overwrite existing section content.** Use a targeted edit to replace only
    `[To be designed]` placeholders or empty section bodies.
 
 If NOT in retrofit mode, normalize the system name to kebab-case for the
 filename (e.g., "combat system" becomes `combat-system`).
 
-**`workflow`** for this system (per `.claude/docs/workflow-modes.md`) — use the
+**`workflow`** for this system (per `.codex/game-studios/docs/workflow-modes.md`) — use the
 `system_overrides` row for this system if the block lists one, else the project
 value.
 

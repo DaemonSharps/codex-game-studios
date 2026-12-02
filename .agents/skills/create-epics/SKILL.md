@@ -6,11 +6,12 @@ description: "Turns the GDDs and architecture into epics, one per architectural 
 ## Codex invocation and environment
 
 Invoke this workflow as `$create-epics`. Treat any text following the skill name as its arguments (expected form: `[system-name | layer: foundation|core|feature|presentation | all] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,engine_values,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,engine_values,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Apply `--review` to override the resolved `review_mode`.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
 to wait. A skipped or dismissed question is not an answer: ask again in plain text.
@@ -26,7 +27,7 @@ nearly done describe a design that will have changed.
 `production/epics/index.md`, each after its own yes.
 **Next:** `$create-stories [epic-slug]` per epic. This skill never writes a story.
 
-Asks follow `.claude/docs/automation-modes.md` (collaborative always asks, guided
+Asks follow `.codex/game-studios/docs/automation-modes.md` (collaborative always asks, guided
 asks on major choices, autonomous logs and goes on; `automation_always_ask`
 categories always ask).
 
@@ -105,7 +106,7 @@ per group of features that ship together. Every epic names its slug, since
      in-scope system;
    - the control manifest's `Manifest Version` line (read if present at `standard`,
      required at `full`);
-   - `docs/engine-reference/<engine>/VERSION.md` for the engine's risk levels.
+   - `$setup-engine reference <engine> VERSION.md` for the engine's risk levels.
 
 Report before defining anything, with the real state:
 
@@ -165,7 +166,7 @@ answered.
 Read the `review_gate` line above. `skill-gates=skip` (solo or lean): no agent; note
 `PR-EPIC skipped — [Solo | Lean] mode` in the reply and the closing block.
 `skill-gates=run`: read `references/pr-epic-gate.md` and
-`.claude/docs/director-gates.md`, and run it now, after every epic in scope is
+`.codex/game-studios/docs/director-gates.md`, and run it now, after every epic in scope is
 defined and before any write. On a skip, do not load it.
 
 ## Phase 5: Write each epic

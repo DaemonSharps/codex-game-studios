@@ -6,12 +6,14 @@ description: "Security audit — save tampering, cheat vectors, network exploits
 ## Codex invocation and environment
 
 Invoke this workflow as `$security-audit`. Treat any text following the skill name as its arguments (expected form: `[full | network | save | input | quick]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -49,7 +51,7 @@ report the release gate reads.
 - `quick` — high-severity checks only (fastest, for iterative use)
 - No argument — run `full`
 
-Read `project.yaml` to determine the following, falling back to `.claude/docs/technical-preferences.md` for engine/language/platforms when a key is absent or empty:
+Read `project.yaml` to determine the following, falling back to `.codex/game-studios/docs/technical-preferences.md` for engine/language/platforms when a key is absent or empty:
 - `engine.name` and `engine.language` — **load-bearing: they select the Phase 3
   pattern set, and an engine with no sourced set for a category makes that
   category `NOT ASSESSED`.** If `engine.name` is absent or empty, say so in the
@@ -63,7 +65,7 @@ Read `project.yaml` to determine the following, falling back to `.claude/docs/te
   > **ABSENT DOES NOT MEAN `false`.** These keys have a reader —
   > this skill — and **no writer in the setup flow**: neither
   > `$setup-engine` nor `$start` emits a `platform:` block, and only `$project-settings`
-  > sets them, when someone runs it, so on most Claude Code Game Studios projects both keys are
+  > sets them, when someone runs it, so on most Codex Game Studios projects both keys are
   > absent. Defaulting them to `false` would skip **Category 2 (Network and
   > Multiplayer Security) on every project, genuinely multiplayer ones
   > included** — a security category failing open on a value nothing sets.
@@ -87,18 +89,18 @@ Read `project.yaml` to determine the following, falling back to `.claude/docs/te
 
 ## Phase 2: Spawn Security Engineer
 
-Spawn `security-engineer` via `Agent` — the audit is its job, so do not run the
+Spawn `security-engineer` — the audit is its job, so do not run the
 categories in this session instead. If it cannot be spawned, say why, run the
 scan here, and let the report's **Audited by** line say so.
 
 **Send this fixed brief template.** Fill only the `{…}` slots, from
 `project.yaml` (else technical preferences), the code root resolved per
-`.claude/docs/code-root-resolution.md`, and the Phase 3 text copied as written.
+`.codex/game-studios/docs/code-root-resolution.md`, and the Phase 3 text copied as written.
 Add nothing else: no view on the game's type, no expected severity, no opinion
 on any finding — a sentence of your own is where a pre-rating gets in.
 
 ```text
-Run a security audit of this project for /security-audit.
+Run a security audit of this project for $security-audit.
 
 Scope: {full | network | save | input | quick}
 Engine: {engine.name} {engine.version}, language {engine.language}
@@ -158,8 +160,8 @@ Unreal project they match nothing, and a zero-hit scan renders the report clean,
 | 5, 6 | judgement and manifests, not greps — no engine set needed | | |
 
 The Unity and Unreal names above are **sourced from this repo's pinned
-references** (`docs/engine-reference/unity/modules/{networking,input}.md`,
-`docs/engine-reference/unreal/modules/{networking,input}.md`), not from recall.
+references** (`$setup-engine reference unity modules/networking.md`,
+`$setup-engine reference unreal modules/networking.md`; also resolve `modules/input.md` for the same engine).
 Verify them against the pin before use and add what the reference documents that
 this table omits — it is a floor, not a complete set.
 
@@ -170,7 +172,7 @@ this table omits — it is a floor, not a complete set.
 > other: it produces a scan that looks thorough, finds nothing, and reads as a
 > pass. Where the table says NOT SOURCEABLE, that category is **`NOT ASSESSED`**
 > for this engine — see Phase 5. To close it properly, add a save/serialization
-> module, sourced like the others, to `docs/engine-reference/<engine>/modules/`;
+> module, sourced like the others, to the project override directory `.game-studios/engine-reference/<engine>/modules/`;
 > when one is there, take the category's pattern names from it, cite it in the
 > report, and the category runs.
 
@@ -189,8 +191,8 @@ Grep patterns — **check the pinned engine reference before trusting this list*
 
 > **API names are version-specific and this list is a starting point, not a
 > complete set.** `File.open` is **Godot 3.x**; Godot 4 renamed the class to
-> `FileAccess` (`docs/engine-reference/godot/breaking-changes.md`). Before relying
-> on these patterns, read `docs/engine-reference/<engine>/` for the version this
+> `FileAccess` (`$setup-engine reference godot breaking-changes.md`). Before relying
+> on these patterns, read `$setup-engine reference <engine>` for the version this
 > project pins and add the names it documents. A grep for a class that no longer
 > exists returns zero hits, and **zero hits in this category renders the report
 > clean** — which is the most dangerous possible failure for a security audit.
@@ -213,7 +215,7 @@ Grep for: `recv`, `receive`, `PacketPeer`, `socket`, `MultiplayerPeer`,
 
 > Same version caveat as Category 1. `NetworkedMultiplayerPeer` is **Godot 3.x**;
 > Godot 4 uses `ENetMultiplayerPeer`
-> (`docs/engine-reference/godot/modules/networking.md`). The bare substring
+> (`$setup-engine reference godot modules/networking.md`). The bare substring
 > `MultiplayerPeer` matches both and is the safer probe.
 
 ### Category 3: Input Validation
@@ -423,7 +425,7 @@ If it is **NOT ASSESSED**:
 > Name the missing input for each category: `engine.name`, the code root, the
 > multiplayer scope (`$project-settings platform.multiplayer=…`), or — for a category the
 > Phase 3 table marks NOT SOURCEABLE on this engine, the usual cause on Unity and
-> Unreal — a save/serialization module in `docs/engine-reference/<engine>/modules/`
+> Unreal — a save/serialization module resolved for the configured engine
 > (Phase 3), naming that category.
 
 If it is **CLEAR TO SHIP**:
