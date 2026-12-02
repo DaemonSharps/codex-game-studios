@@ -9,11 +9,6 @@ After writing the plan, don't stop there. Pick the single highest-priority gap
 and offer to handle it immediately using `ask the user`. Choose the first
 branch that applies:
 
-**If Phase 2g found a v1.0 project needing migration:** offer the converter run
-described there — report what the dry run listed and ask "May I run the
-converter? It writes `project.yaml` and `production/migration-report.md`."
-Every other fix reads config through it, so it comes first.
-
 **If there are parenthetical status values in systems-index.md:**
 Use `ask the user`:
 - "The most urgent fix is `systems-index.md` — [N] rows have parenthetical status

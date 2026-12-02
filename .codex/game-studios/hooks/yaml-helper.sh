@@ -1507,10 +1507,8 @@ _yh_engine_name() {
     [ -n "$_YH_ENAME" ] && _YH_ESRC="engine.name"
   fi
 
-  # 2. The legacy mirror. `$setup-engine` wrote an `Engine:` line here before
-  #    project.yaml existed, and workflow-catalog's `engine-setup` step still
-  #    accepts it as an `any_of` alternative — so a v1.0 project that never
-  #    migrated resolves rather than falling through to "unset".
+  # 2. The technical preferences mirror. The workflow catalog's engine-setup
+  #    step also accepts the Engine line as a fallback for an unset setting.
   legacy="$_YH_ROOT/.codex/game-studios/docs/technical-preferences.md"
   if [ -z "$_YH_ENAME" ] && [ -f "$legacy" ]; then
     _YH_ENAME=$(grep -iE '^[[:space:]]*[-*]?[[:space:]]*\*{0,2}Engine\*{0,2}[[:space:]]*:' "$legacy" 2>/dev/null \
@@ -2045,10 +2043,9 @@ EOF
   fi
 
   # engine_values: engine.name, .version and .language from project.yaml, each
-  # falling back to technical-preferences.md, the record a v1.0 project that
-  # never migrated still has. Its Engine line holds name and version together
-  # ("Godot 4.6", "Unreal Engine 5.4"): the last word is the version when it
-  # starts with a digit. Locked keys, so project.local.yaml is not read.
+  # falling back to technical-preferences.md. Its Engine line holds name and
+  # version together ("Godot 4.6", "Unreal Engine 5.4"): the last word is the
+  # version when it starts with a digit. Locked keys, so project.local.yaml is not read.
   local ev_name ev_ver ev_lang ev_line ev_ns ev_vs ev_ls
   if _rc_named engine_values || _rc_named specialists; then
     ev_name=$(_rc_yaml "$_YH_ROOT/project.yaml" engine.name); ev_ns="project.yaml"
@@ -2076,8 +2073,7 @@ EOF
   # from the engine (Godot -> godot-specialist), else the legacy Primary line.
   # code, shader, ui and additional come from project.yaml's specialists block;
   # a member set to null is UNSET, never an agent name. Only when the block is
-  # absent do they fall back to technical-preferences.md (the v1.0 migration
-  # writes the whole block, with null for each member it did not know).
+  # absent do they fall back to technical-preferences.md.
   local sp_primary sp_psrc sp_src sp_code sp_shader sp_ui sp_add
   if _rc_named specialists; then
     case "$(printf '%s' "$ev_name" | tr '[:upper:]' '[:lower:]')" in

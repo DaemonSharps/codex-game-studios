@@ -114,7 +114,6 @@ if [ ! -f project.yaml ]; then
     echo ""
     echo "framework:"
     echo "  version: $VERSION"
-    echo "  last_upgraded: $(date +%Y-%m-%d)"
     echo ""
     echo "project:"
     echo "  stage: $STAGE"

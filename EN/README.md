@@ -13,7 +13,7 @@ codex plugin marketplace add DaemonSharps/codex-game-studios
 codex plugin add codex-game-studios@codex-game-studios
 ```
 
-Open the game's root folder in Codex and invoke `$game-studios-setup`. Review the file list and ask Codex to apply the setup. Then open a new chat in the same folder and invoke `$next-step`. [Installation, game setup, and updates](installation.md)
+Open the game's root folder in Codex and invoke `$game-studios-setup`. Review the file list and ask Codex to apply the setup. Then open a new chat in the same folder and invoke `$next-step`. [Installation and game setup](installation.md)
 
 ## Use a local clone as a template
 
@@ -31,7 +31,7 @@ You can open a clone of this repository in Codex as a standalone game template. 
 
 ## Documentation
 
-- [Installation and updates](installation.md)
+- [Installation and setup](installation.md)
 - [Studio workflows](workflows.md)
 - [Workflow diagrams](workflow-diagrams.md)
 - [Studio rules by task](studio-rules.md)

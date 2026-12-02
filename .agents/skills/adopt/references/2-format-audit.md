@@ -13,14 +13,12 @@
 - 2d: Story Format Audit
 - 2e: Infrastructure Audit
 - 2f: Project Config Audit
-- 2g: v1.0 Migration Check
 
 For each artifact type in scope (based on argument mode **and the resolved
 workflow tier**), check not just that the file exists but that it contains the
 internal structure the template requires. At `minimal`, scope the audit to
 `design/game-brief.md` — do not audit for GDDs, ADRs, or UX specs (they are not expected).
-Steps 2e (the Engine reference row only), 2f (project config) and 2g (v1.0
-migration check) run at every tier.
+Steps 2e (the Engine reference row only) and 2f (project config) run at every tier.
 
 ### 2a: GDD Format Audit
 
@@ -142,62 +140,5 @@ Read `project.yaml` (the primary config store) and `.codex/game-studios/docs/tec
 - `performance.*` (else Performance budgets) → MEDIUM
 - Forbidden Patterns, Allowed Libraries (technical-preferences.md only — not migrated to project.yaml) → LOW (starts empty by design)
 
-### 2g: v1.0 Migration Check
-
-A project is a **v1.0 project needing migration** when `project.yaml` does NOT
-exist at the repo root AND at least one legacy file does: `production/stage.txt`,
-`production/review-mode.txt`, or a `.codex/game-studios/docs/technical-preferences.md` with
-real values.
-
-"Real values" means one of the keys the converter actually migrates — Engine,
-Language, Rendering, Physics, the naming, platform and performance fields,
-Framework, or the specialists. Not merely "some bullet is filled in": the
-shipped template ships one prose default (`- **Required Tests**: …`) that is
-never migrated, and counting it would make every fresh clone read as a v1.0
-project.
-
-Do not hand-migrate. Run the converter, which is deterministic and covered by
-the framework's own test suite:
-
-```bash
-python scripts/codex/studio.py helper migrate-v1-config.sh --dry-run
-```
-
-The dry run writes nothing; record what it lists for the report. Do not run the
-converter during the audit — Phase 2 reads silently. The migration is
-classified BLOCKING in Phase 3, heads the plan, and **Phase 7 offers it as the
-first action**: report what the dry run listed, then ask "May I run the
-converter? It writes `project.yaml` and `production/migration-report.md`." If
-the user approves, run it without `--dry-run`. It
-writes `project.yaml` plus `production/migration-report.md` and **deletes
-nothing** — the whole operation stays reversible with `git checkout`.
-
-Then tell the user to read `production/migration-report.md` before running:
-
-```bash
-python scripts/codex/studio.py helper migrate-v1-config.sh --finalize
-```
-
-`--finalize` deletes a legacy file only after proving its value is present in
-`project.yaml`; on mismatch it deletes nothing and exits 4. It never deletes
-`technical-preferences.md`, which still holds Forbidden Patterns and Allowed
-Libraries.
-
-**If the script refuses with exit 3**, do not work around it. Exit 3 means one
-of two things, and the message says which:
-
-- **the values DISAGREE** — two sources of truth and no way to know which the
-  user edited last. Surface it and let them decide.
-- **a `production/migration-report.md` is already present** — a migration ran
-  here, so these are post-migration leftovers and `--finalize` is the next step,
-  not a second `migrate`.
-
-Both files merely *existing* is not exit 3 and must not be reported as a
-conflict: `$start` writes `production/stage.txt` on every new v1.1 project as a
-mirror, so agreement is the normal state. The script says
-`the legacy files mirror it (values agree)` and exits 0 for that.
-
-Classify as **BLOCKING** in Phase 3: until migration runs, every skill reads
-config through the legacy fallback chain, and v1.1 settings are unavailable.
 
 ---

@@ -2,7 +2,7 @@
 
 ## Skill Summary
 
-Preview, apply and refresh the native studio runtime for a game using the installer bundled with the marketplace plugin.
+Preview and initialize a game using the installer bundled with the marketplace plugin.
 
 ## Fixture Defaults
 
@@ -31,7 +31,7 @@ Use a plugin installed in a separate Codex profile and an existing game director
 
 **Fixture:** The target has its own AGENTS.md and project settings.
 
-- [ ] Preserve the game's instructions and configuration. Report any conflicting managed file using the installer's result.
+- [ ] Preserve the game's instructions and configuration. Create the missing setup files.
 
 ### 4. Optional hooks
 
@@ -39,13 +39,13 @@ Use a plugin installed in a separate Codex profile and an existing game director
 
 - [ ] Pass `--with-hooks` and apply the requested setup. The ordinary installation omits the optional hook files.
 
-### 5. Upgrade
+### 5. Repeat setup
 
-**Fixture:** A previously configured game contains an original bundled role, a locally edited role and an independent project role.
+**Fixture:** Setup has already been applied to the game and profile.
 
-- [ ] Show the proposed changes and any files requiring manual attention. Remove the unchanged copy after the profile link is ready. Preserve the edited and independent roles.
+- [ ] Report zero new project files. Leave the existing files and role link as they are.
 
 ## Protocol Compliance
 
-- [ ] Perform preview or apply according to the user's request. Summarize actual changes and conflicts.
+- [ ] Perform preview or apply according to the user's request. Summarize new files and role registration.
 - [ ] On successful setup, point to a fresh Codex session and the next studio skill.

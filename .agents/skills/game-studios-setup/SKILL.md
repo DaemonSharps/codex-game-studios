@@ -1,6 +1,6 @@
 ---
 name: game-studios-setup
-description: Set up or refresh a game project and register Game Studios subagent roles in the Codex profile after marketplace installation.
+description: Initialize a game project and register Game Studios subagent roles in the Codex profile after marketplace installation.
 ---
 
 # Set up Codex Game Studios in a game project
@@ -11,6 +11,6 @@ Use the active game repository root, or the existing folder the user explicitly 
 python "<absolute path to the installed script>" --project "<absolute game project path>"
 ```
 
-The default run previews project additions, updates, and removals, along with role registration in the Codex profile. Present the preview, including conflicts. Use `--apply` when the user approves the setup. Add `--with-hooks` only when the user chooses project hooks. If the script reports a conflict, show it and wait until the user resolves it. Run setup again after upgrading the plugin.
+The default run previews new project files and the profile role link. Use `--apply` when the user approves setup. Add `--with-hooks` when the user chooses project hooks.
 
-Setup writes the project launcher, game configuration, and editable templates. It links the Codex profile to the packaged role directory once for all games using that profile. Shared skills, roles, documentation, and helpers are read from the installed plugin. Upgrade setup removes unchanged project copies from earlier installations and preserves edited or game-local files. Reload the project or start a new chat after applying setup, then invoke `$next-step` or `$start` in the game project.
+Setup creates missing project files, including the launcher, configuration, and editable templates. It links the Codex profile to the packaged role directory once for all games using that profile. Existing files and the existing profile role path are kept. Shared skills, roles, documentation, and helpers are read from the installed plugin. Start a new chat after applying setup, then invoke `$next-step` or `$start`.

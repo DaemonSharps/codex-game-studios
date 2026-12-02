@@ -78,10 +78,8 @@ enforced.**
 - **engine UI specialist** — Validates UI implementation patterns against engine-specific best practices (`specialists.ui` from `project.yaml`; if absent, the UI Specialist line of `## Engine Specialists` in `.codex/game-studios/docs/technical-preferences.md`)
 - **accessibility-specialist** — Audits accessibility compliance at Phase 4
 
-> **`specialists.ui: null` means UNSET.** Treat it as absent and skip the engine
-> UI specialist; never spawn `null` as an agent name. The v1.0 migration writes
-> the whole `specialists` block whenever any one member is set, so `null` here is
-> ordinary — and the config reader returns it as the non-empty string `"null"`.
+> **`specialists.ui: null` means unset.** Skip the engine UI specialist when its
+> value is unset, including when the config reader returns the string `"null"`.
 
 **Templates used by this pipeline:**
 - `ux-spec.md` — Standard screen/flow UX specification

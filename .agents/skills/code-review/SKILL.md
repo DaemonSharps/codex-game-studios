@@ -65,13 +65,8 @@ Read the `specialists` block from `project.yaml`; if it is absent, fall back to 
 - The **Shader Specialist** — `specialists.shader` — used when reviewing shader files
 - The **UI Specialist** — `specialists.ui` — used when reviewing UI code
 
-**A value of `null` means UNSET — treat that key as absent and skip its
-specialist. Never start it as an agent name.** The v1.0 migration writes `null`
-for any specialist the legacy file did not name, and it writes the whole block
-whenever *one* member is set — so a project that configured only its code
-specialist carries `shader: null` and `ui: null`. The config reader returns the
-four-character string `"null"` for these, which is not empty and therefore reads
-as configured. `null`, empty, and missing are the same state here.
+Treat `null`, an empty value, or a missing key as unset and skip that specialist.
+The config reader can return YAML `null` as the string `"null"`.
 
 If no engine is configured (no `engine.name` in `project.yaml`, and `technical-preferences.md` reads `[TO BE CONFIGURED]` or is missing), skip engine specialist steps. **Record ``Engine validation: NOT ASSESSED — no engine configured (`engine.name` unset in `project.yaml`)`` in this run's output.** A skipped check that says nothing is indistinguishable from a check that passed; the reader cannot tell engine guidance was never sought.
 

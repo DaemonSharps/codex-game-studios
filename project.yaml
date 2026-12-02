@@ -5,7 +5,6 @@ schema_version: 1
 
 framework:
   version: 0.2.1
-  last_upgraded: 2026-12-02
 
 # NOTE: this template ships with no `modes:` block, and the six knobs below must
 # never be added to one.
