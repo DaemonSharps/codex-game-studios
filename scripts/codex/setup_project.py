@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import hashlib
 import json
 import os
+import stat
 from pathlib import Path
 import tempfile
 
@@ -85,6 +86,21 @@ def package_files(package: Path, with_hooks: bool) -> list[File]:
     return [File(relative, source.read_bytes(), relative in managed) for relative, source in sorted(sources.items())]
 
 
+def is_project_link(path: Path) -> bool:
+    if path.is_symlink():
+        return True
+    if os.name == "nt" and path.exists():
+        return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    return False
+
+
+def project_tree(directory: Path):
+    for base, directories, files in os.walk(directory):
+        links = [name for name in directories if is_project_link(Path(base) / name)]
+        directories[:] = [name for name in directories if name not in links]
+        yield Path(base), directories, files + links
+
+
 def target_path(project: Path, relative: str) -> Path:
     path = Path(relative)
     if path.anchor or not path.parts or any(part.lower() in {"..", ".git"} for part in path.parts):
@@ -94,7 +110,7 @@ def target_path(project: Path, relative: str) -> Path:
         if destination.exists() and not destination.is_dir():
             raise ValueError(f"Expected a directory: {destination}")
         destination = destination / part
-        if destination.is_symlink():
+        if is_project_link(destination):
             raise ValueError(f"Project path contains a link: {relative}")
     if not destination.resolve().is_relative_to(project):
         raise ValueError(f"Project path must resolve inside the project: {relative}")
@@ -249,10 +265,9 @@ def migrate_reference_plan(project: Path, installed: dict[str, list[str]], legac
             result.preserved.add(relative)
 
     old_root = target_path(project, OLD_REFERENCES.as_posix())
-    for base, directories, filenames in os.walk(old_root):
-        links = [name for name in directories if (Path(base) / name).is_symlink()]
-        for name in filenames + links:
-            relative = (Path(base) / name).relative_to(project).as_posix()
+    for base, _, names in project_tree(old_root):
+        for name in names:
+            relative = (base / name).relative_to(project).as_posix()
             if relative not in native_defaults:
                 result.preserved.add(relative)
     for relative in SEED_FILES:
@@ -308,13 +323,12 @@ def plan(project: Path, files: list[File], installed: dict[str, list[str]], lega
     # with a game's own additions. Display leftovers and never recurse to delete.
     for root in legacy.roots:
         directory = target_path(project, root.as_posix())
-        for base, subdirs, names in os.walk(directory):
-            base_relative = Path(base).relative_to(project)
+        for base, subdirs, names in project_tree(directory):
+            base_relative = base.relative_to(project)
             if not names and not subdirs and base_relative not in directories:
                 preserved.add(f"{base_relative.as_posix()}/")
-            links = [name for name in subdirs if (Path(base) / name).is_symlink()]
-            for name in names + links:
-                relative = (Path(base) / name).relative_to(project).as_posix()
+            for name in names:
+                relative = (base / name).relative_to(project).as_posix()
                 if relative not in removals:
                     preserved.add(relative)
     desired_paths = {file.relative for file in files}
@@ -407,6 +421,12 @@ def setup(project: Path, files: list[File], apply: bool) -> int:
         if relative in legacy.retired_seeds:
             _, destination = legacy.retired_seeds[relative]
             print(f"Keep project file: {relative} (merge local instructions or preferences into {destination})")
+        elif relative in SEED_FILES and Path(relative).name == "AGENTS.md":
+            guide = target_path(project, relative)
+            if guide.is_file() and b"docs/engine-reference" in guide.read_bytes():
+                print(f"Keep project instructions: {relative} (update engine reference paths using $setup-engine reference)")
+            else:
+                print(f"Keep project instructions: {relative}")
         else:
             print(f"Keep project file (review local customizations): {relative}")
     additions = sum(current is None for _, current in result.changes)
