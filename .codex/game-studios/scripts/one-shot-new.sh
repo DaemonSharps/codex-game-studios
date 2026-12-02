@@ -57,7 +57,7 @@ case "$NAME" in
 esac
 [ "${#NAME}" -le 40 ] || { echo "one-shot-new: '$NAME' is longer than 40 characters" >&2; exit 3; }
 
-ROOT="${ROOT_ARG:-$HERE/../../..}"
+ROOT="${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}"
 [ -d "$ROOT" ] || { echo "one-shot-new: no such folder: $ROOT" >&2; exit 1; }
 ROOT="$(cd "$ROOT" && pwd)"
 LEAN="$HERE/../docs/templates/one-shot-lean"

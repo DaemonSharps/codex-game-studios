@@ -2246,7 +2246,7 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   case "${1:-}" in
     resolve_config)
       shift
-      if [ -z "${STUDIO_PROJECT_ROOT:-}" ] || [ ! -f "$STUDIO_PROJECT_ROOT/project.yaml" ]; then
+      if [ -z "${STUDIO_PROJECT_ROOT:-}" ]; then
         _yh_self_root=$(cd "$(dirname "$0")/../../.." 2>/dev/null && pwd)
         [ -n "$_yh_self_root" ] && STUDIO_PROJECT_ROOT="$_yh_self_root"
       fi
@@ -2255,8 +2255,7 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
     resolve_setting|get_yaml_key|get_effective_yaml_key|validate_yaml_enum|validate_enum_value|is_locally_overridable)
       # Resolve file arguments against this game's root and preserve lookup status.
       _yh_fn="$1"; shift
-      _yh_self_root=$(cd "$(dirname "$0")/../../.." 2>/dev/null && pwd)
-      if [ -z "$_yh_self_root" ] || ! cd "$_yh_self_root"; then
+      if ! cd "${STUDIO_PROJECT_ROOT:-$(dirname "$0")/../../..}"; then
         echo "yaml-helper.sh: cannot find the project root from $0" >&2
         exit 2
       fi

@@ -5,6 +5,8 @@ description: "Writes a changelog from git commits and sprint data. Use for an in
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$write-changelog`. Treat any text following the skill name as its arguments (expected form: `[version|sprint-number]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 

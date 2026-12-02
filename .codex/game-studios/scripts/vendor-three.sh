@@ -56,7 +56,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$GAME" ] || { echo "vendor-three: a game folder is needed (try --help)" >&2; exit 2; }
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || { echo "vendor-three: no such folder: $ROOT_ARG" >&2; exit 1; }
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "vendor-three: no such folder: $ROOT_ARG" >&2; exit 1; }
 GAME="${GAME%/}"
 DEST="$ROOT/$GAME"
 [ -d "$DEST" ] || { echo "vendor-three: no such game folder: $GAME" >&2; exit 1; }

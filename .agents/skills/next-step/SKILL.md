@@ -5,6 +5,8 @@ description: "Names the one next step: make a game, change it after play, grow i
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
 
 Invoke this workflow as `$next-step`. Treat any text following the skill name as its arguments (expected form: `[optional: what you just finished, e.g. 'finished design-review' or 'stuck on ADRs']`).

@@ -90,10 +90,10 @@ Choose the path that best fits the hypothesis. Recommend a path to the user with
 
 With no engine set, `$prototype` builds a one-shot in the person's session (a builder only for
 an effort they name); it is not handed to you. When a brief hands you browser work anyway, build it the same way: run
-`bash .codex/game-studios/scripts/one-shot-new.sh <name>` for the folder (`index.html`, `config.js`,
+`python scripts/codex/studio.py helper one-shot-new.sh <name>` for the folder (`index.html`, `config.js`,
 `assets/`, `vendor/`, `evidence/`), keep every tuning value in `config.js`, write plain
-JavaScript (Canvas 2D; three.js for 3D, set up with `bash .codex/game-studios/scripts/vendor-three.sh`), and
-look at it with `bash .codex/game-studios/scripts/page-shot.sh` before you report.
+JavaScript (Canvas 2D; three.js for 3D, set up with `python scripts/codex/studio.py helper vendor-three.sh`), and
+look at it with `python scripts/codex/studio.py helper page-shot.sh` before you report.
 
 ### Engine Path
 
@@ -194,10 +194,10 @@ Prototype code never leaks into the production codebase:
 The code is throwaway. The knowledge is permanent.
 
 **Concept prototype** → `prototypes/[name]-concept/REPORT.md`
-Use template: `.codex/game-studios/docs/templates/prototype-report.md`
+Locate the template with `python scripts/codex/studio.py path docs/templates/prototype-report.md`.
 
 **Vertical slice** → `prototypes/[name]-vertical-slice/REPORT.md`
-Use template: `.codex/game-studios/docs/templates/vertical-slice-report.md`
+Locate the template with `python scripts/codex/studio.py path docs/templates/vertical-slice-report.md`.
 
 **Spike** → `prototypes/[name]-spike-[date]/SPIKE-NOTE.md`
 No template — brief note: question, YES/NO/PARTIAL result, next action.

@@ -51,7 +51,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$SRC" ] || use "a game's file or folder is needed"
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || { echo "game-read: no such folder: $ROOT_ARG" >&2; exit 1; }
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "game-read: no such folder: $ROOT_ARG" >&2; exit 1; }
 case "$SRC" in /*|[A-Za-z]:*) ;; *) SRC="$ROOT/$SRC" ;; esac
 SRC=${SRC%/}
 if [ -f "$SRC" ]; then PAGE=$SRC; DIR=$(dirname "$SRC")

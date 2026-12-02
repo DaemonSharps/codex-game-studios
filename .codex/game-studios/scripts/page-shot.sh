@@ -111,7 +111,7 @@ case "$WAIT" in *[!0-9]*|"") echo "page-shot: --wait is a number of milliseconds
 
 WIN=0; command -v cygpath >/dev/null 2>&1 && WIN=1
 if [ "$WHICH" = 0 ]; then
-  ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || { echo "page-shot: no such folder: $ROOT_ARG" >&2; exit 1; }
+  ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "page-shot: no such folder: $ROOT_ARG" >&2; exit 1; }
   case "$PAGE" in /*|[A-Za-z]:*) ;; *) PAGE="$ROOT/$PAGE" ;; esac
   case "$OUT" in /*|[A-Za-z]:*) ;; *) OUT="$ROOT/$OUT" ;; esac
   [ -f "$PAGE" ] || { echo "page-shot: no such page: $PAGE" >&2; exit 1; }

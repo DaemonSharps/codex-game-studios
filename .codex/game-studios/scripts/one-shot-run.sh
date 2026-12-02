@@ -118,7 +118,7 @@ fi
 case "$LIMIT" in ""|0) echo "one-shot-run: --limit is at least 1" >&2; exit 2 ;; esac
 case "$CAP" in *[!0-9.]*) echo "one-shot-run: --cap is a number of seconds" >&2; exit 2 ;; esac
 
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || { echo "one-shot-run: no such folder: $ROOT_ARG" >&2; exit 1; }
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "one-shot-run: no such folder: $ROOT_ARG" >&2; exit 1; }
 case "$DIR" in /*|[A-Za-z]:*) ;; *) DIR="$ROOT/$DIR" ;; esac
 case "$OUT" in /*|[A-Za-z]:*) ;; *) OUT="$ROOT/$OUT" ;; esac
 case "$PREV" in ""|/*|[A-Za-z]:*) ;; *) PREV="$ROOT/$PREV" ;; esac

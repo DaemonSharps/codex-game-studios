@@ -109,7 +109,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$DIR" ] || { echo "one-shot-check: a folder is needed (try --help)" >&2; exit 2; }
 
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || { echo "one-shot-check: no such folder: $ROOT_ARG" >&2; exit 1; }
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "one-shot-check: no such folder: $ROOT_ARG" >&2; exit 1; }
 case "$DIR" in /*|[A-Za-z]:*) ;; *) DIR="$ROOT/$DIR" ;; esac
 [ -f "$DIR/index.html" ] || { echo "one-shot-check: no index.html in $DIR" >&2; exit 1; }
 EV="$DIR/evidence"

@@ -5,7 +5,11 @@ description: "Validate skill files for structural compliance and behavioral corr
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
+
+The catalog at `.codex/game-studios/studio-tests/catalog.yaml` and the results directory alongside it belong to the game. For a spec path from the catalog, read the game file if present, otherwise read the same relative path under the plugin root. When looking for default spec filenames, search both locations with the same precedence. In a writable studio source checkout, use that checkout for both definitions and shared inputs.
 
 Invoke this workflow as `$skill-test`. Treat any text following the skill name as its arguments (expected form: `static [skill-name | all] | spec [skill-or-agent-name] | category [skill-or-agent-name | all] | audit`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
@@ -98,13 +102,13 @@ For each check, record PASS, FAIL, WARN (a documented step is ambiguous) or NOT 
 ### Step 1 — Locate Files
 
 Use the skill or agent file resolved in Phase 1.
-Look up the spec path from `.codex/game-studios/studio-tests/catalog.yaml` — use the
-`spec:` field on the matching `skills:` or `agents:` entry.
+Look up the `spec:` field on the matching `skills:` or `agents:` entry in the project catalog.
+Resolve the spec using the game-then-plugin lookup above.
 
 If either is missing:
 - Missing skill or agent: the Phase 1 message.
 - Missing spec path in catalog: "No spec path set for '[name]' in catalog.yaml."
-- Spec file not found at path: "Spec file missing at [path]. Run `$skill-test audit`
+- Spec file not found in either location: "Spec file missing at [path]. Run `$skill-test audit`
   to see coverage gaps."
 
 ### Step 2 — Read Both Files
@@ -190,7 +194,7 @@ the floor, added when the list does not already cover them:
 ```
 === Skill Spec Test: $[name] ===
 Date: [date]
-Spec: .codex/game-studios/studio-tests/skills/[category]/[name].md
+Spec: [resolved spec path]
 
 Static Assertions:
   [PASS] [assertion text]
@@ -223,9 +227,8 @@ Compliance, in this order:
 FAIL, PARTIAL, NOT ASSESSED, PASS. An assertion nobody could evaluate keeps the
 overall result from reading PASS.
 
-For an agent, the header is `=== Agent Spec Test: [name] ===`, `Spec:` is its
-path under `.codex/game-studios/studio-tests/agents/`, and a `Static Assertions:`
-block comes before Case 1.
+For an agent, the header is `=== Agent Spec Test: [name] ===`. Use the resolved
+agent spec path and put a `Static Assertions:` block before Case 1.
 
 ### Step 5 — Offer to Write Results
 

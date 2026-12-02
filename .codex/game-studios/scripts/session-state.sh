@@ -48,8 +48,9 @@ set -u
 LC_ALL=C
 export LC_ALL
 
+HERE="$(cd "$(dirname "$0")" && pwd)" || exit 1
 STATE="production/session-state/active.md"
-TEMPLATE=".codex/game-studios/docs/templates/session-state.md"
+TEMPLATE="$HERE/../docs/templates/session-state.md"
 # A short checkpoint is easier to read when resuming the game.
 MAX_LINES=25
 
@@ -73,7 +74,7 @@ done
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "session-state: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$(dirname "$0")/../../.." 2>/dev/null || { echo "session-state: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "session-state: cannot reach the repo root" >&2; exit 1; }
 fi
 
 # locate FILE — print "so sc co cc": the line numbers of the STATUS opener and

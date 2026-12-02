@@ -5,6 +5,8 @@ description: "Brownfield audit — do existing artifacts actually work? Numbered
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$adopt`. Treat any text following the skill name as its arguments (expected form: `[focus: full | gdds | adrs | stories | infra]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 

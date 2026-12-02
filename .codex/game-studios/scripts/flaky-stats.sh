@@ -116,7 +116,7 @@ esac
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "flaky-stats: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$(dirname "$0")/../../.." 2>/dev/null || { echo "flaky-stats: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$(dirname "$0")/../../..}" 2>/dev/null || { echo "flaky-stats: cannot reach the repo root" >&2; exit 1; }
 fi
 
 if [ -z "$FILES" ]; then

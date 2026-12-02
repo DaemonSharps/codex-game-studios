@@ -23,16 +23,16 @@ codex plugin add codex-game-studios@codex-game-studios
 ## Set up a game folder
 
 1. Open the game's root folder as a trusted local project in Codex.
-2. Start a new chat and invoke `$game-studios-setup`. The skill previews the files it will add or update. Review the list and ask Codex to apply the setup to this project.
+2. Start a new chat and invoke `$game-studios-setup`. Review the proposed additions, updates and removals, then ask Codex to apply the setup to this project.
 3. Start another chat in the same folder and invoke `$next-step`. Use `$start` to configure the engine for the first time.
 
-The plugin keeps its skills in the Codex cache. Setup places roles in `.codex/agents/` and shared rules, templates, Bash helpers and skill evaluation specs in `.codex/game-studios/`. The game also receives `scripts/codex/studio.py` and starter game files. Engine references are read from the installed plugin. The game uses `.game-studios/engine-reference/` only for project-specific pages. Project instructions use `AGENTS.md` in the root and relevant game directories. If it finds a conflict with a project file, it reports the path and stops before writing. Add hooks with `--with-hooks`, then review them in Codex. [Hooks and trust review](hooks.md)
+Skills, shared rules, templates, helpers, evaluation specs and engine references are read from the Codex cache. Setup installs roles in `.codex/agents/`, game settings and instructions, the `scripts/codex/studio.py` launcher, and the files that Godot and Playwright load directly from the game. From the game root, run `python scripts/codex/studio.py path` to locate the shared resources. Put engine reference overrides under `.game-studios/engine-reference/`. Add project hooks with `--with-hooks`, then review them in Codex. [Hooks and trust review](hooks.md)
 
 After installation and verification in the game, you can remove the separate `codex-game-studios` working clone. Codex manages the plugin cache.
 
 ## Set up again after an update
 
-After updating the plugin, run `$game-studios-setup` again in each game that uses its scripts and roles. Review the proposed additions, updates and conflicts before applying setup. [Upgrade instructions](../UPGRADING.md)
+After updating the plugin, run `$game-studios-setup` again in each game that uses its scripts and roles. Review the proposed changes before applying setup. The upgrade removes unchanged copies of shared resources recorded by the old setup and preserves local edits. [Upgrade instructions](../UPGRADING.md)
 
 ## Use a local clone as a project template
 

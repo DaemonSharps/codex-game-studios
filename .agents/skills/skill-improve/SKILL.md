@@ -5,6 +5,8 @@ description: "Improve a skill via a test-fix-retest loop — static checks, targ
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$skill-improve`. Treat any text following the skill name as its arguments (expected form: `[skill-name]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
@@ -61,7 +63,8 @@ If baseline is 0 FAILs and 0 WARNs, note it and proceed to Phase 2b.
 
 ### Phase 2b: Category Baseline
 
-Look up the skill's `category:` field in `.codex/game-studios/studio-tests/catalog.yaml`.
+Look up the skill's `category:` field in the source checkout's
+`.codex/game-studios/studio-tests/catalog.yaml`.
 
 If no `category:` field is found, display:
 "Category: not yet assigned — skipping category checks."

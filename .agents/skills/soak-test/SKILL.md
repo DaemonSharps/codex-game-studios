@@ -5,6 +5,8 @@ description: "Soak test protocol for extended play — what to observe and log f
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$soak-test`. Treat any text following the skill name as its arguments (expected form: `[duration: 30m | 1h | 2h | 4h] [focus: memory | stability | balance | all]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 

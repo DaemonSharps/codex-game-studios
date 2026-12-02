@@ -3,7 +3,7 @@
 # Usage: references-save.sh [--root GAME] --file IMAGE [--file IMAGE ...]
 set -eu
 
-root="$(cd "$(dirname "$0")/../../.." && pwd)"
+root="${STUDIO_PROJECT_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)}"
 images=()
 while [ "$#" -gt 0 ]; do
   case "$1" in

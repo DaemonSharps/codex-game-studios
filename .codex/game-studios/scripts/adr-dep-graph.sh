@@ -62,7 +62,7 @@ set -u
 if [ -n "${1:-}" ]; then
     ADR_DIR="$1"
 else
-    cd "$(dirname "$0")/../../.." || { echo "adr-dep-graph: cannot reach repo root" >&2; exit 1; }
+    cd "${STUDIO_PROJECT_ROOT:-$(dirname "$0")/../../..}" || { echo "adr-dep-graph: cannot reach repo root" >&2; exit 1; }
     ADR_DIR="docs/architecture"
 fi
 

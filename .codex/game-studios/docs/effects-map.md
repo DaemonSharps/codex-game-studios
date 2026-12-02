@@ -1812,7 +1812,7 @@ The `framework` block records the release that created the configuration and the
 
 ```yaml
 framework:
-  version: "0.2.0"
+  version: "0.2.1"
   last_upgraded: "2026-12-02"
 ```
 
@@ -1902,7 +1902,7 @@ Godot project. Use this as the reference shape when authoring or migrating.
 schema_version: 1
 
 framework:
-  version: "0.2.0"
+  version: "0.2.1"
   last_upgraded: "2026-12-02"
 
 project:

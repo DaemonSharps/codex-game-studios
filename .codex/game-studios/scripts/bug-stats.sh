@@ -86,7 +86,7 @@ esac
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "bug-stats: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$(dirname "$0")/../../.." 2>/dev/null || { echo "bug-stats: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$(dirname "$0")/../../..}" 2>/dev/null || { echo "bug-stats: cannot reach the repo root" >&2; exit 1; }
 fi
 
 # BUG-<number>.md: -iname keeps a lowercase bug-0003.md, the digit keeps out

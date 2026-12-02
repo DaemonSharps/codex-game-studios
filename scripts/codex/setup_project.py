@@ -16,8 +16,7 @@ import tempfile
 PACKAGE = Path(__file__).resolve().parents[2]
 STATE = ".codex/game-studios-runtime.json"
 RUNTIME = ".codex/game-studios"
-MANAGED_DIRECTORIES = (
-    ".codex/agents",
+SHARED_DIRECTORIES = (
     f"{RUNTIME}/docs",
     f"{RUNTIME}/engines",
     f"{RUNTIME}/genres",
@@ -31,8 +30,15 @@ SEED_FILES = (
     "project.yaml", "AGENTS.md", "design/AGENTS.md", "design/registry/entities.yaml",
     "docs/AGENTS.md", "docs/architecture/tr-registry.yaml", "docs/registry/architecture.yaml",
     "production/.gdignore", "production/session-state/.gitkeep", "src/AGENTS.md",
+    f"{RUNTIME}/docs/technical-preferences.md",
+    f"{RUNTIME}/studio-tests/catalog.yaml",
 )
-CUSTOMIZABLE_REFERENCE = f"{RUNTIME}/docs/technical-preferences.md"
+PROJECT_FILES = {
+    "scripts/codex/studio.py", "docs/COLLABORATIVE-DESIGN-PRINCIPLE.md",
+    # Godot loads from res://; existing Web scaffolds call this browser locator.
+    f"{RUNTIME}/scripts/godot-parse-check.gd",
+    f"{RUNTIME}/scripts/page-shot.sh",
+}
 
 
 def digest(content: bytes) -> str:
@@ -57,30 +63,29 @@ class File:
 
 
 def package_files(package: Path, with_hooks: bool) -> list[File]:
-    sources = {}
-    managed = {"scripts/codex/studio.py", "docs/COLLABORATIVE-DESIGN-PRINCIPLE.md"}
+    roles = package / ".codex/agents"
+    if not roles.is_dir():
+        raise ValueError("Missing package directory: .codex/agents")
+    managed = PROJECT_FILES | {
+        role.relative_to(package).as_posix() for role in roles.glob("*.toml") if role.is_file()
+    }
     if with_hooks:
         managed.update(OPTIONAL_HOOKS)
-    for directory in MANAGED_DIRECTORIES:
-        root = package / directory
-        if not root.is_dir():
-            raise ValueError(f"Missing package directory: {directory}")
-        if directory == ".codex/agents":
-            candidates = root.glob("*.toml")
-        else:
-            candidates = root.rglob("*")
-        for source in candidates:
-            if source.is_file() and "__pycache__" not in source.parts:
-                relative = source.relative_to(package).as_posix()
-                sources[relative] = source
-                if relative != CUSTOMIZABLE_REFERENCE:
-                    managed.add(relative)
-    for relative in set(SEED_FILES) | managed:
-        sources[relative] = package / relative
+    sources = {relative: package / relative for relative in set(SEED_FILES) | managed}
     sources[".codex/game-studios-LICENSE"] = package / "LICENSE"
     managed.add(".codex/game-studios-LICENSE")
 
     return [File(relative, source.read_bytes(), relative in managed) for relative, source in sorted(sources.items())]
+
+
+def shared_files(package: Path) -> set[str]:
+    # Scope cleanup to assets that the old setup copied and the package still ships.
+    return {
+        source.relative_to(package).as_posix()
+        for directory in SHARED_DIRECTORIES
+        for source in (package / directory).rglob("*")
+        if source.is_file() and "__pycache__" not in source.parts
+    }
 
 
 def is_project_link(path: Path) -> bool:
@@ -131,13 +136,15 @@ def digest_at(path: Path) -> str | None:
 @dataclass
 class Plan:
     changes: list[tuple[File, str | None]]
+    removals: list[tuple[str, str]]
     conflicts: list[str]
     preserved: set[str]
     state: dict[str, list[str]]
 
 
-def plan(project: Path, files: list[File], installed: dict[str, list[str]]) -> Plan:
+def plan(project: Path, files: list[File], installed: dict[str, list[str]], shared: set[str]) -> Plan:
     changes = []
+    removals = []
     conflicts = []
     preserved = set()
     next_state = installed.copy()
@@ -155,7 +162,22 @@ def plan(project: Path, files: list[File], installed: dict[str, list[str]]) -> P
             conflicts.append(file.relative)
         elif previous:
             preserved.add(file.relative)
-    return Plan(changes, conflicts, preserved, next_state)
+    remaining = {file.relative for file in files}
+    for relative in sorted(shared.intersection(installed).difference(remaining)):
+        del next_state[relative]
+        try:
+            current = digest_at(target_path(project, relative))
+        except ValueError:
+            # A local replacement may be a symlink, junction or directory.
+            preserved.add(relative)
+            continue
+        if current is None:
+            continue
+        if current in installed[relative]:
+            removals.append((relative, current))
+        else:
+            preserved.add(relative)
+    return Plan(changes, removals, conflicts, preserved, next_state)
 
 
 def replace_file(path: Path, content: bytes) -> None:
@@ -195,18 +217,22 @@ def project_lock(project: Path):
         yield
 
 
-def setup(project: Path, files: list[File], apply: bool) -> int:
+def setup(project: Path, files: list[File], apply: bool, *, package: Path = PACKAGE) -> int:
     installed = read_state(project)
-    result = plan(project, files, installed)
+    result = plan(project, files, installed, shared_files(package) if installed else set())
     for relative in sorted(result.preserved):
         print(f"Keep project file (local changes): {relative}")
     additions = sum(current is None for _, current in result.changes)
     updates = len(result.changes) - additions
     print(f"{additions} new files, {updates} updates.")
+    if result.removals:
+        print(f"{len(result.removals)} obsolete project copies to remove.")
     if not apply:
         for file, current in result.changes:
             action = "Add" if current is None else "Update"
             print(f"{action}: {file.relative}")
+        for relative, _ in result.removals:
+            print(f"Remove: {relative}")
     if result.conflicts:
         for relative in result.conflicts:
             print(f"Conflict: {relative}")
@@ -229,6 +255,11 @@ def setup(project: Path, files: list[File], apply: bool) -> int:
             if digest_at(target) != current:
                 raise RuntimeError(f"File changed during setup: {file.relative}")
             replace_file(target, file.content)
+        for relative, current in result.removals:
+            target = target_path(project, relative)
+            if digest_at(target) != current:
+                raise RuntimeError(f"File changed during setup: {relative}")
+            target.unlink()
         if result.state != pending:
             save_state(project, result.state)
     print("Game Studios runtime is ready. Open a new Codex session for project roles.")

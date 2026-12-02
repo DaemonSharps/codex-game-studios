@@ -73,7 +73,7 @@ case "$PM_ARG" in ""|npm|pnpm|yarn|bun) ;; *) usage "--pm is npm, pnpm, yarn or 
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "web-detect: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$HERE/../../.." 2>/dev/null || { echo "web-detect: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "web-detect: cannot reach the repo root" >&2; exit 1; }
 fi
 [ -f "$HERE/json-flat.awk" ] || { echo "web-detect: $HERE/json-flat.awk is missing" >&2; exit 1; }
 

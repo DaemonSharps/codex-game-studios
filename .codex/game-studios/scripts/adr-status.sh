@@ -78,14 +78,15 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+HERE="$(cd "$(dirname "$0")" && pwd)" || exit 1
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "adr-status: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$(dirname "$0")/../../.." 2>/dev/null || { echo "adr-status: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "adr-status: cannot reach the repo root" >&2; exit 1; }
 fi
 
 ADR_DIR="docs/architecture"
-TEMPLATE=".codex/game-studios/docs/templates/architecture-decision-record.md"
+TEMPLATE="$HERE/../docs/templates/architecture-decision-record.md"
 # adr_id PATH — adr-dep-graph.sh's id: the first adr-<digits> in the name, lower case.
 adr_id() { printf '%s\n' "${1##*/}" | tr '[:upper:]' '[:lower:]' | grep -oE 'adr-[0-9]+' | head -1; }
 

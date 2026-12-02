@@ -43,7 +43,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$DIR" ] || { echo "one-shot-share: a folder is needed (try --help)" >&2; exit 2; }
 
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || { echo "one-shot-share: no such folder: $ROOT_ARG" >&2; exit 1; }
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "one-shot-share: no such folder: $ROOT_ARG" >&2; exit 1; }
 SHOW="${DIR%/}"
 case "$DIR" in /*|[A-Za-z]:*) ;; *) DIR="$ROOT/$DIR" ;; esac
 DIR="${DIR%/}"

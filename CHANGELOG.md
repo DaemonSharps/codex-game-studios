@@ -1,5 +1,9 @@
 # Codex Game Studios changelog
 
+## 0.2.1
+
+- Game projects read shared rules, templates, workflow specs and helpers from the installed Codex plugin. Setup removes unchanged copies from earlier installs and keeps local edits.
+
 ## 0.2.0
 
 - Skills and roles are maintained directly in their Codex formats.
