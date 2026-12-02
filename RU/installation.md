@@ -32,6 +32,21 @@ codex plugin add codex-game-studios@codex-game-studios
 
 После установки и проверки игры отдельный рабочий клон `codex-game-studios` можно удалить. Кэш плагина управляется Codex.
 
+## Модели субагентов
+
+После чистой настройки субагенты игры по умолчанию используют Luna-6 (`gpt-6-luna`). Настройка хранится в `[agents].default_subagent_model` в файле игры `.codex/config.toml`. Если у игры уже есть этот файл, укажите `default_subagent_model = "gpt-6-luna"` в секции `[agents]`. После изменения TOML откройте новый чат в доверенном проекте.
+
+Чтобы выбрать модели для отдельных ролей, добавьте их в `project.yaml`:
+
+```yaml
+subagents:
+  models:
+    qa-tester: gpt-6-sol
+    technical-director: gpt-6.2-astra
+```
+
+При запуске роли координатор студии передаёт её модель в Codex. Остальные роли используют общую настройку игры. Указывайте ID моделей, доступных в вашей сессии Codex. [Правила выбора модели](../.codex/game-studios/docs/model-tiers.md)
+
 ## Локальный клон как шаблон проекта
 
 Откройте клон `codex-game-studios` как проект в Codex Desktop или запустите Codex CLI из корня клона. Codex читает скиллы из `.agents/skills/`, а роли из `.codex/agents/`. Первый сценарий можно выбрать по задаче. [Сценарии работы](workflows.md)

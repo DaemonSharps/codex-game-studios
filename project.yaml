@@ -6,6 +6,12 @@ schema_version: 1
 framework:
   version: 0.2.1
 
+# Optional model overrides by Codex role name. Other roles use the subagent
+# default in .codex/config.toml (gpt-6-luna).
+# subagents:
+#   models:
+#     qa-tester: gpt-6-sol
+
 # NOTE: this template ships with no `modes:` block, and the six knobs below must
 # never be added to one.
 #

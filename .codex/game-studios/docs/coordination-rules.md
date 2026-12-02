@@ -16,6 +16,6 @@
 
 ## Parallel work in Codex
 
-Use the roles defined in `.codex/agents/` for the domains the workflow requires. Give each subagent a clear question, input paths, allowed outputs and return format. Leave model selection to the Codex session and its role configuration.
+Use the roles defined in `.codex/agents/` for the domains the workflow requires. Give each subagent a clear question, input paths, allowed outputs and return format. Select the model using the game's configuration. [Models for studio work](model-tiers.md)
 
 Start independent tasks together. For example, the consistency and design-theory reviews in `$review-all-gdds` can start once their common inputs have been collected. Wait for both before synthesizing the results. Report each blocked or unavailable review with its impact.
