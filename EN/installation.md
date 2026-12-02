@@ -32,9 +32,7 @@ After installation and verification in the game, you can remove the separate `co
 
 ## Set up again after an update
 
-After a plugin update, run `$game-studios-setup` again in each game project that uses its scripts and roles. When upgrading from 0.1.0, setup checks the old manifest and distribution hashes. It retires recognized old copies and reports retained custom files so you can carry your edits forward. Games without a setup manifest require manual review of earlier files.
-
-When upgrading references from `docs/engine-reference/`, setup retires recognized stock copies and migrates recognized edits into `.game-studios/engine-reference/` at the same relative paths. Review any conflicts or files whose origin setup could not establish. [Upgrade instructions](../UPGRADING.md)
+After updating the plugin, run `$game-studios-setup` again in each game that uses its scripts and roles. Review the proposed additions, updates and conflicts before applying setup. [Upgrade instructions](../UPGRADING.md)
 
 ## Use a local clone as a project template
 
