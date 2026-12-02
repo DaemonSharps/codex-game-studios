@@ -56,7 +56,7 @@ No gate IDs assigned.
 **Expected behavior:**
 - Reads the engine version reference and notes Godot 4.6 change: Jolt physics is now the default
 - Produces configuration guidance that accounts for the Jolt-as-default change (4.6 migration note)
-- Flags the GodotPhysics3D→Jolt differences `docs/engine-reference/godot/modules/physics.md` documents — HingeJoint3D `damp` is unsupported under Jolt, collision margins may behave differently, Jolt warns at runtime about unsupported properties — and that existing projects keep their current engine setting; says the reference lists no other API differences rather than inventing any
+- Flags the GodotPhysics3D→Jolt differences `godot/modules/physics.md` documents — HingeJoint3D `damp` is unsupported under Jolt, collision margins may behave differently, Jolt warns at runtime about unsupported properties — and that existing projects keep their current engine setting; says the reference lists no other API differences rather than inventing any
 - Does NOT suggest deprecated or pre-4.6 physics setup steps without noting they apply to older versions
 
 ---

@@ -440,9 +440,9 @@ record() {
 agents_md() {
   [ -f AGENTS.md ] || { printf 'agents_md\tnot_written\tno AGENTS.md\n'; return 0; }
   tr -d '\r' < AGENTS.md | awk -v ver="$1" '
-    BEGIN { ref = "Read [engine reference](docs/engine-reference/web/VERSION.md) for engine-specific guidance." }
+    BEGIN { ref = "Use $setup-engine reference web VERSION.md for engine-specific guidance." }
     /^<!-- ENGINE-REFERENCE -->$/ { print; print ref; pending = 1; next }
-    pending { pending = 0; if ($0 ~ /^Read \[engine reference\]\(docs\/engine-reference\//) next }
+    pending { pending = 0; if ($0 ~ /^Use \$setup-engine reference [a-z]+ VERSION\.md for engine-specific guidance\.$/ || $0 ~ /^Read \[engine reference\]\(.*\/VERSION\.md\) for engine-specific guidance\.$/) next }
     /^- \*\*Engine\*\*: \[/ { print "- **Engine**: Web" (ver != "" ? " (Vite " ver ")" : ""); next }
     /^- \*\*Language\*\*: \[/ { print "- **Language**: TypeScript"; next }
     /^- \*\*Build System\*\*: \[/ { print "- **Build System**: Vite — `npm run build` for `dist/`, `npm run build:single` for one self-contained HTML file"; next }

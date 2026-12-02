@@ -30,12 +30,27 @@
 # and always exits 0. The reader decides. A check that cannot run says so by
 # name — silence is never treated as agreement.
 
-case "${1:-}" in
-  -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-esac
-
+# Usage: project-coherence.sh [--plugin-root PACKAGE]
+# In an installed game pass the package root or export STUDIO_SKILLS, the
+# absolute directory containing the marketplace skills.
 set -u
 export LC_ALL=C
+
+PACKAGE=""
+case "${1:-}" in
+  --plugin-root)
+    if [ "$#" -ne 2 ] || [ ! -d "$2" ]; then
+      echo "project-coherence: --plugin-root needs the installed plugin folder" >&2
+      exit 2
+    fi
+    PACKAGE="$(cd "$2" && pwd)" || exit 2 ;;
+  -h|--help) echo "Usage: project-coherence.sh [--plugin-root PACKAGE]"; exit 0 ;;
+  "") ;;
+  *) echo "Usage: project-coherence.sh [--plugin-root PACKAGE]" >&2; exit 2 ;;
+esac
+if [ -z "$PACKAGE" ] && [ -n "${STUDIO_SKILLS:-}" ]; then
+  PACKAGE="$(cd "$STUDIO_SKILLS/../.." 2>/dev/null && pwd)"
+fi
 
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 if [ -n "${STUDIO_PROJECT_ROOT:-}" ] && [ -f "$STUDIO_PROJECT_ROOT/project.yaml" ]; then
@@ -97,7 +112,25 @@ if [ -z "$ENGINE" ]; then
 fi
 
 ENGINE_LC="$(printf '%s' "$ENGINE" | tr 'A-Z' 'a-z')"
-VERFILE="docs/engine-reference/$ENGINE_LC/VERSION.md"
+if [ -z "$PACKAGE" ] && [ -f .codex-plugin/plugin.json ]; then
+  PACKAGE="$PWD"
+fi
+VERFILE=""
+REF_ERROR=""
+REF_LABEL="$ENGINE_LC/VERSION.md"
+if [ -n "$PACKAGE" ] && [ -f "$PACKAGE/scripts/codex/engine_reference.py" ]; then
+  PYTHON="${STUDIO_PYTHON:-python3}"
+  if ! command -v "$PYTHON" >/dev/null 2>&1; then PYTHON=python; fi
+  if RESULT=$("$PYTHON" "$PACKAGE/scripts/codex/engine_reference.py" --project "$PWD" "$ENGINE_LC" VERSION.md 2>&1); then
+    # Windows Python can emit CRLF and backslashes when invoked from Git Bash.
+    RESULT="${RESULT%$'\r'}"
+    VERFILE="${RESULT//\\//}"
+  else
+    REF_ERROR="$RESULT"
+  fi
+else
+  REF_ERROR="pass --plugin-root with the installed plugin folder"
+fi
 
 # Web: the bundler the project builds with (web-detect.sh's first bundler row),
 # so an existing project on webpack or Parcel is read as itself, not as Vite.
@@ -112,7 +145,7 @@ fi
 
 # --- 1. VERSION.md carries a recorded installed-version probe -----------------
 if [ ! -f "$VERFILE" ]; then
-  skipped "pinned-reference checks — $VERFILE does not exist"
+  skipped "pinned-reference checks — $REF_LABEL is unavailable: ${REF_ERROR:-file could not be read}"
 else
   PINNED="$(grep -E '^\| \*\*Engine Version\*\* \|' "$VERFILE" \
             | sed -E 's/^\| \*\*Engine Version\*\* \| *//; s/ *\|$//')"
@@ -125,12 +158,10 @@ else
     PINNED="$(grep -E '^\| `vite` \|' "$VERFILE" | head -1 | awk -F'|' '{ gsub(/ /, "", $3); print $3 }')"
   fi
 
-  if [ "$ENGINE_LC" = web ] && printf '%s' "$INSTALLED_ROW" | grep -qE '^PER PROJECT'; then
-    skipped "pinned-vs-installed at pin time — $VERFILE pins the template, and each web project installs its own versions; the installed-bundler check below reads them"
-  elif [ -z "$INSTALLED_ROW" ]; then
-    differs "$VERFILE has no 'Installed at pin time' row. \$setup-engine is required to write one; its absence means the probe result was never recorded, not that the versions agree."
+  if [ -z "$INSTALLED_ROW" ] || printf '%s' "$INSTALLED_ROW" | grep -qiE '^(per project|project-specific)'; then
+    skipped "pinned-vs-installed at pin time — $REF_LABEL has no recorded probe for this game"
   elif printf '%s' "$INSTALLED_ROW" | grep -qE 'NOT DETERMINED'; then
-    skipped "pinned-vs-installed — $VERFILE records '$INSTALLED_ROW'. A probe that did not run has not established a match."
+    skipped "pinned-vs-installed — $REF_LABEL records '$INSTALLED_ROW'. A probe that did not run has not established a match."
   else
     match "VERSION.md records the installed version at pin time: $INSTALLED_ROW"
   fi
@@ -141,15 +172,15 @@ else
   # LTS). Unity numbers the same editor two ways -- 6000.3 is marketed as 6.3.
   WANT2="$(vmm "$VERSION")"; GOT2="$(vmm "$PINNED")"
   if [ "$ENGINE_LC" = web ] && [ "$WEB_BPKG" != vite ]; then
-    skipped "project.yaml version vs pinned reference — the project builds with $WEB_BNAME, and $VERFILE pins the template's Vite; engine.version is $WEB_BNAME's"
+    skipped "project.yaml version vs pinned reference — the project builds with $WEB_BNAME, and $REF_LABEL pins the template's Vite; engine.version is $WEB_BNAME's"
   elif [ -z "$PINNED" ]; then
-    skipped "project.yaml version vs pinned reference — no Engine Version row in $VERFILE"
+    skipped "project.yaml version vs pinned reference — no Engine Version row in $REF_LABEL"
   elif [ -z "$VERSION" ]; then
     skipped "project.yaml version vs pinned reference — project.yaml has no engine.version"
   elif printf '%s' "$PINNED" | grep -qF "$VERSION" || { [ -n "$WANT2" ] && [ "$WANT2" = "$GOT2" ]; }; then
-    match "engine.version ($VERSION) agrees with $VERFILE ($PINNED)"
+    match "engine.version ($VERSION) agrees with $REF_LABEL ($PINNED)"
   else
-    differs "engine.version is '$VERSION' but $VERFILE pins '$PINNED'. Agents consult the reference file, so they will answer for a version the project does not declare."
+    differs "engine.version is '$VERSION' but $REF_LABEL pins '$PINNED'. Agents consult the reference file, so they will answer for a version the project does not declare."
   fi
 fi
 
@@ -304,14 +335,14 @@ else
   fi
 
   # Jolt is Godot's default 3D physics engine; 2D is unchanged (Godot Physics
-  # 2D). See docs/engine-reference/godot/modules/physics.md. Declaring Jolt on a
+  # 2D). Consult the Godot modules/physics.md reference page. Declaring Jolt on a
   # 2D project sends the implementer to tune a backend the game does not use.
   if [ -z "$PHYSICS" ]; then
     skipped "physics — project.yaml has no engine.physics"
   elif printf '%s' "$PHYSICS" | grep -qiE 'jolt'; then
     if grep -qE '(Node2D|CharacterBody2D|RigidBody2D|Area2D|StaticBody2D)' \
          $(find src -name '*.gd' -o -name '*.tscn' 2>/dev/null) /dev/null 2>/dev/null; then
-      differs "engine.physics is 'Jolt', but 2D nodes were found under src/. Jolt is Godot's default 3D engine; 2D still uses Godot Physics 2D (docs/engine-reference/godot/modules/physics.md)."
+      differs "engine.physics is 'Jolt', but 2D nodes were found under src/. Jolt is Godot's default 3D engine; 2D still uses Godot Physics 2D (\$setup-engine reference godot modules/physics.md)."
     else
       match "engine.physics ($PHYSICS) — no 2D nodes found under src/ to contradict it"
     fi

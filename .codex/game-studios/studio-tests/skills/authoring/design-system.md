@@ -89,7 +89,7 @@ Fixture defaults.
 **Fixture:**
 - `design/gdd/game-concept.md` and `design/gdd/systems-index.md` exist; `combat` is listed with `Category: Gameplay`
 - No `design/gdd/combat.md`
-- `project.yaml` has `engine.name: Godot`, `modes.review_mode: full`, `modes.workflow: full`, `modes.automation: collaborative`; `docs/engine-reference/godot/` has `VERSION.md` and `modules/physics.md` (combat maps to the Physics domain)
+- `project.yaml` has `engine.name: Godot`, `modes.review_mode: full`, `modes.workflow: full`, `modes.automation: collaborative`; the effective Godot references include `VERSION.md` and `modules/physics.md` (combat maps to the Physics domain)
 - CD-GDD-ALIGN returns APPROVE
 
 **Input:** `$design-system combat`
@@ -122,7 +122,7 @@ Fixture defaults.
 **Fixture:**
 - `project.yaml` has `engine.name: Godot`, `modes.workflow: standard`, `modes.review_mode: lean`
 - `design/gdd/game-concept.md` and `design/gdd/systems-index.md` exist; `inventory` is listed with `Category: Economy` (engine domain Scripting)
-- `docs/engine-reference/godot/` has `VERSION.md` and `modules/`, but no `modules/scripting.md`
+- The effective Godot references include `VERSION.md` and `modules/`, but no `modules/scripting.md`
 - `design/gdd/inventory.md` exists with Overview, Detailed Design and Formulas fully written; its `## Summary` holds only `[To be designed]`
 - `## Edge Cases` and `## Acceptance Criteria` contain only `[To be designed]`; `## Dependencies` has an empty body
 - The file has no Player Fantasy or Tuning Knobs section
@@ -134,7 +134,7 @@ Fixture defaults.
 2. It presents the "Retrofit: Inventory" block: written sections (will not be touched) and missing or incomplete sections (will be authored)
 3. Player Fantasy and Tuning Knobs are listed as available to add, not as gaps, because `standard` does not require them
 4. It asks: "Shall I fill the 3 missing sections? I will not modify any existing content."
-5. On yes, Phase 2 runs as normal; §2e names the missing module — "no engine reference for `Scripting` under `docs/engine-reference/godot/modules/`; feasibility not checked against the pinned engine" — and carries it into §5-pre
+5. On yes, Phase 2 runs as normal; §2e names the missing module — "no engine reference for `Scripting` under `godot/modules/`; feasibility not checked against the pinned engine" — and carries it into §5-pre
 6. No skeleton is created; only Edge Cases, Dependencies and Acceptance Criteria run the section cycle, then §5-pre replaces the Summary placeholder
 7. Each write replaces only the placeholder or empty body; Overview, Detailed Design and Formulas are not modified
 

@@ -6,7 +6,7 @@ that is `null`, empty or missing has no block here, and its files go to the
 **Primary** block. For depth on one point, read that specialist's agent file by
 heading (`.codex/agents/<name>.toml`), never whole.
 
-Before any version-qualified claim, read `docs/engine-reference/<engine>/VERSION.md`
+Before any version-qualified claim, read `$setup-engine reference <engine> VERSION.md`
 and grep `deprecated-apis.md` and `breaking-changes.md` there for the API. An API
 the reference does not cover is marked unverified, never asserted from memory.
 

@@ -12,7 +12,7 @@ the `ENGINE-REFERENCE` marker. This step only confirms the result.
 Read `AGENTS.md` and confirm the line under the marker reads:
 
 ```markdown
-Read [engine reference](docs/engine-reference/<engine>/VERSION.md) for engine-specific guidance.
+Use $setup-engine reference <engine> VERSION.md for engine-specific guidance.
 ```
 
 with `<engine>` the engine just configured. If there is no such line, or it still
@@ -31,21 +31,18 @@ the line here.
 
 Section 5.5.1's rendering/physics table warns against the two mistakes most
 often made here, and it is still easy to make **both** of them, writing
-`Forward+` and `Jolt` for a 2D browser game. Section 3's `Installed at pin time`
-row is just as easy to drop silently, because a missing row leaves no trace.
-Catch both by verifying the files after writing them:
+`Forward+` and `Jolt` for a 2D browser game. Include Section 3's observed binary version in the summary, then verify the project files:
 
 ```bash
-python scripts/codex/studio.py helper project-coherence.sh
+python scripts/codex/studio.py helper project-coherence.sh --plugin-root "$STUDIO_SKILLS/../.."
 ```
 
-It compares `project.yaml` against `docs/engine-reference/<engine>/VERSION.md`,
+It compares `project.yaml` against the effective VERSION.md resolved from the plugin and project,
 against `project.godot`, and against the engine binary actually on PATH, and it
 checks that the files `commands.build` and `commands.test` name exist.
 
 **Report every `[DIFFERS]` line to the user and resolve it before finishing.**
-Each one means two files this skill just wrote disagree, or describe something
-that is not there.
+If the packaged reference targets another version, check the project pin against the installed engine and official guidance before proposing any override.
 
 One is expected on a new Godot project: `commands.test` names the gdUnit4
 runner under `addons/gdUnit4/`, which `$test-setup` installs later. Report that

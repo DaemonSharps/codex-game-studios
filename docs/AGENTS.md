@@ -25,8 +25,10 @@ ADR Dependencies, Engine Compatibility, GDD Requirements Addressed
 
 **Validation:** Run `$architecture-review` after completing a set of ADRs.
 
-## Engine Reference (`docs/engine-reference/`)
+## Engine reference
 
-Version-pinned engine API snapshots. **Check the snapshot and the installed version before using an engine API**.
-
-Current engine: see `docs/engine-reference/<engine>/VERSION.md` (`<engine>` is `godot`, `unity`, `unreal` or `web`, matching `engine.name` in `project.yaml`)
+Take the engine from `engine.name` in `project.yaml` and use its lowercase name
+(`godot`, `unity`, `unreal` or `web`). Request `$setup-engine reference <engine> VERSION.md` to read the effective version page, then check it against the engine
+installed in the game. Project-specific pages belong under
+`.game-studios/engine-reference/<engine>/`. Each missing page is supplied by
+`resources/engine-reference/<engine>/` in the installed plugin.

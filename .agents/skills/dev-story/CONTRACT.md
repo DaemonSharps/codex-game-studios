@@ -14,7 +14,7 @@ Bridges planning and code by loading the full context for a single story (story 
 | `docs/architecture/control-manifest.md` | `Manifest Version:` header, layer rules (required patterns, forbidden patterns, performance guardrails) | Yes |
 | `project.yaml` | `engine.name`, `engine.version`, `naming.*`, `performance.*` — the primary source for each of these fields | Yes |
 | `.codex/game-studios/docs/technical-preferences.md` | Legacy fallback for any field above that is absent or empty in `project.yaml`; **sole** source for forbidden patterns and allowed libraries (deliberately never migrated), plus the `Engine Specialists` section | Yes — required only for fields absent from `project.yaml`, and always for forbidden patterns |
-| `docs/engine-reference/[engine]/VERSION.md` | Engine version, LLM knowledge cutoff, post-cutoff risk levels | Yes |
+| `$setup-engine reference <engine> VERSION.md` | Documented engine version and risk levels applicable to the game pin | Yes |
 | `production/session-state/active.md` | (read to find active story when no argument given; created if absent) | No |
 
 > **Tier.** SKILL.md Phase 2 decides by `workflow`: the TR registry is required at
@@ -54,7 +54,7 @@ Bridges planning and code by loading the full context for a single story (story 
 - **Completion is not assumed.** If the programmer agent stopped early or its output fails to parse, the story is reported **INCOMPLETE** with the specific breakage named, and `Implementation Complete` is not emitted
 
 ## Immutability Rules
-- READS but does NOT modify: `project.yaml`, `docs/architecture/tr-registry.yaml`, `docs/architecture/adr-NNNN-[slug].md`, all GDD files in `design/gdd/`, `docs/architecture/control-manifest.md`, `.codex/game-studios/docs/technical-preferences.md` (legacy fallback), `docs/engine-reference/[engine]/VERSION.md`
+- READS but does NOT modify: `project.yaml`, `docs/architecture/tr-registry.yaml`, `docs/architecture/adr-NNNN-[slug].md`, all GDD files in `design/gdd/`, `docs/architecture/control-manifest.md`, `.codex/game-studios/docs/technical-preferences.md` (legacy fallback), `$setup-engine reference <engine> VERSION.md`
 - MODIFIES, through the programmer agents: `<code root>/**` (new/updated source files; code root resolved per `.codex/game-studios/docs/code-root-resolution.md`) and the engine's test root (the new test file; `tests/` on Godot)
 - MODIFIES, itself, each after an ask that names the file (in `collaborative` mode; `.codex/game-studios/docs/automation-modes.md` governs the others): the story file's `Status:`, `Last Updated:`, `## Files`, `ADR Version`, `**ADR Decision Summary**`, `## Implementation Notes`, `Manifest Version:` and `Manifest-Note:` (see the story row above); the story's entry in `production/sprint-status.yaml` (`status: in-progress`, top-level `updated`); a dependency story's `Status:` (that dependency answer only); a Config/Data story's data file; on Unity, `Assets/Scripts/ScreenshotOnArg.cs`, written verbatim from `.codex/game-studios/docs/run-and-observe.md` when the project has none
 - MODIFIES without an ask: `production/session-state/active.md` — its `<!-- CHECKPOINT -->` block is overwritten, never appended

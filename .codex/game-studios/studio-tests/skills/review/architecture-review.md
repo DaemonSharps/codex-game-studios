@@ -7,7 +7,7 @@ of architectural decisions covers the game's design. It extracts technical
 requirements (TR-IDs) from every GDD, maps each one to the ADRs that cover it
 in a traceability matrix, detects cross-ADR conflicts, orders ADRs by
 dependency (via `.codex/game-studios/scripts/adr-dep-graph.sh`), audits engine
-compatibility against `docs/engine-reference/`, consults the primary engine
+compatibility against the effective engine references, consults the primary engine
 specialist, and checks `docs/architecture/architecture.md` coverage of the
 systems index. It produces a PASS / CONCERNS / NOT ASSESSED / FAIL verdict.
 

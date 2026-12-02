@@ -11,7 +11,7 @@ Agent: `technical-director` | Domain: Architecture, engine risk, performance
 - The Control Manifest Preview from Phase 4 (rule counts per layer, full extracted rule list)
 - The list of ADRs covered
 - Engine version
-- Any rules sourced from `technical-preferences.md` or engine reference docs
+- Any rules sourced from `technical-preferences.md` or effective engine reference pages (record the engine and page for each)
 
 **Prompt**:
 > "Review this control manifest before it is written. Are all mandatory ADR

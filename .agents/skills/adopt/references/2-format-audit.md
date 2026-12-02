@@ -127,7 +127,7 @@ For each story file found:
 | Manifest version stamp | In manifest header: `Manifest Version:` | MEDIUM — staleness checks blind |
 | Sprint status | `production/sprint-status.yaml` | MEDIUM — `$sprint-status` falls back to markdown |
 | Stage file | `project.stage` in `project.yaml` (fallback `production/stage.txt`) | MEDIUM — phase auto-detect unreliable |
-| Engine reference | `docs/engine-reference/[engine]/VERSION.md` | HIGH — ADR engine checks blind |
+| Engine reference | Resolve VERSION.md for the project engine and compare it with the game pin | HIGH when there is no verified coverage for APIs required by the ADRs |
 | Architecture traceability | `docs/architecture/requirements-traceability.md` | MEDIUM — no persistent matrix |
 
 At `workflow: minimal` only the Engine reference row applies. The TR registry,

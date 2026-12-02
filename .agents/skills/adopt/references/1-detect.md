@@ -18,7 +18,7 @@ Then read silently before presenting anything else.
 - Count ADR files: `docs/architecture/adr-*.md`
 - Count story files: `production/epics/**/*.md` (excluding EPIC.md)
 - `project.yaml` (`engine.name`) / `.codex/game-studios/docs/technical-preferences.md` — engine configured?
-- `docs/engine-reference/` — engine reference docs present?
+- For the configured engine, resolve VERSION.md and check whether it covers the project pin. Shared pages count in a game without local overrides.
 - Glob `docs/adoption-plan-*.md` — note the filename of the most recent prior plan if any exist
 
 ### Infer phase (if no project.stage / stage.txt)
@@ -42,7 +42,7 @@ If the project appears fresh (no artifacts at all), use `ask the user`:
 **If they pick "help me find them"**, search before asking anything else:
 
 1. Search the folder they named, if they named one; otherwise the whole
-   project, skipping `.codex/game-studios/`, `.git/`, `docs/engine-reference/`,
+   project, skipping `.codex/game-studios/`, `.git/`, `.game-studios/engine-reference/`,
    `.codex/game-studios/studio-tests/`, `node_modules/` and the engine's build and
    cache folders.
 2. Glob `**/*.md` there, then Grep the matches for the headings each artifact

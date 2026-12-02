@@ -387,7 +387,7 @@ must not miss.
 | Queue overflow | New notification pushes oldest out early | New notification triggered while previous is displayed | FIFO queue, max 3 simultaneous | — | — |
 
 **Accessibility**:
-- Screen reader: Toasts must be read aloud without requiring focus. In HTML, this uses `role="status"` or `role="alert"`. In game UI, this requires the engine's accessibility notification system. Verify engine support in engine-reference docs.
+- Screen reader: Toasts must be read aloud without requiring focus. In HTML, this uses `role="status"` or `role="alert"`. In game UI, this requires the engine's accessibility notification system. Verify engine support against the effective page for the project version (`$setup-engine reference <engine> [page]`).
 - Motion reduction: Slide animation replaced with fade only.
 - Toasts must never be the sole communication channel for information the player needs to act on. If the information requires action, use a persistent UI element in addition to the toast.
 - Auto-dismiss timer: 5 seconds is the minimum. Players with cognitive processing differences may need more time. Consider a setting to extend to 10 or 15 seconds.
@@ -508,7 +508,7 @@ which is high friction.
 but always include a visible `Label` node as the field's accessible name. Bind
 `text_changed` signal for real-time validation. Bind `text_submitted` for form
 submission on Enter. On console, `LineEdit.call("_popup_keyboard")` or use the OS
-virtual keyboard API — verify against engine-reference/godot/ for Godot 4.7
+virtual keyboard API — verify against the effective Godot pages (`$setup-engine reference godot`) for Godot 4.7
 console keyboard API specifics.]
 
 ---
@@ -577,7 +577,7 @@ state and an end state).
 
 **Accessibility**:
 - Keyboard/Gamepad: The scroll container itself should not require explicit scrollbar interaction — navigating list items inside it should auto-scroll to keep focused items in view.
-- Screen reader: The scroll container announces "scrollable" and the scroll position ("showing items 5 through 15 of 30"). This requires engine accessibility support — verify in engine-reference/godot/.
+- Screen reader: The scroll container announces "scrollable" and the scroll position ("showing items 5 through 15 of 30"). This requires engine accessibility support — verify in the effective Godot pages (`$setup-engine reference godot`).
 - Fade edges (content fading at scroll boundaries to indicate more content exists) are a helpful visual affordance but must not be the only indicator that content exists beyond the visible area. Include a scrollbar.
 
 **Implementation Notes**: [Godot `ScrollContainer`: call `ensure_control_visible()`

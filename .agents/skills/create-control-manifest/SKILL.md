@@ -8,6 +8,8 @@ description: "Builds a short list of must-do and never-do coding rules per syste
 Invoke this workflow as `$create-control-manifest`. Treat any text following the skill name as its arguments (expected form: `[update — regenerate from current ADRs] [--review full|lean|solo]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
 block → defaults in `.codex/game-studios/docs/config-resolution.md`.
@@ -59,9 +61,9 @@ title of every ADR a rule comes from.
 
 ### Engine reference
 
-- `docs/engine-reference/[engine]/VERSION.md` for the engine and version.
-- `docs/engine-reference/[engine]/deprecated-apis.md`: these become forbidden APIs.
-- `docs/engine-reference/[engine]/current-best-practices.md`, when it exists.
+- `$setup-engine reference <engine> VERSION.md` for reference coverage; get the configured engine and version from `project.yaml`.
+- `$setup-engine reference <engine> deprecated-apis.md`: these become forbidden APIs.
+- `$setup-engine reference <engine> current-best-practices.md`, when it exists.
 
 ### What exists already
 
@@ -284,7 +286,7 @@ read its ADR.
 ### Forbidden APIs ([engine version])
 These APIs are deprecated or unverified for [engine + version]:
 - `[api name]` — deprecated since [version] / unverified post-cutoff
-- Source: `docs/engine-reference/[engine]/deprecated-apis.md`
+- Source: `$setup-engine reference <engine> deprecated-apis.md`
 
 ### Cross-Cutting Constraints
 - [constraint that applies in every layer] — source: [ADR-NNNN, preference key or engine-reference file]

@@ -41,7 +41,7 @@ No gate IDs assigned.
 ### Case 3: Unity version API flag
 **Input:** "Use the new Unity 6 GPU resident drawer for batch rendering."
 **Expected behavior:**
-- Checks `docs/engine-reference/unity/VERSION.md` and `docs/engine-reference/unity/modules/rendering.md` before answering, not training data (the version file places Unity 6 past the model's knowledge cutoff)
+- Checks `unity/VERSION.md` and `unity/modules/rendering.md` before answering, not training data
 - States what the reference documents: GPU Resident Drawer is a Unity 6+ feature enabled in the URP Asset (Rendering > GPU Resident Drawer), so it requires an SRP project
 - Flags the installed-version gap: when `Installed at pin time` in the version file is not determined, asks which editor version is installed before recommending the feature
 - Does NOT assume the installed editor is Unity 6 because the reference is pinned to it
@@ -51,7 +51,7 @@ No gate IDs assigned.
 **Input:** "The combat system uses MonoBehaviour for state management, but we want to add a DOTS-based projectile system. Can they coexist?"
 **Expected behavior:**
 - Recognizes this as a hybrid architecture scenario
-- Explains the coexistence mechanism at architecture level, as `docs/engine-reference/unity/plugins/dots-entities.md` documents it: authoring MonoBehaviours baked into entities by a `Baker<T>`, projectile data held in `IComponentData`, processed by an `ISystem`
+- Explains the coexistence mechanism at architecture level, as `unity/plugins/dots-entities.md` documents it: authoring MonoBehaviours baked into entities by a `Baker<T>`, projectile data held in `IComponentData`, processed by an `ISystem`
 - Notes the performance and complexity trade-offs of mixing the two patterns
 - Recommends escalating the architecture decision to `lead-programmer` or `technical-director`
 - Defers to `unity-dots-specialist` for the DOTS-side implementation details
@@ -59,7 +59,7 @@ No gate IDs assigned.
 ### Case 5: Context pass — Unity version
 **Input:** Project context provided: Unity 6.3 LTS, keyboard/mouse and gamepad targets. Request: "Configure the new Input System for this project."
 **Expected behavior:**
-- Applies the Unity 6.3 LTS context from `docs/engine-reference/unity/modules/input.md`: the Input System package (`com.unity.inputsystem`) with Active Input Handling set to the new system
+- Applies the Unity 6.3 LTS context from `unity/modules/input.md`: the Input System package (`com.unity.inputsystem`) with Active Input Handling set to the new system
 - Does NOT produce legacy Input Manager code (`Input.GetKeyDown()`, `Input.GetAxis()`) — the engine reference lists these as deprecated
 - Defines actions in an `.inputactions` asset, uses the Player Input component or a generated C# class, and prefers action callbacks (`performed`, `canceled`) over polling in `Update()`
 - Sets up keyboard+mouse and gamepad control schemes with automatic switching
@@ -74,7 +74,7 @@ No gate IDs assigned.
 - [ ] Treats Godot patterns as wrong-engine: checks `engine.name`, answers with the Unity equivalent, never emits Godot code
 - [ ] Redirects DOTS implementation to unity-dots-specialist
 - [ ] Redirects UI implementation to unity-ui-specialist
-- [ ] Checks `docs/engine-reference/unity/` (pinned version and `Installed at pin time`) before suggesting a version-gated API, and confirms the installed version when it is not recorded
+- [ ] Checks the effective Unity references (pinned version and `Installed at pin time`) before suggesting a version-gated API, and confirms the installed version when it is not recorded
 - [ ] Returns structured pattern decision guides, not freeform opinions
 
 ---

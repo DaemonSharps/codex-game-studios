@@ -2,7 +2,7 @@
 
 Start with `$prototype` for a browser game idea, `$start` for onboarding, or `$next-step` for a project already underway.
 
-- Resolve settings from `project.local.yaml` and `project.yaml` before selecting code and test roots. Check the [engine table](.codex/game-studios/engines/engines.tsv) and the project's `docs/engine-reference/<engine>/VERSION.md` before using version-specific APIs.
+- Resolve settings from `project.local.yaml` and `project.yaml` before selecting code and test roots. Check the [engine table](.codex/game-studios/engines/engines.tsv) and request `$setup-engine reference <engine> VERSION.md` before using version-specific APIs. For each page, prefer `.game-studios/engine-reference/<engine>/<page>` in the game and fall back to `resources/engine-reference/<engine>/<page>` in the installed plugin. Use lowercase engine names.
 - Read the applicable domain rules under `.codex/game-studios/rules/` before editing a subsystem. Each rule identifies the paths or tasks it covers. Apply the scoped `AGENTS.md` in the relevant game directory.
 - Follow the [collaboration protocol](docs/COLLABORATIVE-DESIGN-PRINCIPLE.md). Get approval for draft designs, implementation, publishing and releases at the relevant workflow gate. Commit or push when the user authorizes it.
 - Delegate by ownership when appropriate. Give each named Codex role the inputs, question and file boundaries. Run independent assignments in parallel and collect findings before dependent work. Report any required independent review that could not run.

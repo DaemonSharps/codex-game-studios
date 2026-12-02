@@ -25,6 +25,17 @@ framework. It is self-contained and separate from any game project.
 The `spec:` field in `catalog.yaml` is the authoritative path for each skill/agent spec.
 Always read it rather than guessing the path.
 
+## Engine reference fixtures
+
+Engine/page names such as `godot/modules/physics.md` identify individual
+reference pages. The game's `.game-studios/engine-reference/<engine>/<page>`
+takes precedence over the same page in the installed plugin's
+`resources/engine-reference/`. Resolve every page separately. A scenario that
+calls a page absent assumes it is absent from both locations. Pass resolved
+paths to roles in the brief, or use the read-only
+`$setup-engine reference <engine> [page]` lookup. Project pin updates belong in
+the game; bundled pages are read-only.
+
 ## Skill categories
 
 ```

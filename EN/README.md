@@ -27,7 +27,7 @@ You can open a clone of this repository in Codex as a standalone game template. 
 
 ## Project settings
 
-`project.yaml` holds the project settings, and `project.local.yaml` holds personal overrides. [Project settings and helpers](workflows.md#project-settings-and-helpers)
+`project.yaml` holds project settings and `project.local.yaml` holds personal overrides. Engine reference pages ship with the plugin. A game can supply its own pages under `.game-studios/engine-reference/`. [Project settings and helpers](workflows.md#project-settings-and-helpers)
 
 ## Documentation
 

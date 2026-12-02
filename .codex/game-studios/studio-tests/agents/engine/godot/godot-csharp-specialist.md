@@ -59,7 +59,7 @@ No gate IDs assigned.
 - Produces C# signal connection using the typed delegate pattern introduced in Godot 4 C# (`+=` operator on typed signal)
 - Checks the 4.7 context to confirm no breaking changes to the signal delegate API in 4.4, 4.5, 4.6 or 4.7
 - Does NOT use the old string-based `Connect("signal_name", callable)` pattern (deprecated in Godot 4 C#)
-- Produces code compatible with the project's pinned 4.7 version as documented in VERSION.md
+- Produces code compatible with the game's 4.7 pin in project.yaml and the effective GDScript/C# documentation
 
 ---
 

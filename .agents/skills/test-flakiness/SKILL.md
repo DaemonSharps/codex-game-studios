@@ -8,6 +8,8 @@ description: "Find flaky tests from CI logs — aggregates pass rates, spots int
 Invoke this workflow as `$test-flakiness`. Treat any text following the skill name as its arguments (expected form: `[ci-log-path | scan | registry]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
@@ -65,7 +67,7 @@ by default.
 For Unreal projects: automation logs go to `Saved/Logs/`. Grep for
 `Result={Success}` and `Result={Fail}` — each test prints
 `Test Completed. Result={<status>}`
-(`docs/engine-reference/unreal/current-best-practices.md`, "Command Line").
+(`$setup-engine reference unreal current-best-practices.md`, "Command Line").
 
 ### Option B — Local log files
 
@@ -98,7 +100,7 @@ For each CI log or result file found, parse:
 reads):
 - Each test is a `<test-case` element; its `fullname` attribute is the identifier
 - Its `result` attribute is `Passed`, `Failed`, `Inconclusive` or `Skipped`
-  (`docs/engine-reference/unity/current-best-practices.md`, "Command Line");
+  (`$setup-engine reference unity current-best-practices.md`, "Command Line");
   only `Passed` and `Failed` enter the history
 
 **Plain text logs**:
@@ -162,11 +164,11 @@ Skip mechanisms, by engine — name only the one for the project's engine:
   `addons/gdUnit4/src/core/GdUnitTestSuiteScanner.gd`, as of gdUnit4 6.2.2;
   confirm them there for the installed version.
 - **Godot (gdUnit4), C#**: **NOT SOURCEABLE** — gdUnit4's C# test attributes are
-  not in the `addons/gdUnit4/` source, and `docs/engine-reference/godot/` does not
+  not in the `addons/gdUnit4/` source, and `$setup-engine reference godot` does not
   cover them. Log it in the quarantine section and ask the user how their C#
   tests are skipped; do not invent an attribute.
 - **Unity (NUnit)**: `[Ignore("flaky: [cause]")]` — NUnit 3 requires the reason
-- **Unreal**: **NOT SOURCEABLE** — `docs/engine-reference/unreal/` documents no way
+- **Unreal**: **NOT SOURCEABLE** — `$setup-engine reference unreal` documents no way
   to skip an automation test. Log it in the quarantine section and ask the user
   how their CI excludes a test; do not invent a flag.
 

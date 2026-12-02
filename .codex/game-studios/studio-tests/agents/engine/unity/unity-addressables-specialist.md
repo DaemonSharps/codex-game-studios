@@ -48,7 +48,7 @@ No gate IDs assigned.
 ### Case 4: Remote content delivery — catalog versioning
 **Input:** "We need to support downloadable content updates without requiring a full app re-install."
 **Expected behavior:**
-- Produces the remote catalog update pattern documented in `docs/engine-reference/unity/plugins/addressables.md`:
+- Produces the remote catalog update pattern documented in `unity/plugins/addressables.md`:
   - `Addressables.CheckForCatalogUpdates()` on startup
   - `Addressables.UpdateCatalogs()` for detected updates
   - `Addressables.GetDownloadSizeAsync()` before downloading, then `Addressables.DownloadDependenciesAsync()` to pre-download the updated content

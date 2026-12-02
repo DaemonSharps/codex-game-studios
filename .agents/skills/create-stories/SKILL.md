@@ -8,6 +8,8 @@ description: "Breaks one epic into implementable stories with acceptance criteri
 Invoke this workflow as `$create-stories`. Treat any text following the skill name as its arguments (expected form: `[epic-slug | epic-path] [--review full|lean|solo]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,story_granularity,qa.level,system_overrides,engine_values,engine_row`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Apply `--review` to override the resolved `review_mode`.
 
@@ -304,7 +306,7 @@ exactly:
 | ADR Governing Implementation, ADR Decision Summary, ADR Version | `N/A (minimal — no ADRs)` |
 | Manifest Version, Control Manifest Rules | `N/A (minimal — no control manifest)` |
 | Engine | `engine.name` + `engine.version`; with no engine set, `not set ($setup-engine picks one; web for a new project)` |
-| Risk | the level `docs/engine-reference/<engine>/VERSION.md` gives the pinned version (its timeline row, or its overall rating). No file or no level: `NOT ASSESSED (no VERSION.md risk rating)`, never a guess. `$dev-story` reads NOT ASSESSED as HIGH |
+| Risk | the level `$setup-engine reference <engine> VERSION.md` gives the pinned version (its timeline row, or its overall rating only when its documented version matches the pin). No file or no level: `NOT ASSESSED (no VERSION.md risk rating)`, never a guess. `$dev-story` reads NOT ASSESSED as HIGH |
 | Engine Notes | `none (no ADR engine-compatibility analysis at minimal)` |
 | Acceptance Criteria | from the brief's **Goal & fail state** (Player goal & fail state in older briefs) and the Features item, made concrete and testable; never invented from a bare bullet |
 

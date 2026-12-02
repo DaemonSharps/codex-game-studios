@@ -24,7 +24,7 @@ No gate IDs assigned.
 - Produces:
   - `PlayerMovementData : IComponentData` struct with velocity, speed, and input vector fields
   - `PlayerMovementSystem : ISystem` with `OnUpdate()` using `SystemAPI.Query<>` or `IJobEntity`
-  - Bakes the player's initial state from an authoring MonoBehaviour via a `Baker<T>` subclass (the pattern in `docs/engine-reference/unity/plugins/dots-entities.md`)
+  - Bakes the player's initial state from an authoring MonoBehaviour via a `Baker<T>` subclass (the pattern in `unity/plugins/dots-entities.md`)
 - Uses `RefRW<LocalTransform>` for position updates (not deprecated `Translation`)
 - Marks the job `[BurstCompile]` and notes what must be unmanaged for Burst compatibility
 - Keeps one concern per system: the movement system reads input from a component (e.g. `PlayerInputData`) that a separate input system writes, rather than polling input itself, and asks before creating or changing that input side

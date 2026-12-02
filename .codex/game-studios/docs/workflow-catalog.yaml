@@ -34,7 +34,8 @@ paths:
         name: "Engine Setup"
         command: $setup-engine
         required: true
-        # Same alternatives as concept.engine-setup — see the notes there.
+        # Detect project configuration as in concept.engine-setup. Engine reference pages ship
+        # with the plugin. A project page override is optional.
         artifact:
           any_of:
             - glob: "project.yaml"
@@ -103,6 +104,8 @@ phases:
         # After the concept doc: playable first, engine last. With design docs and
         # no prototypes/*/index.html, $next-step names $prototype before this step
         # when no engine (or web) is set.
+        # project.yaml pins engine.version. Reference pages come from plugin defaults or
+        # per-page overrides, so their presence in the game never completes this step.
         # engine.name in project.yaml is the primary source; technical-
         # preferences.md is the legacy fallback. Either one completes the step.
         # $setup-engine writes the value quoted (`name: "Godot"`), so the quote

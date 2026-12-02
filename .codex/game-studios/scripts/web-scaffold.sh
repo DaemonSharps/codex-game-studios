@@ -28,7 +28,7 @@
 # (refused row, exit 3); $setup-engine web records such a project as it is.
 #
 # Node: the scaffold's tools need Node ^22.12 || ^24 || >=26 (Vitest 5's range,
-# inside Vite 8's and Playwright's; docs/engine-reference/web/VERSION.md). The
+# inside Vite 8's and Playwright's; $setup-engine reference web VERSION.md). The
 # node row is read from `node --version`; nothing here runs npm.
 #
 # Output: TSV.

@@ -9,8 +9,8 @@ or before finalizing any engine-specific implementation approach
 
 **Context to pass**:
 - The specific API or feature being used
-- Engine version and LLM knowledge cutoff (from `docs/engine-reference/[engine]/VERSION.md`)
-- Relevant excerpt from breaking-changes or deprecated-apis docs
+- Engine version pinned in `project.yaml` and knowledge-risk metadata from the effective `VERSION.md` (`$setup-engine reference <engine> VERSION.md`)
+- Relevant excerpts from the effective `breaking-changes.md` or `deprecated-apis.md` for that engine
 
 **Prompt**:
 > "Review this engine API usage against the version reference. Is this API present

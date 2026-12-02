@@ -15,7 +15,7 @@ paths:
 - Changes to public interfaces require a deprecation period and migration guide
 - Use RAII / deterministic cleanup for all resources
 - All engine systems must support graceful degradation
-- Before writing engine API code, consult `docs/engine-reference/` for the current engine version and verify APIs against the reference docs
+- Before writing engine API code, read the effective engine reference with `$setup-engine reference <engine> VERSION.md`, then consult the relevant API page using the same lookup. Game-specific pages in `.game-studios/engine-reference/<engine>/` take precedence over the bundled pages
 
 ## Examples
 

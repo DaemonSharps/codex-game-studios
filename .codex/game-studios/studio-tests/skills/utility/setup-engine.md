@@ -3,12 +3,12 @@
 ## Skill Summary
 
 `$setup-engine` pins the project's engine, version and language. It accepts
-`[engine]`, `[engine] [version]`, `refresh`, `upgrade [old] [new]`, or no
+`reference <engine> [page]` for read-only lookup, `[engine]`, `[engine] [version]`, `refresh`, `upgrade [old] [new]`, or no
 argument for guided selection: an existing project keeps its engine, and a new
 one with no engine named is offered web first. For Godot it asks which language (GDScript, C#
 or Both) before showing the Technology Stack. It then:
 
-- writes the Technology Stack and the `ENGINE-REFERENCE-IMPORT` line to
+- writes the Technology Stack and the `ENGINE-REFERENCE` line to
   `AGENTS.md` after "May I write these engine settings to `AGENTS.md`?"
 - fills `.codex/game-studios/docs/technical-preferences.md` (the legacy mirror: naming
   conventions, specialist routing table, input/platform, performance budgets)
@@ -16,7 +16,7 @@ or Both) before showing the Technology Stack. It then:
 - dual-writes the `engine`, `specialists`, `naming` and `commands` blocks to
   `project.yaml` — the primary config store — after "May I write the `engine`,
   `specialists`, `naming`, and `commands` blocks to `project.yaml`?"
-- updates or creates `docs/engine-reference/<engine>/`, scaffolds
+- writes approved project-specific reference pages under `.game-studios/engine-reference/<engine>/`, scaffolds
   `project.godot` for Godot (never for Unity or Unreal), and reads everything
   back with `project-coherence.sh`
 
@@ -60,7 +60,7 @@ Fixture defaults.
 **Fixture:**
 - `project.yaml` has no `engine` block; `technical-preferences.md` holds only placeholders
 - No `design/gdd/game-concept.md` and no `design/game-brief.md`
-- `docs/engine-reference/godot/VERSION.md` already pins 4.7
+- The plugin’s `resources/engine-reference/godot/VERSION.md` covers 4.7. The game has no override.
 - No `project.godot` at the repo root; the user approves every write
 
 **Input:** `$setup-engine godot 4.7`
@@ -78,10 +78,8 @@ Fixture defaults.
 6. `commands.build` export preset is asked, never defaulted; `commands.test` is
    the gdUnit4 `GdUnitCmdTool.gd` command
 7. Skill asks "May I write the `engine`, `specialists`, `naming`, and `commands` blocks to `project.yaml`?"
-8. Section 6 reads its coverage table: 4.7 is beyond the Godot row (~4.3), so
-   the knowledge risk is HIGH
-9. VERSION.md already pins 4.7 → nothing to regenerate; only its
-   `Installed at pin time` row is written, from the Section 3 probe
+8. Section 6 checks the game’s pin against documentation for the required APIs and identifies any version gaps.
+9. The shared page covers 4.7. The summary reports the selected pin and the Section 3 probe; reference files are untouched.
 10. Skill proposes `project.godot` and asks before creating it; verdict COMPLETE
 
 **Assertions:**
@@ -91,6 +89,7 @@ Fixture defaults.
 - [ ] The rendering/physics shape is asked, not inferred from the engine name
 - [ ] "May I write" is asked before `AGENTS.md` and before `project.yaml` are written
 - [ ] The reported risk cites the selected engine version, documentation coverage and any unverified breaking changes.
+- [ ] No project reference page is created and the packaged pages retain their original contents.
 - [ ] Verdict is COMPLETE
 
 ---
@@ -161,7 +160,7 @@ Fixture defaults.
 - `project.yaml` already has `engine` (Godot 4.7), `specialists`, `naming`, a
   `modes` block, and a `commands` block missing its `smoke` key
 - `project.godot` exists at the repo root
-- `docs/engine-reference/godot/VERSION.md` pins 4.7
+- An existing project override, `.game-studios/engine-reference/godot/VERSION.md`, covers 4.7 and contains custom notes. No reference content change is required.
 
 **Input:** `$setup-engine godot 4.7`
 
@@ -171,16 +170,14 @@ Fixture defaults.
    partial block; no second copy of any block is appended
 3. `modes` and every other non-engine block are preserved untouched
 4. The existing `project.godot` is not overwritten — the skill says so and skips
-5. VERSION.md pins the same version → nothing to regenerate: Engine Version,
-   Project Pinned and Last Docs Verified are left as they are, and only the
-   `Installed at pin time` row is written with the Section 3 probe result
+5. Reuse the effective project page and report the probe in the summary.
 6. Verdict COMPLETE
 
 **Assertions:**
 - [ ] No block is duplicated in `project.yaml`, and the missing `commands.smoke` key is added
 - [ ] `modes` (and all other non-engine content) is unchanged
 - [ ] `project.godot` is not overwritten
-- [ ] For a same-version pin, Engine Version, Project Pinned and Last Docs Verified are untouched and `Installed at pin time` is written
+- [ ] The rerun preserves the existing override byte for byte, including its notes and verification date.
 - [ ] Verdict is COMPLETE
 
 ---
@@ -204,10 +201,10 @@ Fixture defaults.
 
 ---
 
-### Case 6: Installed Editor Older Than the Chosen Version — ask, then record
+### Case 6: Installed Editor Older Than the Chosen Version — confirm the pin and report the mismatch
 
 **Fixture:**
-- As Case 1; `docs/engine-reference/godot/VERSION.md` pins 4.7
+- As in Case 1, the packaged page covers 4.7 and the game has no override.
 - `godot --version` reports `4.5.1.stable`
 - The user picks "pin the newer one and upgrade later"
 
@@ -219,15 +216,14 @@ Fixture defaults.
    installed version, pin the newer one and upgrade later, or pin the newer one
    deliberately
 3. The answer is recorded; the skill does not pick for the user
-4. VERSION.md already pins 4.7, so nothing is regenerated, but its
-   `Installed at pin time` row is written with 4.5.1
+4. Write the confirmed 4.7 pin to `project.yaml` and report the 4.5.1 probe separately in the setup summary.
 5. Verdict COMPLETE
 
 **Assertions:**
 - [ ] Both versions are stated and all three options are offered
 - [ ] The skill waits for the user's choice rather than picking silently
-- [ ] `Installed at pin time` records 4.5.1 — the same-version branch does not skip it
-- [ ] Engine Version, Project Pinned and Last Docs Verified are not restamped
+- [ ] The summary identifies both the installed 4.5.1 and the chosen 4.7; the latter is the value of `engine.version`.
+- [ ] The host-specific probe alone leaves both the game reference tree and packaged pages unchanged.
 
 ---
 
@@ -301,7 +297,7 @@ Fixture defaults.
 2. Shows the record before writing: npm (from `package-lock.json`); `npm run dev`,
    `npm run build`, `npm test`, smoke = the build; `src/` and `tests/` (nothing
    extra to write); JavaScript; webpack and its version; Jest; Phaser; hook absent
-3. Says the reference describes the template's versions, not this project's
+3. Uses the read-only Web reference to identify documented template versions. For this existing game it uses the webpack project’s own dependency versions and skips the scaffold comparison.
 4. On a yes, writes only `AGENTS.md`, `technical-preferences.md` and
    `project.yaml` (`engine.name: "Web"`, webpack's version, `commands`; no
    `rendering`, no `physics`)
@@ -315,7 +311,7 @@ Fixture defaults.
 **Assertions:**
 - [ ] `git status` after the run lists no file from the game's own commit
 - [ ] No scaffold file is copied and no `npm install` runs
-- [ ] The commands written are the project's own scripts in npm's form
+- [ ] The configuration uses the game’s npm scripts. The reference instruction in `AGENTS.md` uses `$setup-engine reference web VERSION.md`; no reference override is created.
 - [ ] The hook is not added without a yes
 - [ ] Variant A writes no file
 
@@ -335,14 +331,15 @@ Fixture defaults.
    (a big 3D game, a console or phone-store release, an engine already known)
 2. The engine question lists `Web (Recommended)` first, then Godot, Unity and
    Unreal Engine 5; "help me choose" is still open
-3. On Web, the skill follows `references/web.md` (the scaffold, W2-W7)
+3. On Web, follow W2–W7. Read the effective Web VERSION.md and compare its dependency table with the scaffold and the chosen starter before creating game files.
 4. Variant A: Web is still listed first but not marked Recommended; Unity or
    Unreal is, and the one line says why from the brief ("console")
 
 **Assertions:**
 - [ ] Web is the first option, and marked `(Recommended)` in the base case
 - [ ] The one line on Godot, Unity and Unreal comes before the question
-- [ ] Nothing is written before the user picks
+- [ ] Nothing is written before the user picks.
+- [ ] Matching Web dependency pins reuse the effective page. If a scaffold or starter pin differs, name the mismatched packages and stop before generating the scaffold.
 - [ ] Variant A: Web first, not Recommended; the line cites the brief's console
 
 ---
@@ -369,6 +366,23 @@ Fixture defaults.
 
 ---
 
+### Case 12: Reference lookup with one project override
+
+**Fixture:** The game has a custom `.game-studios/engine-reference/godot/VERSION.md`
+and no local physics page. The plugin supplies `resources/engine-reference/godot/VERSION.md`
+and `resources/engine-reference/godot/modules/physics.md`. The two version
+pages contain distinguishable pins.
+
+**Inputs:** `$setup-engine reference godot VERSION.md`, followed by
+`$setup-engine reference godot modules/physics.md`.
+
+**Assertions:**
+- [ ] The version result identifies the project override; the physics result identifies the plugin page.
+- [ ] The queries leave game and package files untouched.
+- [ ] A request for a page missing in both locations reports the missing input.
+
+---
+
 ## Protocol Compliance
 
 - [ ] Presents draft configuration before asking to write
@@ -378,7 +392,7 @@ Fixture defaults.
 - [ ] On re-run, edits existing `project.yaml` blocks in place without duplicating them
 - [ ] Writes the probed editor path into `commands.*` — for Unity always, for Godot whenever `godot` is not on `PATH` — never a bare executable that does not resolve
 - [ ] Never defaults the Godot export preset or the Unity build target — asks for it; Unreal's `commands` are best-effort values matched to the machine's OS (`-platform=Win64` on Windows, `Linux` on Linux) under a `# TODO` comment; on macOS only `build` is written, and `test`, `run` and `smoke` stay TODO lines
-- [ ] Writes the Section 3 probe into VERSION.md's `Installed at pin time` row whatever the outcome, after asking "May I record `Installed at pin time: …` in `docs/engine-reference/<engine>/VERSION.md`?"
+- [ ] The summary reports the selected version and the detected editor version or an inconclusive probe. Identical guidance, a new date, or a host probe alone causes no reference file writes. Only approved changes to the guidance create or update the affected project pages.
 - [ ] Verdict is COMPLETE after configuration is written
 
 ---
@@ -390,8 +404,7 @@ Fixture defaults.
 - The `refresh` and `upgrade` subcommands (Sections 10–11) are not tested here.
 - The Unreal Linux and macOS `commands` blocks (chosen by `uname -s`) are not
   fixture-tested; Case 3 pins Windows.
-- Section 6 is a lookup against the skill's own coverage table, asserted in
-  Case 1. The Section 7 reference docs for a version with no reference set yet
+- Section 6 compares the game’s pin against documented API coverage, asserted in Case 1. The Section 7 reference docs for a version with no reference set yet
   depend on WebSearch results; not assertion-tested.
 - A probe that cannot run reports `installed version NOT DETERMINED` — never
   "no engine installed"; not separately tested.

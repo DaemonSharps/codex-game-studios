@@ -68,7 +68,7 @@ Fixture defaults.
 - `docs/architecture/adr-0001.md` exists with `## Status`, `## ADR Dependencies`,
   `## Engine Compatibility`, `## GDD Requirements Addressed` and `## Performance Implications`
 - `docs/architecture/tr-registry.yaml` and `docs/architecture/control-manifest.md` exist
-- `docs/engine-reference/[engine]/VERSION.md` exists
+- `[engine]/VERSION.md` exists
 
 **Input:** `$adopt`
 

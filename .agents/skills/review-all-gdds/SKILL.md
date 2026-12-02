@@ -8,6 +8,8 @@ description: "Holistic cross-GDD review — contradictions between systems, domi
 Invoke this workflow as `$review-all-gdds`. Treat any text following the skill name as its arguments (expected form: `[focus: full | consistency | design-theory | since-last-review]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Review All GDDs
 
@@ -75,7 +77,7 @@ consistency and design-theory review is its domain.
   structure and the game pillars.
 - The full entity registry contents (`design/registry/entities.yaml`) if loaded in Phase 1b (paste the registry text, not just a file path)
 - The specific checklist items assigned to that agent's phase (Phase 2 gets 2a–2f; Phase 3 gets 3a–3g)
-- The engine name and version — `engine.name` and `engine.version` from `project.yaml`, resolving each field independently (if its key is absent or empty, use `.codex/game-studios/docs/technical-preferences.md`) — plus `docs/engine-reference/[engine]/VERSION.md`
+- The engine name and version — `engine.name` and `engine.version` from `project.yaml`, reporting any missing pin fields — plus `$setup-engine reference <engine> VERSION.md`
 
 Do not rely on the subagent to re-read these files — it has its own context window and cannot access Phase 1 results unless they are explicitly passed in the subagent prompt.
 

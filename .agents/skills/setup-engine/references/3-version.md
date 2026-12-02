@@ -42,8 +42,4 @@ Then:
   continue with the chosen version. Do **not** report this as "no engine
   installed": a probe that could not run has not established absence.
 
-Whatever the outcome, write it into Section 7's `VERSION.md` as an
-`Installed at pin time` row, so a later reader can tell a deliberate
-version-ahead pin from an accident.
-
----
+Report the selected project pin and the installed version or probe failure in the setup summary. Store the selected version in `project.yaml`. The host-specific probe alone does not create a reference override.

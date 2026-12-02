@@ -19,7 +19,7 @@ Before starting the soak:
   - **Unity**: Memory Profiler window open
   - **Unreal**: `stat memory` ready in console
   - Tool actually used, as named in this editor: [record it — the names above
-    are NOT SOURCEABLE from `docs/engine-reference/`; none found → NOT ASSESSED]
+    are examples. Check the editor for the version pinned in project.yaml and record NOT ASSESSED if you cannot verify the tool.]
 - [ ] Soak target confirmed: [session design intent from game concept]
 - [ ] Prior known issues to watch for: [from most recent playtest / qa-plan]
 

@@ -181,7 +181,7 @@ overwrite_why() {
     project.godot) echo "\$setup-engine never replaces an existing Godot project file" ;;
     tests/helpers/*) echo "\$test-helpers never overwrites existing helpers, which may hold hand-written code" ;;
     docs/tech-debt-register.md) echo "\$tech-debt appends to the register and never rewrites it" ;;
-    docs/engine-reference/*) echo "\$setup-engine never overwrites an engine reference doc without asking" ;;
+    .game-studios/engine-reference/*) echo "\$setup-engine never overwrites an engine reference doc without asking" ;;
   esac
 }
 rule_overwrite() {

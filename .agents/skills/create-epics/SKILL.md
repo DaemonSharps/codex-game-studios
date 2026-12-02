@@ -8,6 +8,8 @@ description: "Turns the GDDs and architecture into epics, one per architectural 
 Invoke this workflow as `$create-epics`. Treat any text following the skill name as its arguments (expected form: `[system-name | layer: foundation|core|feature|presentation | all] [--review full|lean|solo]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,engine_values,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Apply `--review` to override the resolved `review_mode`.
 
@@ -104,7 +106,7 @@ per group of features that ship together. Every epic names its slug, since
      in-scope system;
    - the control manifest's `Manifest Version` line (read if present at `standard`,
      required at `full`);
-   - `docs/engine-reference/<engine>/VERSION.md` for the engine's risk levels.
+   - `$setup-engine reference <engine> VERSION.md` for the engine's risk levels.
 
 Report before defining anything, with the real state:
 

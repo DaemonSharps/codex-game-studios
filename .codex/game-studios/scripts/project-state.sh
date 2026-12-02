@@ -181,8 +181,8 @@ fi
 # folder, and a bad value leaves the root unset with its reason, never the
 # engine's folder. code_root_check is _yh_code_root_check in yaml-helper.sh,
 # copied: keep the two the same.
-CODE_ROOT_SKIP=".codex .agents .git production design docs tests studio-tests prototypes tools node_modules dist"
-CODE_ROOT_DENY=".codex .agents .git production design docs tests studio-tests prototypes"
+CODE_ROOT_SKIP=".codex .agents .game-studios .git production design docs tests studio-tests prototypes tools node_modules dist"
+CODE_ROOT_DENY=".codex .agents .game-studios .git production design docs tests studio-tests prototypes"
 TAB=$(printf '\t')
 code_root_check() {
   local base="$1" v="$2" rest seg parent out first lo d actual

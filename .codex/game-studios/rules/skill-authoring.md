@@ -56,8 +56,7 @@ identical to no rule at all.
 
 ### 4. Never assert what you cannot source — and wire the gap to the verdict
 
-Where the project pins external facts (`docs/engine-reference/**`), do not fill a
-gap from training data. Write the gap down instead: `NOT SOURCEABLE — <what> is
+Use `$setup-engine reference <engine> [page]` to read the game’s effective engine references. Preserve the distinction between documented behavior and gaps in coverage. Write the gap down instead: `NOT SOURCEABLE — <what> is
 not covered by <path>`.
 
 **Flagging alone is not enough.** A named gap that does not reach the verdict is

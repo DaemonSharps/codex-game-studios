@@ -10,7 +10,7 @@ Agent: `technical-director` | Domain: Architecture, engine risk, performance
 - Target phase name and the resolved `workflow` tier
 - The target gate's required and recommended artifacts at the resolved tier (from `$gate-check`'s loaded gate file)
 - Architecture document path (if exists)
-- Engine reference path
+- Engine version from `project.yaml` and the selected paths of the engine reference pages used in this review (`$setup-engine reference <engine> [page]`)
 - ADR list
 
 **Prompt**:

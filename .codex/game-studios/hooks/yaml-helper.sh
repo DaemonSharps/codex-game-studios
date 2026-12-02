@@ -1400,9 +1400,9 @@ resolve_setting() {
 # The folders a code root of `.` (the project root itself: a flat web game) never
 # scans -- the framework's own, throwaway work, and build output. The same line
 # is in project-state.sh and code-markers.sh; keep the three the same.
-CODE_ROOT_SKIP=".codex .agents .git production design docs tests studio-tests prototypes tools node_modules dist"
+CODE_ROOT_SKIP=".codex .agents .game-studios .git production design docs tests studio-tests prototypes tools node_modules dist"
 # The folders engine.code_root may not name: the framework's own or throwaway.
-CODE_ROOT_DENY=".codex .agents .git production design docs tests studio-tests prototypes"
+CODE_ROOT_DENY=".codex .agents .game-studios .git production design docs tests studio-tests prototypes"
 
 # The engine table, .codex/game-studios/engines/engines.tsv: each engine's code, test and
 # asset roots and its default commands (web-folder-design.md section 3). Found
@@ -1609,7 +1609,7 @@ resolve_code_root() {
 # engine.test_root in project.yaml beats the engine's row, with engine.code_root's
 # checks, except that it may name tests/. Unset, the engine's row decides; an
 # unknown or unset engine has none (never a guessed tests/).
-CODE_ROOT_DENY_TESTS=".codex .agents .git production design docs studio-tests prototypes"
+CODE_ROOT_DENY_TESTS=".codex .agents .game-studios .git production design docs studio-tests prototypes"
 resolve_test_root() {
   _yaml_helper_set_root
   local ov="" chk="" line root tab
@@ -2085,7 +2085,7 @@ EOF
       unity)   sp_primary="unity-specialist" ;;
       unreal*) sp_primary="unreal-specialist" ;;
       # No web specialist: engine work on Web goes to lead-programmer,
-      # against docs/engine-reference/web/.
+      # against the Web pages selected by $setup-engine reference web.
       web)     sp_primary="lead-programmer" ;;
       *)       sp_primary="" ;;
     esac

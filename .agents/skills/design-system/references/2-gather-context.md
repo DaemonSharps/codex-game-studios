@@ -173,10 +173,10 @@ which you picked.
 
 **Step 2 — Read engine context (if available):**
 - Identify the engine and version: read `engine.name` and `engine.version` from `project.yaml`. Resolve each field independently — if its key is absent or empty (including when `project.yaml` has no `engine:` block), fall back to `.codex/game-studios/docs/technical-preferences.md` (a `[TO BE CONFIGURED]` value means not set)
-- If engine is configured, read `docs/engine-reference/[engine]/VERSION.md`
-- Read `docs/engine-reference/[engine]/modules/[domain].md` if it exists.
+- If engine is configured, read `$setup-engine reference <engine> VERSION.md`
+- Read `$setup-engine reference <engine> modules/[domain].md` if it exists.
   **If it does not exist, say so by name** — *"no engine reference for `[domain]`
-  under `docs/engine-reference/[engine]/modules/`; feasibility not checked against
+  under `$setup-engine reference <engine>`; feasibility not checked against
   the pinned engine"* — and carry that into §5-pre. A silent skip here is
   indistinguishable from a feasibility check that ran and found nothing wrong,
   which is the failure `.codex/game-studios/rules/skill-authoring.md` obligation 3 exists to
@@ -189,7 +189,7 @@ which you picked.
   > navigation, networking, physics, rendering, ui` — **there is no
   > `scripting.md` and no `core.md`**. So the majority of non-`Gameplay` systems
   > hit the absent branch every time: report it every time.
-- Read `docs/engine-reference/[engine]/breaking-changes.md` for domain-relevant entries
+- Read `$setup-engine reference <engine> breaking-changes.md` for domain-relevant entries
 - Find the domain-matching ADRs without reading every ADR to learn the field you
   filter on — grep the Domain field first, then read only the matches:
   ```

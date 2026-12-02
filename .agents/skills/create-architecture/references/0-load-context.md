@@ -17,22 +17,22 @@ Before anything else, load the full project context in this order:
 
 ### 0a. Engine Context (Critical)
 
-Read the four project-wide engine documents in full — they are small, and every
+Read engine.name and engine.version from project.yaml and resolve the four engine documents in full — they are small, and every
 part of each is used:
 
-1. `docs/engine-reference/[engine]/VERSION.md`
-   → Extract: engine name, version, LLM cutoff, post-cutoff risk levels
-2. `docs/engine-reference/[engine]/breaking-changes.md`
+1. `$setup-engine reference <engine> VERSION.md`
+   → Extract: documented version, timeline baseline and applicable risk levels. Check the version against the project pin.
+2. `$setup-engine reference <engine> breaking-changes.md`
    → Extract: all HIGH and MEDIUM risk changes
-3. `docs/engine-reference/[engine]/deprecated-apis.md`
+3. `$setup-engine reference <engine> deprecated-apis.md`
    → Extract: APIs to avoid
-4. `docs/engine-reference/[engine]/current-best-practices.md`
+4. `$setup-engine reference <engine> current-best-practices.md`
    → Extract: post-cutoff best practices that differ from training data
 
 Then read **only the module docs whose domain this game actually uses** —
 not the whole `modules/` directory:
 
-5. `docs/engine-reference/[engine]/modules/` — glob it to establish what exists,
+5. `$setup-engine reference <engine>` — filter the effective file listing for module pages,
    then match against the domains present in `design/gdd/systems-index.md`
    (the same domain vocabulary the ADR template uses: Physics, Rendering, UI,
    Audio, Navigation, Animation, Networking, Core, Input). Read the matching

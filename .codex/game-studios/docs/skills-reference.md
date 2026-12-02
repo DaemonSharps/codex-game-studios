@@ -12,7 +12,7 @@ are aliases for `$next-step`, `$project-settings` and `$write-changelog`.
 | `$start` | First-time onboarding — asks where you are, then guides you to the right workflow |
 | `$next-step` | Context-aware "what do I do next?" — reads current stage and surfaces the required next step |
 | `$project-stage-detect` | Full project audit — detect phase, identify existence gaps, recommend next steps |
-| `$setup-engine` | Configure engine + version, detect knowledge gaps, populate version-aware reference docs |
+| `$setup-engine` | Configure the engine and version pin, or inspect effective reference pages with the read-only `$setup-engine reference <engine> [page]` |
 | `$adopt` | Brownfield format audit — checks internal structure of existing GDDs/ADRs/stories, produces migration plan |
 | `$project-settings` | View or change project config — the effective merged values, or a local override in `project.local.yaml` |
 

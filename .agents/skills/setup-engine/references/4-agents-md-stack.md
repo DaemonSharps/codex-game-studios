@@ -62,9 +62,9 @@ The Language line follows the primary-language answer above: the first form for
 Under the `<!-- ENGINE-REFERENCE -->` marker in `AGENTS.md`, add or update this instruction, substituting the lowercase engine directory:
 
 ```markdown
-Read [engine reference](docs/engine-reference/<engine>/VERSION.md) for engine-specific guidance.
+Use $setup-engine reference <engine> VERSION.md for engine-specific guidance.
 ```
 
-If the file has no marker, include the marker and the instruction on the next line in the same proposed edit. Preserve unrelated project instructions and links. Section 7 populates the linked reference.
+If the file has no marker, include the marker and the instruction on the next line in the same proposed edit. Preserve unrelated project instructions and links. Section 7 checks coverage for the project pin.
 
 ---

@@ -339,9 +339,9 @@ When the effective value is empty (key not set anywhere), print just:
    - Options: `[A] Yes, write` / `[B] No, cancel`
 
    When `<key>` is `engine.name`, the same write points AGENTS.md's
-   `ENGINE-REFERENCE` line at `Read [engine reference](docs/engine-reference/<engine>/VERSION.md) for engine-specific guidance.`
+   `ENGINE-REFERENCE` line at `Use $setup-engine reference <engine> VERSION.md for engine-specific guidance.`
    (the value's first word, lowercased), inserting it right after the marker
-   comment's closing `-->` when there is none yet, so no session loads another engine's
+   comment's closing `-->` when there is none yet, so future reviews resolve the configured engine's
    reference: name `AGENTS.md` in the prompt too. The rest of an engine (its
    version, folders and Technology Stack) is `$setup-engine`'s: say so in one line.
 

@@ -9,7 +9,7 @@ game actually uses is read from its `package.json`, never from a setting.
 | **Engine** | Web (Vite + TypeScript; Canvas 2D and Web Audio by default) |
 | **`engine.version`** | The bundler's version from `package.json` (Vite for a new project) |
 | **Installed at pin time** | PER PROJECT — the project's lockfile decides; see the Installed-Version Gap Warning |
-| **Project Pinned** | 2026-10-29 |
+| **Reference pinned** | 2026-10-29 |
 | **Last Docs Verified** | 2026-10-29 (every page in this folder) |
 | **Reference timeline baseline** | May 2025 |
 

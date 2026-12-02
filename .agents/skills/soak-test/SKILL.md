@@ -8,6 +8,8 @@ description: "Soak test protocol for extended play — what to observe and log f
 Invoke this workflow as `$soak-test`. Treat any text following the skill name as its arguments (expected form: `[duration: 30m | 1h | 2h | 4h] [focus: memory | stability | balance | all]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
@@ -110,7 +112,7 @@ Engine-specific monitoring guidance.
 > T+0 exactly as displayed and use it consistently for the rest of the run.
 
 > **NOT SOURCEABLE — the tool, panel and counter names below are not covered by
-> `docs/engine-reference/`**: Godot's Debugger → Monitors and its memory
+> `$setup-engine reference <engine>`**: Godot's Debugger → Monitors and its memory
 > counters, Unity's Memory Profiler and its fields, Unreal's `stat memory`. Mark
 > them so in the protocol: they are pointers for the tester to confirm in their
 > own editor at T+0, not verified paths. If no memory tool can be found, nothing
@@ -185,7 +187,7 @@ Before starting the soak:
   - **Unity**: Memory Profiler window open
   - **Unreal**: `stat memory` ready in console
   - Tool actually used, as named in this editor: [record it — the names above
-    are NOT SOURCEABLE from `docs/engine-reference/`; none found → NOT ASSESSED]
+    are NOT SOURCEABLE from `$setup-engine reference <engine>`; none found → NOT ASSESSED]
 - [ ] Soak target confirmed: [session design intent from game concept]
 - [ ] Prior known issues to watch for: [from most recent playtest / qa-plan]
 

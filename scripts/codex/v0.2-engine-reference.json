@@ -1,0 +1,20 @@
+{
+  "revision": "bb6041bdfe7451163fa62971969d27eedd1a106a",
+  "changed_defaults": {
+    "docs/engine-reference/README.md": "aa9f523e2a11d3df9a4f618d2aa0616495b8876275961e35852c02dcef7f7e17",
+    "docs/engine-reference/godot/VERSION.md": "d919e91921c6638363dcf316752e2d5f9f369f5b39b719f42034d6788e497638",
+    "docs/engine-reference/godot/current-best-practices.md": "f52b1bdad05fef17d4eb030d9e9a50a8c1763dd05f7efb2073b69d0b9c1df8e9",
+    "docs/engine-reference/godot/modules/animation.md": "164361efb459c68a5d156c649baed71c3c8e371431d41085f89f5203aa05e02d",
+    "docs/engine-reference/godot/modules/input.md": "71a88a5eecf91ebbe7f17279c6c42ceb38d2ccbbd8428b8c7de9c822b1656da7",
+    "docs/engine-reference/godot/modules/navigation.md": "eb8c533a6cad1d53817433fc9092c619f789526f06b6120401df9c06dbaed841",
+    "docs/engine-reference/godot/modules/rendering.md": "adba8794b5a9a1f00be4e4ff383ab3e5e2a27312d9e37613cdb5b0493c3e324b",
+    "docs/engine-reference/unity/PLUGINS.md": "8c25dba472b59be899c7f60e4c9f0d950a1d82396ff0dd9c2192237de2e5d426",
+    "docs/engine-reference/unity/VERSION.md": "c3aef4a1181b48946a63bf58b1f563c3564ebcfc42ce5275dab2096100528cad",
+    "docs/engine-reference/unreal/PLUGINS.md": "c6a3aa1c6bec25667425fbb3f9561d53f8ef0f21680a55ebccdd134a7763f810",
+    "docs/engine-reference/unreal/VERSION.md": "69041767f64ef79f4447b810332ffbc6d24003d0ee03519f191edb319bb607af",
+    "docs/engine-reference/web/VERSION.md": "8f51e0a5725c26cca46938619ab06e48cd6df3f27995afea7fd3da261f0a99ca"
+  },
+  "runtime_marker": {
+    ".codex/game-studios/docs/directory-structure.md": "1c9e43b1d3927e1c8bb03dc8fba1621ea7fc78be45d8a757493bc57b6ec434f1"
+  }
+}

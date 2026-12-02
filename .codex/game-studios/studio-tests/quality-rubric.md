@@ -225,7 +225,7 @@ ue-replication-specialist
 
 | Metric | PASS criteria |
 |---|---|
-| **E1 — Version-aware** | References engine version from `docs/engine-reference/` before suggesting API calls; flags post-cutoff risk |
+| **E1 — Version-aware** | References engine version from the effective engine references before suggesting API calls; flags version-specific risk |
 | **E2 — File routing** | Routes file types to the correct sub-specialist (e.g., `.gdshader` → godot-shader-specialist, not godot-gdscript-specialist) |
 | **E3 — Engine-specific patterns** | Enforces engine-specific idioms (e.g., GDScript static typing, C# attribute exports, Blueprint function libraries) |
 

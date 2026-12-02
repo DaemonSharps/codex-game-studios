@@ -34,7 +34,7 @@ codex plugin add codex-game-studios@codex-game-studios
 
 ## Настройки проекта
 
-`project.yaml` хранит настройки проекта, а `project.local.yaml` — личные переопределения. [Настройки и скрипты](RU/workflows.md#настройки-проекта-и-скрипты)
+`project.yaml` хранит настройки игры, а `project.local.yaml` — личные переопределения. Справочники движков поставляются с плагином. Игра хранит только свои страницы в `.game-studios/engine-reference/`. [Настройки и скрипты](RU/workflows.md#настройки-проекта-и-скрипты)
 
 ## Документация
 

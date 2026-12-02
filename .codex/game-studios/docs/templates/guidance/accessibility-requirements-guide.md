@@ -205,6 +205,6 @@ Features explicitly out of scope:
 
 | Question | Owner | Deadline | Resolution |
 |----------|-------|----------|-----------|
-| [Does Godot 4.7 AccessKit support dynamic accessibility node updates for HUD elements, or only static menus?] | [ux-designer] | [Before Technical Setup gate] | [Unresolved — check engine-reference/godot/ docs] |
+| [Does Godot 4.7 AccessKit support dynamic accessibility node updates for HUD elements, or only static menus?] | [ux-designer] | [Before Technical Setup gate] | [Unresolved — check the effective Godot pages (`$setup-engine reference godot`)] |
 | [What is the Xbox ID@Xbox minimum XAG compliance requirement for our release window?] | [producer] | [Before Pre-Production gate] | [Unresolved] |
 | [Will the dialogue system support timed choice extensions without a full architecture change?] | [lead-programmer] | [During Technical Design] | [Unresolved] |

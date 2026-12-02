@@ -2,8 +2,7 @@
 
 What `$setup-engine web` copies into a new web project (`scaffold/`, through
 `.codex/game-studios/scripts/web-scaffold.sh`). Plain Canvas 2D and Web Audio, TypeScript,
-Vite, Vitest and Playwright, at the versions `docs/engine-reference/web/VERSION.md`
-pins. Every file goes to the same path in the project; none is copied over a file
+Vite, Vitest and Playwright. Inspect the project’s effective version reference with `$setup-engine reference web VERSION.md`. Every file goes to the same path in the project; none is copied over a file
 that is there. The two test files are stored here with `.tmpl` after their names,
 which the copy drops: a project that already has Jest or Vitest and adds Codex Game Studios would
 otherwise run them as its own tests.

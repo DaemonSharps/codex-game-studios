@@ -9,7 +9,7 @@ rest), and `accept <ADR-id>` (the only path that moves an ADR from `Proposed` to
 `Accepted`). When retrofit asks for a missing Status and the user answers
 `Accepted`, it writes `Proposed` and hands the ADR to acceptance mode.
 
-Normal authoring loads engine context first (`docs/engine-reference/[engine]/VERSION.md`,
+Normal authoring loads engine context first (`[engine]/VERSION.md`,
 plus a knowledge-gap warning for MEDIUM/HIGH-risk domains), picks the next ADR
 number, checks `docs/registry/architecture.yaml` for binding stances, then
 presents its assumptions as a confirm/adjust `a user question` (Status is always
@@ -35,7 +35,7 @@ Checked against the SKILL.md by `$skill-test spec` — no fixture needed.
 - [ ] Has a next-step handoff at the end (`$architecture-review`, `accept ADR-NNNN`)
 - [ ] Documents gate behavior: engine specialist validation, then TD-ADR in full mode; TD-ADR skipped in lean/solo with a named note
 - [ ] Documents that authoring always produces `Proposed` and only acceptance mode sets `Accepted` — retrofit's `Accepted` answer is routed through it
-- [ ] Mentions the engine version stamp from `docs/engine-reference/` (Engine Compatibility table)
+- [ ] Mentions the engine version stamp from the effective engine references (Engine Compatibility table)
 
 ---
 
@@ -76,7 +76,7 @@ Fixture defaults.
 
 **Fixture:**
 - `project.yaml` has `engine.name: Godot` and `modes.review_mode: full`
-- `docs/engine-reference/godot/VERSION.md` exists and marks the pinned version HIGH risk; `breaking-changes.md` lists a Rendering change
+- `godot/VERSION.md` exists and marks the pinned version HIGH risk; `breaking-changes.md` lists a Rendering change
 - `docs/architecture/` contains `adr-0001-*.md` and `adr-0002-*.md`; none covers rendering
 - `docs/registry/architecture.yaml` exists with no stance touching rendering
 - `design/gdd/visual-effects.md` exists; the user confirms it as the GDD driving the decision, and its names match the ADR's Key Interfaces

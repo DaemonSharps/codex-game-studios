@@ -11,7 +11,7 @@ Sections 8 and 12 still apply. Never load `godot-language-config.md`.
 values to write · W4 The reference docs · W5 The scaffold · W6 Build, test and look ·
 W7 No engine specialist agent
 
-Web is a toolchain, not one engine (`docs/engine-reference/web/VERSION.md`): Vite,
+Web is a toolchain, not one engine (`$setup-engine reference web VERSION.md`): Vite,
 TypeScript, Vitest and Playwright, with plain Canvas 2D and Web Audio by default.
 The versions are the ones the scaffold pins, with its lockfile: never look up
 "latest" and never change one here.
@@ -45,7 +45,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
      run of zero tests looks like a pass. **`none`**: say the checks that run
      tests will be NOT ASSESSED until the project has a `test` script.
 6. **Write** (Sections 4, 5 and 5.5), on a yes, only these three files:
-   - **AGENTS.md**, with the reference line `Read [engine reference](docs/engine-reference/web/VERSION.md) for engine-specific guidance.`:
+   - **AGENTS.md**, with the reference line `Use $setup-engine reference web VERSION.md for engine-specific guidance.`:
      ```markdown
      - **Engine**: Web (<bundler> <engine_version>; <library> <range>, when there is one)
      - **Language**: <language>
@@ -62,7 +62,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
      above, and `commands` from the `command` rows that are not `-` (never
      `install`). No `rendering` or `physics`: `package.json` is the record of
      what the game uses.
-7. **The reference** (`docs/engine-reference/web/`) describes the template's
+7. **The reference** (`$setup-engine reference web`) describes the template's
    versions (Vite 8, TypeScript 7). When the project's bundler or versions
    differ, say so in one line: API answers are checked against the project's
    own versions, not the pinned table. W4's comparison is skipped.
@@ -141,7 +141,7 @@ Read every version below from the scaffold's `package.json`; the numbers shown
 are its pins on the day this was written.
 
 **AGENTS.md** (Section 4), with the reference line set to
-`Read [engine reference](docs/engine-reference/web/VERSION.md) for engine-specific guidance.`:
+`Use $setup-engine reference web VERSION.md for engine-specific guidance.`:
 
 With a starter, the Engine line also names its library at its pin, for
 example `Web (Vite 8.3.4, TypeScript 7.0.2, Phaser 4.2.1)`.
@@ -202,11 +202,10 @@ commands:
 
 ## W4. The reference docs (Sections 6 and 7)
 
-The shipped Web reference tracks the scaffold's dependency versions (`VERSION.md`, "Releases since the baseline"). Check the reference in `docs/engine-reference/web/` locally.
+The shipped Web reference tracks the scaffold's dependency versions (`VERSION.md`, "Releases since the baseline"). Resolve `VERSION.md` with `$setup-engine reference web VERSION.md` and read it.
 Compare its pinned table with the scaffold's `package.json`, and with the
 starter's when there is one; when they differ, stop and name each package that
-differs. Do not edit `VERSION.md`: its
-"Installed at pin time" is per project, read from the lockfile.
+differs. Use the lockfile for the installed project versions. Report differences; apply Section 7 only for verified project-specific guidance.
 
 ## W5. The scaffold (Section 7.5)
 
@@ -249,4 +248,4 @@ After `npm ci`, run each and report its command, exit code and result:
 
 Web has no engine specialist agent: skip Section 9 and say so in one line.
 Engine work and API checks go to `lead-programmer` against
-`docs/engine-reference/web/`.
+`$setup-engine reference web`.

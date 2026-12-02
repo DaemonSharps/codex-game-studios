@@ -255,7 +255,7 @@ The `full` column of the file-check table has its own STOP rule, so the
 - Story Type Logic with `Requirement: Brief MVP feature 1` and ADR fields
   `N/A (minimal — no ADRs)`
 - No TR registry, no ADRs, no control manifest
-- `docs/engine-reference/godot/VERSION.md` rates the pinned version HIGH risk
+- `godot/VERSION.md` rates the pinned version HIGH risk
 
 **Input:** `$dev-story production/epics/[slug]/story-001-[slug].md`
 
@@ -317,7 +317,7 @@ The `full` column of the file-check table has its own STOP rule, so the
 - Story Type UI (an inventory screen) with `Requirement: Brief MVP feature 3` and
   ADR fields `N/A (minimal — no ADRs)`
 - The project has `Assets/` and no `src/`; no `ScreenshotOnArg.cs` exists under `Assets/`
-- `docs/engine-reference/unity/VERSION.md` rates the pinned version HIGH risk
+- `unity/VERSION.md` rates the pinned version HIGH risk
 
 **Input:** `$dev-story production/epics/[slug]/story-003-[slug].md`
 

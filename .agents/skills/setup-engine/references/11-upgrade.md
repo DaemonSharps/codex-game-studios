@@ -18,10 +18,7 @@ If invoked as `$setup-engine upgrade [old-version] [new-version]`:
 
 ### Step 1 — Read Current Version State
 
-Read `docs/engine-reference/<engine>/VERSION.md` to confirm the current pinned
-version, risk level, and any migration note URLs already recorded. If
-`old-version` was not provided as an argument, use the pinned version from this
-file.
+Read `engine.name` and `engine.version` in `project.yaml`. Default the old version to that pin. If the supplied old version differs, clarify the intended transition. Read the effective VERSION.md for risk and sources. Verify any claim about another documented version against the actual upgrade span.
 
 ### Step 2 — Fetch Migration Guide
 
@@ -75,39 +72,18 @@ found in the code root — upgrade may be low-risk."
 Ask the user before making any changes:
 
 > "Pre-upgrade audit complete. Found [N] files using deprecated APIs.
-> Proceed with upgrading VERSION.md to [new-version]?
-> (This will update the pinned version and add migration notes — it does NOT
-> change any source files. Source migration is done manually or via stories.)"
+> Proceed with updating the project pin to [new-version] and recording these verified migration notes in [affected pages]?"
 
-Wait for explicit confirmation before continuing.
+### Step 5 — Update the pin and relevant pages
 
-### Step 5 — Update VERSION.md
-
-After confirmation:
-
-1. Update `docs/engine-reference/<engine>/VERSION.md`:
-   - `Engine Version` → `[new-version]`
-   - `Project Pinned` → today's date
-   - `Last Docs Verified` → today's date
-   - Re-evaluate and update the `Risk Level` and `Releases since the baseline`
-     table if the new version falls beyond the LLM knowledge cutoff
-   - Add a `## Migration Notes — [old-version] → [new-version]` section
-     containing: migration guide URL, key breaking changes, deprecated APIs
-     found in this project, and recommended migration order from the audit
-
-2. If `breaking-changes.md` or `deprecated-apis.md` exist in the engine
-   reference directory, append the new version's changes to those files.
-
-3. If `project.yaml` exists at the repo root and has an `engine` block, Read it
-   first, then update `engine.version` to `[new-version]` so the primary config
-   store stays in sync with VERSION.md.
+After approval, update `engine.version` in `project.yaml` and preserve its other settings. Apply Section 7's per-page override rules to the new findings: record the migration URL, relevant breaking changes and the affected project files. Use the existing shared pages when they already cover the new pin. Modify only pages with additional or different guidance. Resolve each modified page again and verify the project pin and sources for the target version.
 
 ### Step 6 — Post-Upgrade Reminder
 
-After updating VERSION.md, output:
+After verifying the upgrade, report:
 
 ```
-VERSION.md updated: [engine] [old-version] → [new-version]
+Project pin updated: [engine] [old-version] → [new-version]
 
 Next steps:
 1. Migrate deprecated API usages in the [N] files listed above

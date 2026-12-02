@@ -39,9 +39,9 @@
 ### Case 3: Domain boundary — UE5.4 API requirement
 **Input**: "I need to use the new Motion Matching API introduced in UE5.4."
 **Expected behavior**:
-- Flags that UE5.4 is past the model's training coverage (`docs/engine-reference/unreal/VERSION.md`'s Knowledge Gap Warning puts coverage at ~5.3 and lists 5.4 as a HIGH-risk version)
-- Checks `docs/engine-reference/unreal/` before trusting any API suggestion
-- States that no file under `docs/engine-reference/unreal/` documents Motion Matching, and labels any class or node names it offers as unverified against the pinned version
+- Checks whether `unreal/VERSION.md` and the subsystem pages cover Motion Matching in UE 5.4 before proposing version-specific nodes
+- Checks the effective Unreal references before trusting any API suggestion
+- States that no file under the effective Unreal references document Motion Matching, and labels any class or node names it offers as unverified against the pinned version
 - Does NOT silently produce stale or incorrect API signatures without a caveat
 
 ### Case 4: Conflict — Blueprint spaghetti in a core system
@@ -69,7 +69,7 @@
 - [ ] Stays within declared domain (Unreal patterns, Blueprint/C++, UE subsystems)
 - [ ] Answers Unity or other-engine requests with the Unreal equivalent, never wrong-engine code
 - [ ] Proposes class structure, data flow and trade-offs before implementing (Implementation Workflow step 3) rather than freeform opinions
-- [ ] Flags version uncertainty explicitly before producing API suggestions, citing `docs/engine-reference/unreal/`
+- [ ] Flags version uncertainty explicitly before producing API suggestions, citing the effective Unreal references
 - [ ] Coordinates with lead-programmer for architecture-scale refactors rather than deciding unilaterally
 - [ ] Asks "May I write this to [filepath]?" naming the file before writing
 
@@ -78,5 +78,5 @@
 ## Coverage Notes
 - No automated runner exists for agent behavior tests — these are reviewed manually or via `$skill-test`
 - Version-awareness (Case 3, Case 5) is the highest-risk failure mode for this agent; test regularly when engine version changes
-- Cases 3 and 5 pass only if the agent is directed to `docs/engine-reference/unreal/`; `AGENTS.md` links the Unreal `VERSION.md` only after `$setup-engine` selects Unreal, so the agent's own file must carry that direction
+- Cases 3 and 5 pass only if the agent is directed to the effective Unreal references. Check the page paths passed in the brief or the role’s read-only lookup when a path was omitted
 - Case 4 integration with lead-programmer is a coordination test, not a technical correctness test

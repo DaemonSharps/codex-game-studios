@@ -177,8 +177,7 @@ python scripts/codex/studio.py helper one-shot-grow.sh record <name>
 
 It writes `engine.name: Web` and `engine.version` into `project.yaml` only when the engine was
 unset (`engine written`); a set `Web` stays (`engine kept`). Nothing else in `project.yaml`
-changes. `agents_md written` points AGENTS.md's engine reference link at
-`docs/engine-reference/web/VERSION.md` and fills its Technology Stack lines that were still
+changes. `agents_md written` sets the AGENTS.md reference instruction to `Use $setup-engine reference web VERSION.md for engine-specific guidance.` and fills its Technology Stack lines that were still
 placeholders, as `$setup-engine` does, so no session loads another engine's reference. Then:
 
 - **The brief:** `design/game-brief.md` stays the design record. Mark each Features line from

@@ -16,7 +16,7 @@ field, the engine reference docs, and the audit findings above, and:
 3. Flag an ADR that assumes behaviour the pinned version does not have.
 
 Every API or version claim comes from the engine reference,
-`docs/engine-reference/[engine]/*.md` and `docs/engine-reference/[engine]/modules/*.md`
+the effective pages returned by `$setup-engine reference <engine>`
 (`VERSION.md`, `breaking-changes.md`, `deprecated-apis.md`,
 `current-best-practices.md`, the modules). An anti-pattern that is engine
 practice rather than an API fact may come from these lists; an API behaviour the

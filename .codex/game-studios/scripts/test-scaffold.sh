@@ -748,7 +748,7 @@ The project path must be absolute: UE does not find a relative one (exit 1,
 the tests with `Engine/Binaries/Linux/UnrealEditor` and the same arguments; on
 macOS build with `Engine/Build/BatchFiles/Mac/Build.sh @DOCPROJECT@Editor Mac Development -Project="$(pwd -W 2>/dev/null || pwd)/@DOCPROJECT@.uproject"`
 — Epic documents no command-line editor inside `UnrealEditor.app` for the test
-run (see `docs/engine-reference/unreal/current-best-practices.md`, "Command Line").
+run (consult the "Command Line" section with `$setup-engine reference unreal current-best-practices.md`).
 
 Read the output, not the exit code: a failing test and a run that matched nothing both exit 255.
 `Result={Fail}` is a failure; `No automation tests matched` means no test was
@@ -867,7 +867,7 @@ case "$ENG" in
       need package_json package.json "no package.json: \$setup-engine web makes the project first"
     else
       for _pk in vitest @playwright/test; do
-        grep -q "\"$_pk\"" package.json || need "$_pk" package.json "add $_pk at the version docs/engine-reference/web/VERSION.md pins"
+        grep -q "\"$_pk\"" package.json || need "$_pk" package.json "add $_pk at the version shown by \$setup-engine reference web VERSION.md"
       done
       [ -d node_modules ] || need npm_install node_modules "npm ci (it runs third-party install scripts and needs the network: ask first)"
     fi ;;

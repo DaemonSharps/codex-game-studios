@@ -5,7 +5,7 @@
 
 ## 6. Determine Knowledge Gap
 
-Compare the selected engine version with the project's pinned reference and the official versioned documentation. The shipped reference timeline begins in May 2025. This date describes the reference set.
+Compare the selected engine version with the effective VERSION.md and module coverage and the official versioned documentation. The shipped reference timeline begins in May 2025. This date describes the reference set.
 
 - **LOW RISK** — the selected version is covered by verified documentation for the APIs the project uses.
 - **MEDIUM RISK** — the project uses an adjacent version and its migration notes still need to be checked.

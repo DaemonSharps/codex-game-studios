@@ -252,9 +252,12 @@ $setup-engine godot 4.7
 - Writes engine, language, specialists, naming conventions, and performance
   budgets to `project.yaml` (the source of truth) and mirrors them to
   `.codex/game-studios/docs/technical-preferences.md` (the human-readable legacy fallback)
-- Detects knowledge gaps (engine version newer than LLM training data) and
-  advises cross-referencing `docs/engine-reference/`
-- Creates version-pinned reference docs in `docs/engine-reference/`
+- Checks the installed engine against its version reference. For example,
+  `$setup-engine reference godot VERSION.md` locates the effective Godot version
+  page. Omit the filename to list the pages available for that engine.
+- Stores project-specific pages in `.game-studios/engine-reference/<engine>/`.
+  Each page with no project override comes from the plugin's read-only
+  `resources/engine-reference/<engine>/` collection.
 
 **Why this matters:** Once you set the engine, the system knows which
 engine-specialist agents to use. If you pick Godot, agents like
@@ -602,7 +605,7 @@ $gate-check pre-production
 **Requirements to pass:**
 
 - The engine configured, `project.yaml` populated (engine, naming, performance)
-  and the engine reference docs present
+  and the effective version reference available
 - Art bible Sections 1–4 (`design/art/art-bible.md`)
 - `docs/architecture/architecture.md`, at least 3 ADRs covering Foundation-layer
   systems, an `$architecture-review` report and

@@ -163,7 +163,7 @@ Fixture defaults.
 
 **Fixture (variant A — engine configured):**
 - Resolved config block: `team.size: small`, `automation: collaborative`
-- `engine.name` in `project.yaml` is Godot; engine version pinned in `docs/engine-reference/godot/VERSION.md`
+- `project.yaml` pins Godot; `godot/VERSION.md` covers the pinned version
 - Architecture sketch produced by gameplay-programmer is available, and the orchestrator has read it
 
 **Fixture (variant B — no engine configured):**

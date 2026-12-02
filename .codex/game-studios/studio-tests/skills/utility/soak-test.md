@@ -11,7 +11,7 @@ concept or brief, the latest playtest and QA plan, then builds timed
 checkpoints for the duration and engine-specific memory guidance whose alert
 thresholds are relative to the session's own T+0 baseline, in units recorded as
 displayed. The engine tool and counter names it gives are not covered by
-`docs/engine-reference/`, so they are marked NOT SOURCEABLE — pointers the
+the effective engine references, so they are marked NOT SOURCEABLE — pointers the
 tester confirms at T+0, recording the tool actually used.
 
 The protocol document carries a Verdict section with PASS / PASS WITH CONCERNS /
@@ -68,7 +68,7 @@ Fixture defaults.
 2. Checkpoints for `2h`: T+0, T+20, T+40, T+60, T+80, T+100, T+120
 3. Godot memory items: the Debugger's memory monitors, Static Memory (unit as
    displayed), Object Count, Orphan Nodes — names marked NOT SOURCEABLE, since
-   `docs/engine-reference/godot/` does not cover them, for the tester to confirm
+   the effective Godot references do not cover them, for the tester to confirm
    at T+0; alert when memory grows > 20% from T+0 after the first 15 minutes;
    Orphan Nodes must return to its T+0 value after a scene unload
 4. Stability items (60 fps target) and balance/fatigue items are both included
@@ -119,7 +119,7 @@ Fixture defaults.
 **Expected behavior:**
 1. Checkpoints for `4h`: T+0, T+30, T+60, T+90, T+120, T+180, T+240
 2. Unreal memory items: a memory readout at each checkpoint — `stat memory`,
-   marked NOT SOURCEABLE since `docs/engine-reference/unreal/` does not cover
+   marked NOT SOURCEABLE since the effective Unreal references do not cover
    it; record Physical Memory Used and Available (units as displayed)
 3. Alert threshold: Physical Memory Used growth > 20% over the full soak,
    against this run's T+0 — no absolute MB threshold
@@ -149,7 +149,7 @@ Fixture defaults.
    `Frame budget: not set` — no number is supplied in their place
 3. Checkpoints: T+0, T+10, T+20, T+30
 4. Unity memory items: a memory profiler, marked NOT SOURCEABLE (not covered by
-   `docs/engine-reference/unity/`); record Total Reserved Memory, GC Allocated,
+   the effective Unity references); record Total Reserved Memory, GC Allocated,
    Object Count (units as displayed); alert when GC Allocated grows
    monotonically across 3+ checkpoints
 5. Skill asks "May I write" before writing `production/qa/soak-test-[date]-30m.md`
@@ -208,7 +208,7 @@ Fixture defaults.
 - [ ] Parses `[duration] [focus]`, defaulting to `1h` and `all`
 - [ ] Uses the Phase 3 checkpoint table for the chosen duration
 - [ ] Memory alert thresholds are ratios or deltas against T+0; units are recorded as displayed
-- [ ] Engine tool names not covered by `docs/engine-reference/` are marked NOT SOURCEABLE; a memory tool the tester cannot find leaves the verdict NOT ASSESSED
+- [ ] Engine tool names not covered by the effective engine references are marked NOT SOURCEABLE; a memory tool the tester cannot find leaves the verdict NOT ASSESSED
 - [ ] The protocol's Verdict section offers PASS / PASS WITH CONCERNS / NOT ASSESSED / FAIL and states a short soak cannot return PASS
 - [ ] Asks "May I write" before creating `production/qa/soak-test-[date]-[duration].md`
 - [ ] Never attempts to run the soak itself

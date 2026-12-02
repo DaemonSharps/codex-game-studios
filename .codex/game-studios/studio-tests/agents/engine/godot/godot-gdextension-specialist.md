@@ -60,7 +60,7 @@ No gate IDs assigned.
 **Input:** Engine version context: Godot 4.6 (upgrading from 4.5). Request: "Check if any GDExtension APIs changed from 4.5 to 4.6."
 **Expected behavior:**
 - References the 4.5→4.6 migration guide from the VERSION.md verified sources list
-- Reads the 4.5 → 4.6 table in `docs/engine-reference/godot/breaking-changes.md` and states explicitly that it has no GDExtension-specific row, with the caveat to verify against the official changelog
+- Reads the 4.5 → 4.6 table in `godot/breaking-changes.md` and states explicitly that it has no GDExtension-specific row, with the caveat to verify against the official changelog
 - Still surfaces the listed 4.6 changes that reach native code: `Quaternion` now initializes to identity (it was zero)
 - Provides a checklist of what to verify after upgrading
 

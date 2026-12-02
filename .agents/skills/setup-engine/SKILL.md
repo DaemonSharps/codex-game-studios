@@ -1,12 +1,24 @@
 ---
 name: setup-engine
-description: "Sets up and pins the engine version: web for a new project unless Godot, Unity or Unreal is named. Use to choose or upgrade it."
+description: "Sets up and pins the engine version: web for a new project unless Godot, Unity or Unreal is named. Use to choose or upgrade it, or to look up an effective engine reference page."
 ---
 
 ## Codex invocation and environment
 
-Invoke this workflow as `$setup-engine`. Treat any text following the skill name as its arguments (expected form: `[engine] | [engine version] | refresh | upgrade [old-version] [new-version] | no args for guided selection`).
+Invoke this workflow as `$setup-engine`. Treat any text following the skill name as its arguments (expected form: `reference <engine> [page] | [engine] | [engine version] | refresh | upgrade [old-version] [new-version] | no args for guided selection`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+
+## Read-only reference lookup
+
+For `$setup-engine reference <engine> [page]`, go directly to this lookup and return the result. Set `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory. The plugin root is `$STUDIO_SKILLS/../..`. Run the plugin's `scripts/codex/engine_reference.py` with Python 3.11+:
+
+```text
+python "<plugin root>/scripts/codex/engine_reference.py" --project "<absolute game root>" "<engine>" "<relative page>"
+```
+
+Use the lowercase engine name. Omit the page argument to list all effective files, one absolute path per line. A relative page such as `modules/physics.md` returns the one effective absolute path to read. Pass each argument separately. The resolver selects a game override from `.game-studios/engine-reference/<engine>/` when present, otherwise the shared page from the installed plugin's `resources/engine-reference/<engine>/`. Return the resolved paths, report lookup errors, and stop. A lookup needs neither project setup nor an engine selection prompt and writes no files.
+
+For other modes, use the same installed plugin root and set `STUDIO_SKILLS` before shell commands that reference it. Read the game's pin from `project.yaml`. Use the same resolver for engine pages. When the documented and configured versions differ, verify the cited APIs for the game's pin. Give delegated roles the selected pin and the resolved absolute paths.
 
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Engine Setup
@@ -31,6 +43,7 @@ to wait. A skipped or dismissed question is not an answer: ask again in plain te
 
 Modes:
 
+- **Reference:** `$setup-engine reference godot modules/physics.md` — use the read-only lookup above and stop.
 - **Full spec**: `$setup-engine godot 4.7` — engine and version provided
 - **Engine only**: `$setup-engine unity` — engine provided, version will be looked up
 - **Web**: `$setup-engine web` — a browser game with Vite and TypeScript, at the
@@ -93,7 +106,7 @@ For the chosen engine's specialist agents, verify they have a
 the existing Godot specialist agents.
 
 The section should instruct the agent to:
-1. Read `docs/engine-reference/<engine>/VERSION.md`
+1. Read the effective VERSION.md from the paths supplied by the parent or request `$setup-engine reference <engine> VERSION.md`
 2. Check deprecated APIs before suggesting code
 3. Check breaking changes for relevant version transitions
 4. Search the web to verify uncertain APIs
@@ -104,15 +117,10 @@ The section should instruct the agent to:
 
 If invoked as `$setup-engine refresh`:
 
-1. Read the existing `docs/engine-reference/<engine>/VERSION.md` to get
-   the current engine and version
-2. Search the web for:
-   - New engine releases since last verification
-   - Updated migration guides
-   - Newly deprecated APIs
-3. Update all reference docs with new findings
-4. Update "Last verified" dates on all modified files
-5. Report what changed
+1. Read the game's engine name and version from `project.yaml`.
+2. Resolve the effective pages for that engine and check the official sources for the project's pin.
+3. For each new or changed fact, follow the per-page override procedure in `references/7-reference-docs.md`. Leave unchanged pages in the shared baseline. A refresh with no substantive changes creates no project files.
+4. Report the project pin, sources checked and pages changed or still unverified.
 
 ---
 
@@ -131,7 +139,7 @@ If invoked as `$setup-engine refresh`:
   config to BOTH `project.yaml` (primary) and `technical-preferences.md` (legacy
   mirror). If the two ever diverge, `project.yaml` is authoritative.
 - Ask before overwriting reference docs (they hold checked notes); append or update
-- If reference docs already exist for a different engine, ask before replacing
+- Keep references for other engines when switching the project pin
 - Always show the user what you're about to change before making AGENTS.md edits
 - If a web search returns ambiguous results, show the user and let them decide
 - When the user chose **GDScript**: copy the GDScript AGENTS.md template from **A1** in `references/godot-language-config.md` exactly. Do not add "C++ via GDExtension" to the Language field. GDScript projects may use GDExtension, but it is not a primary project language. The `godot-gdextension-specialist` in the routing table is available for when native extensions are needed — it does not make C++ a project language.

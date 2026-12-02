@@ -4,8 +4,10 @@ When writing or editing game code in this directory, follow these standards.
 
 ## Engine Version Warning
 
-**Always check `docs/engine-reference/` before using any engine API.**
-Confirm API signatures against documentation for the installed version.
+Before using an engine API, request `$setup-engine reference <engine> VERSION.md`
+and the relevant subsystem page. Each request uses the game's page under
+`.game-studios/engine-reference/<engine>/` when present, then falls back to the
+plugin's bundled reference. Confirm API signatures against the installed version.
 
 ## Coding Standards
 

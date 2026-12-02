@@ -3,9 +3,9 @@
 | Field | Value |
 |-------|-------|
 | **Engine Version** | Godot 4.7 |
-| **Installed at pin time** | NOT DETERMINED — `$setup-engine` §3 probes the installed editor and records the result here. |
+| **Installed at pin time** | Project-specific. Compare the installed editor with the pin in `project.yaml`; record relevant differences in a project override. |
 | **Release Date** | June 2026 (latest patch: 4.7.2, August 2026) |
-| **Project Pinned** | 2026-10-17 |
+| **Reference pinned** | 2026-10-17 |
 | **Last Docs Verified** | 2026-10-21 (Windows driver default and Compositor, against Godot source); 2026-10-17 (release timeline and 4.7 changes); 2026-02-12 (4.4-4.6 content) |
 | **Reference timeline baseline** | May 2025 |
 
@@ -15,8 +15,7 @@ Check the API against this reference and the version installed in the game. The 
 
 ## Installed-Version Gap Warning
 
-The project can pin a newer engine while an older editor is still installed. APIs added after the installed version may fail to compile. **Check `Installed at pin time` above before trusting a
-version-qualified claim** — `NOT DETERMINED` means the gap is unknown, not absent.
+The project can pin a newer engine while an older editor is still installed. APIs added after the installed version may fail to compile. Compare the game's `engine.version` and the installed editor with the version covered by this page. Record a verified difference in the game's local reference when it affects the work.
 
 ## Releases since the baseline
 

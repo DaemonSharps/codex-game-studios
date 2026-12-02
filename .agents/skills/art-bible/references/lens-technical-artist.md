@@ -20,7 +20,7 @@ Per asset category, the constraint side of:
 - material slots, shader instruction limits
 - particle counts and overdraw for VFX
 - importer and format constraints of the pinned engine. For engine specifics,
-  read `docs/engine-reference/<engine>/VERSION.md`; what the reference does not
+  read `$setup-engine reference <engine> VERSION.md`; what the reference does not
   cover is marked unverified, not asserted from memory.
 
 Tie each limit to the budget it serves, and name any choice that helps one

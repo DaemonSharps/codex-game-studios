@@ -179,7 +179,7 @@ That line is Windows'. On Linux the same arguments go to
 `"<UE root>/Engine/Binaries/Linux/UnrealEditor"` (no `MSYS_NO_PATHCONV` needed);
 on macOS Epic documents only the `UnrealEditor.app` bundle, so run the map from
 the editor or a command you have confirmed (see
-`docs/engine-reference/unreal/current-best-practices.md`, "Command Line").
+`$setup-engine reference unreal current-best-practices.md`, “Command Line”).
 
 `-game` runs standalone without the editor UI. The map is a **positional URL
 immediately after the `.uproject`** — not a console command. **The
@@ -273,6 +273,6 @@ engine on this machine". Absence of a path is not absence of an engine.
 *Commands above were run on Windows with Godot 4.6.1 (gdUnit4 6.1.3) and the
 Godot ones again on 4.7.2 (gdUnit4 6.2.2), Unity
 6000.3.23f1 and Unreal Engine 5.7; the Unreal Linux and macOS notes come from
-Epic's documentation. `docs/engine-reference/<engine>/` is
-the project's pinned authority; check it before trusting a version-qualified
-claim here.*
+Epic's documentation. Check version-specific claims against the project's
+`engine.version` in `project.yaml` and the corresponding effective reference page
+(`$setup-engine reference <engine> [page]`).*

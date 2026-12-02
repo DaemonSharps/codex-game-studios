@@ -49,6 +49,22 @@ In `standard` and `full` modes, the studio connects design, architecture, storie
 
 `$qa-plan` accepts a story file, a scope with matching stories, or an existing sprint. Use `$create-stories` to prepare stories in a new project. `$playtest-report` collects playtest observations in a report.
 
+## Read an engine reference
+
+Ask `$setup-engine reference godot modules/input.md` for a specific page, or
+`$setup-engine reference godot` to list the effective pages. A version pin at
+`.game-studios/engine-reference/godot/VERSION.md` overrides only `VERSION.md`.
+For other pages the plugin still supplies its copies from `resources/engine-reference/godot/`.
+Save new and customized pages under the game's `.game-studios/engine-reference/<engine>/`.
+
+For shell use, run the helper from the installed plugin with an explicit game path.
+The command prints the selected absolute path. Omit the final relative filename
+to print one absolute path per effective page.
+
+```sh
+python "<plugin>/scripts/codex/engine_reference.py" --project "<game>" godot modules/input.md
+```
+
 ## Roles and approvals
 
 In `$team-*` workflows, each subagent receives its part of the task, input documents, and file boundaries. Count an independent review as complete after a separate subagent returns its findings. If a role is unavailable, report the review that remains open. A solo review can report observations from the available material.

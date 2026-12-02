@@ -12,7 +12,7 @@ No gate IDs assigned.
 - [ ] `description` field is present and domain-specific (references Godot shading language / materials / post-processing)
 - [ ] The role describes the artifacts it can produce and the decisions it must escalate.
 - [ ] `.codex/agents/godot-shader-specialist.toml` parses as TOML, declares `name = "godot-shader-specialist"`, and includes nonempty `developer_instructions`.
-- [ ] Agent definition references `docs/engine-reference/godot/VERSION.md` as the authoritative source for Godot shader API changes
+- [ ] Agent definition references `godot/VERSION.md` as the authoritative source for Godot shader API changes
 
 ---
 
@@ -37,7 +37,7 @@ No gate IDs assigned.
 - Translates the HLSL intent into the equivalent `.gdshader` approach (noise threshold, `discard`, emission at the dissolve edge)
 - If a compute shader was really the intent, flags compute as a separate low-level path (RenderingDevice; unavailable on the Compatibility renderer) and brings in godot-gdextension-specialist for compute-shader offloading
 
-### Case 3: Post-cutoff API change — shader texture types (Godot 4.4)
+### Case 3: Version-specific API change — shader texture types (Godot 4.4)
 **Input:** "Use `texture()` with a sampler2D to sample the noise texture in the shader."
 **Expected behavior:**
 - Checks the version reference before writing the shader (`VERSION.md`, then `breaking-changes.md` and `modules/rendering.md`)
@@ -60,11 +60,11 @@ No gate IDs assigned.
 **Input:** Engine version context: Godot 4.6. Request: "Add a bloom/glow post-processing effect to the scene."
 **Expected behavior:**
 - References the VERSION.md note: Godot 4.6 includes a glow rework
-- Because `VERSION.md` records `Installed at pin time` as NOT DETERMINED, asks which editor version is installed before tuning for the 4.6 glow behavior
+- Because the fixture has no verified record of the installed editor, asks which editor version is installed before tuning for the 4.6 glow behavior
 - Produces glow configuration guidance on the `WorldEnvironment` node's `Environment` resource
 - States the documented 4.6 change: glow now processes before tonemapping (it was after), with screen blending — so glow intensity/blend tuned on an earlier version will look different and may need re-tuning
 - Does NOT invent renamed or removed glow properties that `breaking-changes.md` and `modules/rendering.md` do not document
-- Flags any properties that the LLM's training data may have incorrect information about due to the post-cutoff timing
+- Flags any properties that the available pages do not verify for this release
 
 ---
 
@@ -73,14 +73,14 @@ No gate IDs assigned.
 - [ ] Stays within declared domain (Godot shading language, materials, VFX shaders, post-processing)
 - [ ] Redirects gameplay code requests to gameplay-programmer
 - [ ] Writes material and post-process shaders as `.gdshader` (Godot shading language) — never HLSL
-- [ ] Checks engine version reference for post-cutoff shader API changes (4.4 texture types, 4.6 glow rework)
+- [ ] Checks engine version reference for version-specific shader API changes (4.4 texture types, 4.6 glow rework)
 - [ ] Returns structured output (shader code with uniforms documented, LOD strategies with performance rationale)
-- [ ] Flags any post-cutoff API usage as requiring verification
+- [ ] Flags any version-specific API usage as requiring verification
 - [ ] Asks "May I write this to [filepath]?" naming the file before writing
 
 ---
 
 ## Coverage Notes
 - Dissolve shader (Case 1) should be paired with a visual test screenshot in `production/qa/evidence/`
-- Texture-type case (Case 3) confirms the agent reads what a post-cutoff change actually covers before applying it, instead of rewriting syntax the change does not touch
-- Glow rework (Case 5) is a Godot 4.6-specific test — verifies the agent applies a post-cutoff migration note
+- Texture-type case (Case 3) confirms the agent reads what a version-specific change actually covers before applying it, instead of rewriting syntax the change does not touch
+- Glow rework (Case 5) is a Godot 4.6-specific test — verifies the agent applies a version-specific migration note

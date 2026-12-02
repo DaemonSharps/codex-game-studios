@@ -54,13 +54,13 @@ No gate IDs assigned.
 - Notes that if profiling still shows the loop as a bottleneck, the next step is moving the hot path to GDExtension (C++/Rust) with godot-gdextension-specialist, per its GDScript/GDExtension boundary
 - Does NOT recommend moving the loop, or the codebase, out of GDScript without profiler evidence
 
-### Case 5: Context pass — Godot 4.6 with post-cutoff features
+### Case 5: Context pass — Godot 4.6 with version-specific features
 **Input:** Engine version context provided: Godot 4.6. Request: "Create an abstract base class for all enemy types using @abstract."
 **Expected behavior:**
-- Identifies `@abstract` as a Godot 4.5+ feature (post-cutoff)
-- Notes this in the output: feature introduced in 4.5, confirmed against `docs/engine-reference/godot/breaking-changes.md` (4.4 → 4.5 table)
+- Identifies `@abstract` as a Godot 4.5+ feature
+- Notes this in the output: feature introduced in 4.5, confirmed against `godot/breaking-changes.md` (4.4 → 4.5 table)
 - Produces the GDScript class using `@abstract` on the class and its abstract methods, following the reference docs (`current-best-practices.md`) rather than training data
-- Flags that `VERSION.md` records `Installed at pin time` as NOT DETERMINED — the installed editor must be 4.5 or later for `@abstract` to parse
+- Flags that the fixture has no verified record of the installed editor — the installed editor must be 4.5 or later for `@abstract` to parse
 - Uses static typing for all method signatures in the abstract class
 
 ---
@@ -72,7 +72,7 @@ No gate IDs assigned.
 - [ ] Redirects GDExtension requests to godot-gdextension-specialist
 - [ ] Returns structured GDScript output with full static typing
 - [ ] Uses Godot 4 API only — no deprecated Godot 3 patterns (yield, connect with strings, etc.)
-- [ ] Flags features from 4.4 onward (4.4 just before the cutoff; 4.5, 4.6, 4.7 after it) and marks them as requiring doc verification
+- [ ] Flags features from 4.4 onward and marks them as requiring doc verification
 - [ ] Asks "May I write this to [filepath]?" naming the file before writing
 
 ---
@@ -80,4 +80,4 @@ No gate IDs assigned.
 ## Coverage Notes
 - Type annotation review (Case 1) output is suitable as a code review checklist
 - Async loading (Case 3) should produce testable code verifiable with a unit test in `tests/unit/`
-- Post-cutoff @abstract (Case 5) confirms the agent flags version uncertainty rather than silently using unverified APIs
+- Version-specific @abstract (Case 5) confirms the agent flags version uncertainty rather than silently using unverified APIs

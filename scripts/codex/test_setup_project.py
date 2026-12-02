@@ -1,5 +1,7 @@
 from contextlib import redirect_stdout
+import errno
 import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -39,17 +41,18 @@ class ProjectSetupTests(unittest.TestCase):
 
     def test_package_excludes_plugin_skills_and_private_runtime_files(self):
         package = self.make_project()
-        for directory in (*setup_project.MANAGED_DIRECTORIES, "docs/engine-reference"):
+        for directory in setup_project.MANAGED_DIRECTORIES:
             (package / directory).mkdir(parents=True)
         private = {
             ".agents/skills/play/SKILL.md",
             ".codex/game-studios/agent-memory/private.md",
             ".codex/agents/work-notes.txt",
+            "resources/engine-reference/web/VERSION.md",
+            "docs/engine-reference/web/VERSION.md",
         }
         published = {
             "LICENSE", "scripts/codex/studio.py", "docs/COLLABORATIVE-DESIGN-PRINCIPLE.md",
             ".codex/agents/qa.toml", ".codex/game-studios/docs/config-resolution.md",
-            "docs/engine-reference/web/VERSION.md",
         }
         for relative in private | published | set(setup_project.SEED_FILES) | setup_project.OPTIONAL_HOOKS:
             path = package / relative
@@ -60,6 +63,102 @@ class ProjectSetupTests(unittest.TestCase):
         self.assertTrue(basic.isdisjoint(private | setup_project.OPTIONAL_HOOKS))
         self.assertTrue(published - {"LICENSE"} <= basic)
         self.assertEqual(setup_project.OPTIONAL_HOOKS, hooks - basic)
+
+    def reference_fixture(self, root):
+        marker = json.loads(Path(setup_project.__file__).with_name("v0.2-engine-reference.json").read_text())["runtime_marker"]
+        relative = "docs/engine-reference/web/phaser.md"
+        source = root / relative
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b"edited game page\r\n")
+        default = setup_project.digest(b"stock")
+        lookup = patch("setup_project.read_v01_index", return_value={"defaults": {relative: default}})
+        lookup.start()
+        self.addCleanup(lookup.stop)
+        state = {path: [checksum] for path, checksum in marker.items()}
+        state[relative] = [default]
+        setup_project.save_state(root, state)
+        return source, root / ".game-studios/engine-reference/web/phaser.md"
+
+    def test_reference_preview_conflicts_and_retry_after_copy(self):
+        root = self.make_project()
+        source, destination = self.reference_fixture(root)
+        unknown = source.parent / "notes.md"
+        unknown.write_text("our notes")
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            self.assertEqual(0, setup(root, [], apply=False))
+        self.assertIn("Move project reference:", stdout.getvalue())
+        self.assertIn("notes.md", stdout.getvalue())
+        self.assertFalse(destination.exists())
+        destination.parent.mkdir(parents=True)
+        destination.write_bytes(b"different override")
+        self.assertEqual(1, self.run_setup(root, [File("new.md", b"new", True)]))
+        self.assertFalse((root / "new.md").exists())
+        self.assertEqual(b"different override", destination.read_bytes())
+        destination.unlink()
+
+        original_unlink = Path.unlink
+        def interrupt(path, *args, **kwargs):
+            if path == source:
+                raise OSError("interrupted after publishing the override")
+            original_unlink(path, *args, **kwargs)
+        with patch.object(Path, "unlink", interrupt), self.assertRaises(OSError):
+            self.run_setup(root, [])
+        self.assertEqual(source.read_bytes(), destination.read_bytes())
+        self.assertEqual(0, self.run_setup(root, []))
+        self.assertFalse(source.exists())
+        self.assertEqual(b"edited game page\r\n", destination.read_bytes())
+        self.assertEqual("our notes", unknown.read_text())
+        self.assertNotIn(".game-studios/engine-reference/web/phaser.md", setup_project.read_state(root))
+
+    def test_known_untracked_custom_page_is_left_in_previous_native_install(self):
+        root = self.make_project()
+        source, destination = self.reference_fixture(root)
+        state = setup_project.read_state(root)
+        del state[source.relative_to(root).as_posix()]
+        setup_project.save_state(root, state)
+        self.assertEqual(0, self.run_setup(root, []))
+        self.assertEqual(b"edited game page\r\n", source.read_bytes())
+        self.assertFalse(destination.exists())
+        source.write_bytes(b"stock")
+        self.assertEqual(0, self.run_setup(root, []))
+        self.assertFalse(source.exists())
+
+    def test_new_install_keeps_a_game_owned_reference_on_repeated_setup(self):
+        root = self.make_project()
+        relative = "docs/engine-reference/web/phaser.md"
+        source = root / relative
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b"stock")
+        published = {relative: setup_project.digest(b"stock")}
+        marker = json.loads(Path(setup_project.__file__).with_name("v0.2-engine-reference.json").read_text())["runtime_marker"]
+        files = []
+        for path, previous in marker.items():
+            current = (setup_project.PACKAGE / path).read_bytes()
+            self.assertNotEqual(previous, setup_project.digest(current))
+            files.append(File(path, current, True))
+        with patch("setup_project.read_v01_index", return_value={"defaults": published}):
+            self.assertEqual(0, self.run_setup(root, files))
+            self.assertEqual(0, self.run_setup(root, files))
+        self.assertEqual(b"stock", source.read_bytes())
+
+    def test_reference_move_rejects_symlink_and_supports_media_without_links(self):
+        root = self.make_project()
+        source, destination = self.reference_fixture(root)
+        outside = self.make_project()
+        try:
+            (root / ".game-studios").symlink_to(outside, target_is_directory=True)
+        except OSError:
+            self.skipTest("directory symlinks are unavailable")
+        with self.assertRaisesRegex(ValueError, "link"):
+            self.run_setup(root, [])
+        self.assertTrue(source.is_file())
+        self.assertEqual([], list(outside.iterdir()))
+        (root / ".game-studios").unlink()
+        with patch("setup_project.os.link", side_effect=OSError(errno.EOPNOTSUPP, "no hard links")):
+            self.assertEqual(0, self.run_setup(root, []))
+        self.assertEqual(b"edited game page\r\n", destination.read_bytes())
+        self.assertFalse(source.exists())
 
     def test_existing_project_instructions_remain_project_owned(self):
         root = self.make_project()

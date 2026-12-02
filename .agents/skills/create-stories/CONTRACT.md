@@ -52,7 +52,7 @@ and `$story-readiness` + `$dev-story`.
 - Every story file has a `## Files` section listing the code and test files it is planned to create or change; `$dev-story` replaces the list with the files it changed, and `$story-done` checks scope against it
 - The EPIC.md `## Stories` table is updated with a row per story including `#`, `Story` title, `Type`, `Status`, and `ADR`
 - Stories with a `Proposed` ADR have `Status: Blocked` and a note: `BLOCKED: ADR-NNNN is Proposed — accept it with $architecture-decision accept ADR-NNNN once decided`; a `Deprecated` or `Superseded` ADR blocks the same way, naming its successor
-- Every story file has an `Engine` and a `Risk` field. `Risk` is taken from `docs/engine-reference/<engine>/VERSION.md`; when that file is missing or assigns no level, `Risk` is **`NOT ASSESSED (no VERSION.md risk rating)`** — never a guessed level
+- Every story file has an `Engine` and a `Risk` field. `Risk` is taken from `$setup-engine reference <engine> VERSION.md`; when that file is missing or assigns no level, `Risk` is **`NOT ASSESSED (no VERSION.md risk rating)`** — never a guessed level
 - **`NOT ASSESSED` is an emittable value of the `Risk` field**, and downstream readers must handle it. `$dev-story` treats it as HIGH when deciding whether to hand work to the engine specialist: an unknown risk is not a low one
 
 ## Immutability Rules

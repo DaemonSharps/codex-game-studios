@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 import hashlib
@@ -31,6 +32,8 @@ SEED_FILES = (
     "docs/AGENTS.md", "docs/architecture/tr-registry.yaml", "docs/registry/architecture.yaml",
     "production/.gdignore", "production/session-state/.gitkeep", "src/AGENTS.md",
 )
+OLD_REFERENCES = Path("docs/engine-reference")
+PROJECT_REFERENCES = Path(".game-studios/engine-reference")
 CUSTOMIZABLE_REFERENCE = f"{RUNTIME}/docs/technical-preferences.md"
 
 
@@ -60,21 +63,19 @@ def package_files(package: Path, with_hooks: bool) -> list[File]:
     managed = {"scripts/codex/studio.py", "docs/COLLABORATIVE-DESIGN-PRINCIPLE.md"}
     if with_hooks:
         managed.update(OPTIONAL_HOOKS)
-    for directory in MANAGED_DIRECTORIES + ("docs/engine-reference",):
+    for directory in MANAGED_DIRECTORIES:
         root = package / directory
         if not root.is_dir():
             raise ValueError(f"Missing package directory: {directory}")
         if directory == ".codex/agents":
             candidates = root.glob("*.toml")
-        elif directory == "docs/engine-reference":
-            candidates = root.rglob("*.md")
         else:
             candidates = root.rglob("*")
         for source in candidates:
             if source.is_file() and "__pycache__" not in source.parts:
                 relative = source.relative_to(package).as_posix()
                 sources[relative] = source
-                if directory in MANAGED_DIRECTORIES and relative != CUSTOMIZABLE_REFERENCE:
+                if relative != CUSTOMIZABLE_REFERENCE:
                     managed.add(relative)
     for relative in set(SEED_FILES) | managed:
         sources[relative] = package / relative
@@ -90,6 +91,8 @@ def target_path(project: Path, relative: str) -> Path:
         raise ValueError(f"Invalid project-relative path: {relative}")
     destination = project
     for part in path.parts:
+        if destination.exists() and not destination.is_dir():
+            raise ValueError(f"Expected a directory: {destination}")
         destination = destination / part
         if destination.is_symlink():
             raise ValueError(f"Project path contains a link: {relative}")
@@ -176,6 +179,13 @@ def previous_release(installed: dict[str, list[str]]) -> PreviousRelease:
     return PreviousRelease((runtime, tests), retired, index["defaults"], signatures)
 
 
+@dataclass(frozen=True)
+class ReferenceMove:
+    source: str
+    destination: str
+    content: bytes
+
+
 @dataclass
 class Plan:
     changes: list[tuple[File, str | None]]
@@ -184,6 +194,72 @@ class Plan:
     conflicts: list[str]
     preserved: set[str]
     state: dict[str, list[str]]
+    moves: list[ReferenceMove]
+
+
+def migrate_reference_plan(project: Path, installed: dict[str, list[str]], legacy: PreviousRelease, result: Plan) -> None:
+    if not installed:
+        return
+    tracked = {relative for relative in installed if Path(relative).is_relative_to(OLD_REFERENCES)}
+    index = json.loads(Path(__file__).with_name("v0.2-engine-reference.json").read_text(encoding="utf-8"))
+    native_install = any(
+        checksum in installed.get(relative, []) for relative, checksum in index["runtime_marker"].items()
+    )
+    if not (legacy.roots or native_install or tracked):
+        return
+    old_defaults = {
+        relative: checksum for relative, checksum in read_v01_index()["defaults"].items()
+        if Path(relative).is_relative_to(OLD_REFERENCES)
+    }
+    native_defaults = {**old_defaults, **index["changed_defaults"]}
+    owned = {
+        relative for relative in tracked if relative in native_defaults
+        and native_defaults[relative] in installed[relative]
+    }
+    if not (legacy.roots or native_install or owned):
+        return
+
+    # v0.1 did not record its reference seeds. v0.2 recorded seeds it
+    # installed, but could inherit untouched defaults from an upgrade.
+    for relative, native_digest in native_defaults.items():
+        result.state.pop(relative, None)
+        result.preserved.discard(relative)
+        source = target_path(project, relative)
+        for parent in Path(relative).parents:
+            if parent.is_relative_to(OLD_REFERENCES):
+                result.directories.add(parent)
+        if not source.exists():
+            continue
+        if not source.is_file():
+            result.conflicts.append(relative)
+            continue
+        content = source.read_bytes()
+        checksum = digest(content)
+        if checksum in (old_defaults.get(relative), native_digest):
+            result.removals[relative] = checksum
+        elif legacy.roots or relative in owned:
+            suffix = Path(relative).relative_to(OLD_REFERENCES)
+            destination = (PROJECT_REFERENCES / suffix).as_posix()
+            target = target_path(project, destination)
+            if target.exists() and (not target.is_file() or target.read_bytes() != content):
+                result.conflicts.append(f"{relative} -> {destination}")
+            else:
+                result.moves.append(ReferenceMove(relative, destination, content))
+        else:
+            result.preserved.add(relative)
+
+    old_root = target_path(project, OLD_REFERENCES.as_posix())
+    for base, directories, filenames in os.walk(old_root):
+        links = [name for name in directories if (Path(base) / name).is_symlink()]
+        for name in filenames + links:
+            relative = (Path(base) / name).relative_to(project).as_posix()
+            if relative not in native_defaults:
+                result.preserved.add(relative)
+    for relative in SEED_FILES:
+        if Path(relative).name == "AGENTS.md" and relative not in result.state:
+            path = target_path(project, relative)
+            if path.is_file() and b"docs/engine-reference" in path.read_bytes():
+                result.preserved.add(relative)
 
 
 def plan(project: Path, files: list[File], installed: dict[str, list[str]], legacy: PreviousRelease) -> Plan:
@@ -243,7 +319,9 @@ def plan(project: Path, files: list[File], installed: dict[str, list[str]], lega
                     preserved.add(relative)
     desired_paths = {file.relative for file in files}
     preserved.update(installed.keys() - retired.keys() - desired_paths)
-    return Plan(changes, removals, directories, conflicts, preserved, next_state)
+    result = Plan(changes, removals, directories, conflicts, preserved, next_state, [])
+    migrate_reference_plan(project, installed, legacy, result)
+    return result
 
 
 def replace_file(path: Path, content: bytes) -> None:
@@ -258,6 +336,44 @@ def replace_file(path: Path, content: bytes) -> None:
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def relocate_reference(project: Path, move: ReferenceMove) -> None:
+    source = target_path(project, move.source)
+    destination = target_path(project, move.destination)
+    if source.read_bytes() != move.content:
+        raise RuntimeError(f"File changed during setup: {move.source}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if not destination.exists():
+        descriptor, name = tempfile.mkstemp(dir=destination.parent)
+        temporary = Path(name)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(move.content)
+            if os.name == "nt":
+                # Windows rename is atomic and refuses to replace an existing file.
+                os.rename(temporary, destination)
+            else:
+                temporary.chmod(source.stat().st_mode & 0o777)
+                try:
+                    os.link(temporary, destination)
+                except OSError as error:
+                    if error.errno not in {errno.EOPNOTSUPP, errno.EPERM, errno.ENOSYS, errno.EACCES}:
+                        raise
+                    # Some removable media do not support hard links. Exclusive
+                    # creation still preserves both an existing override and the
+                    # original. A partial write can never trigger source removal.
+                    with destination.open("xb") as output:
+                        output.write(move.content)
+        except FileExistsError:
+            pass
+        finally:
+            temporary.unlink(missing_ok=True)
+    source = target_path(project, move.source)
+    destination = target_path(project, move.destination)
+    if destination.read_bytes() != move.content or source.read_bytes() != move.content:
+        raise RuntimeError(f"Reference changed during setup: {move.source} -> {move.destination}")
+    source.unlink()
 
 
 def save_state(project: Path, state: dict[str, list[str]]) -> None:
@@ -296,6 +412,8 @@ def setup(project: Path, files: list[File], apply: bool) -> int:
     additions = sum(current is None for _, current in result.changes)
     updates = len(result.changes) - additions
     print(f"{additions} new files, {updates} updates, {len(result.removals)} obsolete distribution files to remove.")
+    for move in result.moves:
+        print(f"Move project reference: {move.source} -> {move.destination}")
     if not apply:
         for file, current in result.changes:
             action = "Add" if current is None else "Update"
@@ -311,7 +429,7 @@ def setup(project: Path, files: list[File], apply: bool) -> int:
         print("Preview complete. Pass --apply to set up this project.")
         return 0
 
-    if result.changes or result.removals or result.state != installed:
+    if result.changes or result.removals or result.moves or result.state != installed:
         # Keep both versions acceptable until every copy completes. A retry can
         # recognize files already written by a partially completed setup.
         pending = installed.copy()
@@ -324,6 +442,8 @@ def setup(project: Path, files: list[File], apply: bool) -> int:
             if digest_at(target) != current:
                 raise RuntimeError(f"File changed during setup: {file.relative}")
             replace_file(target, file.content)
+        for move in result.moves:
+            relocate_reference(project, move)
         for relative, checksum in result.removals.items():
             target = target_path(project, relative)
             if digest_at(target) != checksum:

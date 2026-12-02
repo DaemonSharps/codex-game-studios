@@ -8,6 +8,8 @@ description: "Implements one story in code with tests, following its ADRs. Use w
 Invoke this workflow as `$dev-story`. Treat any text following the skill name as its arguments (expected form: `[story-path]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,gate_level,engine_values,specialists,perf_budgets,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
@@ -146,8 +148,8 @@ specialist) when `code` is `unset`. Name no specialist from memory: the line is 
 choice. Every value `unset` and no `primary`: say "No engine specialist configured"
 and go on without one. On Web there is no engine specialist: `primary` is
 `lead-programmer`, and the engine check below goes to it, against
-`docs/engine-reference/web/`. Say so in one line ("Web: engine check by
-lead-programmer against docs/engine-reference/web/").
+`$setup-engine reference web`. Say so in one line ("Web: engine check by
+lead-programmer against $setup-engine reference web").
 
 ## Phase 5: Hand out the work
 
@@ -198,7 +200,7 @@ the acceptance criteria and the [GDD | brief].`
 
 **Then hand the engine check to the specialist** once the programmer reports.
 Brief: check the changed files for engine-API use that is wrong or changed in
-[engine + version], against `docs/engine-reference/<engine>/`; return a list of
+[engine + version], against `$setup-engine reference <engine>`; return a list of
 file, line, problem, fix; edit nothing. A problem that breaks a criterion goes back
 to the programmer once; the rest go in the summary.
 

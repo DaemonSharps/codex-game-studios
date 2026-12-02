@@ -8,6 +8,8 @@ description: "Generate engine-specific test helper libraries — assertion utili
 Invoke this workflow as `$test-helpers`. Treat any text following the skill name as its arguments (expected form: `[system-name | all | scaffold]`).
 Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
+For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
+
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
@@ -133,7 +135,7 @@ Also read:
 >
 > **It is deliberately not spelled `assert_that`, `assert_eq` or `assert_true`.**
 > All three appear somewhere in this repo, they disagree, and **GdUnit4's API is
-> not covered by `docs/engine-reference/`** — so writing any of them here would be
+> not covered by `$setup-engine reference <engine>`** — so writing any of them here would be
 > asserting an API this repo cannot source, in the file whose whole job is to stop
 > people doing that. If you cannot confirm the correct call for the configured
 > framework, §2 already tells you the answer: **generate no helper.** An

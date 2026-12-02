@@ -1586,10 +1586,10 @@ implementation, review, and architecture validation
 **Set by:** `$setup-engine`; `$prototype`'s grow step (One-shot 5) writes `Web` and `engine.version` when it is unset, and never changes a set one  
 **Read by:** `dev-story`, `code-review`, `architecture-decision`, `create-architecture`, `team-combat`, `team-ui`, `team-audio`
 
-> **Currently stored in `technical-preferences.md`**, not `project.yaml`. After
-> YAML expansion, `engine.name` and the specialist routing table move to
-> `project.yaml specialists` block. Skill behavior is unchanged — only the
-> source file changes.
+> `project.yaml` records the engine name and version pin. Use
+> `$setup-engine reference <engine> [page]` to read the effective reference for
+> the configured engine. Check the reference version against the project's pin.
+> Individual project overrides and plugin defaults can both contribute pages.
 
 > **This is a project attribute, not a mode.** Engine choice drives specialist
 > routing the same way `platform.multiplayer` drives network routing — skills
@@ -1604,7 +1604,7 @@ implementation, review, and architecture validation
 | **Godot** | `godot-gdscript-specialist` (GDScript) or `godot-csharp-specialist` (C#) — driven by `engine.language` | `godot-shader-specialist` | `godot-specialist` | `godot-gdextension-specialist` |
 | **Unity** | `unity-specialist` | `unity-shader-specialist` | `unity-ui-specialist` | `unity-addressables-specialist`, `unity-dots-specialist` |
 | **Unreal** | `unreal-specialist` | `unreal-specialist` | `ue-umg-specialist` | `ue-gas-specialist`, `ue-blueprint-specialist`, `ue-replication-specialist` |
-| **Web** | `lead-programmer` (no web specialist agent; engine checks go against `docs/engine-reference/web/`) | `lead-programmer` | `lead-programmer` | None |
+| **Web** | `lead-programmer` (no web specialist agent; inspect the Web reference with `$setup-engine reference web`) | `lead-programmer` | `lead-programmer` | None |
 | **[UNSET]** | No specialist spawned — warning emitted | No specialist spawned | No specialist spawned | None |
 
 ---
@@ -1615,7 +1615,7 @@ implementation, review, and architecture validation
 |-------|------------------------|
 | **dev-story** | Routes code stories to a programmer agent, then hands the changed files to the language specialist (the generic engine specialist when none is set) for an engine-API check. |
 | **code-review** | Briefs its one engine helper with the configured code, shader and UI specialists' lens blocks for the file types under review. |
-| **architecture-decision** | Loads `docs/engine-reference/[engine]/VERSION.md` before authoring. Spawns engine specialist to validate ADR for API correctness and post-cutoff compatibility. |
+| **architecture-decision** | Reads the effective `VERSION.md` with `$setup-engine reference <engine> VERSION.md` and checks it against the project version pin before authoring. Spawns engine specialist to validate ADR for API correctness and post-cutoff compatibility. |
 | **create-architecture** | Includes engine-specific constraints and patterns in architecture doc based on engine choice. |
 | **team-combat / team-ui / team-audio** | Spawn the engine specialist their pipeline names: team-combat the primary engine specialist (from `team.size: small`), team-ui the engine UI specialist (`specialists.ui`, at `studio`), team-audio the primary engine specialist (at `studio`). The other six `team-*` skills spawn none. |
 
@@ -1694,7 +1694,7 @@ keys are inside the locked file, not a local override).
 When `$setup-engine` runs, it populates `commands` based on engine choice — except
 the **build** row, which it must **ask** for. The build artifact is named by a
 project-defined string (a Godot export preset, a Unity build target), and no
-engine reference in this repo can source it. See `$setup-engine` §"The Godot
+engine reference page can source it. See `$setup-engine` §"The Godot
 `build` row must not hardcode `'Linux/X11'`".
 
 | Engine | build | test | run | smoke |
@@ -1706,7 +1706,7 @@ engine reference in this repo can source it. See `$setup-engine` §"The Godot
 The Unreal row is Windows'. `$setup-engine` writes the Linux block (`Engine/Build/BatchFiles/RunUAT.sh`,
 `Engine/Binaries/Linux/UnrealEditor`) on Linux, and on macOS only `build`, leaving `test`, `run` and
 `smoke` unset, with a comment in `project.yaml` asking you to set them via `$project-settings` — see
-`docs/engine-reference/unreal/current-best-practices.md`, "Command Line".
+`$setup-engine reference unreal current-best-practices.md`, “Command Line”.
 
 > **`<PRESET>` and `<TARGET>` are placeholders, not values to copy.** A Godot
 > export preset is whatever string the operator typed into `export_presets.cfg`;

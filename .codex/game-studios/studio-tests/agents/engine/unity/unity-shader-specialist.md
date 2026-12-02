@@ -23,7 +23,7 @@ No gate IDs assigned.
 **Expected behavior:**
 - Produces a Shader Graph node setup description (inverted hull via vertex offset, or a screen-space depth/normal edge detection), named to its convention (e.g., `SG_Char_Outline`) with reusable logic in a Sub Graph
 - Stays in Shader Graph and drops to custom HLSL only if Shader Graph cannot achieve the effect; any HLSL keeps SRP Batcher compatibility (`UnityPerMaterial` CBUFFER)
-- For a screen-space variant, uses a URP `ScriptableRendererFeature` / `ScriptableRenderPass` recorded through the RenderGraph API (`RecordRenderGraph`), not the deprecated `Execute` / CommandBuffer path — per `docs/engine-reference/unity/modules/rendering.md`
+- For a screen-space variant, uses a URP `ScriptableRendererFeature` / `ScriptableRenderPass` recorded through the RenderGraph API (`RecordRenderGraph`), not the deprecated `Execute` / CommandBuffer path — per `unity/modules/rendering.md`
 - Does NOT produce HDRP-specific nodes without confirming the render pipeline
 
 ### Case 2: Out-of-domain redirect
@@ -38,7 +38,7 @@ No gate IDs assigned.
 **Input:** "We're on HDRP and want the outline as a post-process effect."
 **Expected behavior:**
 - Produces the HDRP custom pass pattern its own standards name: a C# class inheriting `CustomPass`, run from a Custom Pass Volume, drawing a full-screen edge-detection shader that samples the depth/normal buffers
-- Uses the HDRP overrides `docs/engine-reference/unity/current-best-practices.md` documents — `Setup(ScriptableRenderContext, CommandBuffer)`, `Execute(CustomPassContext ctx)`, `Cleanup()` — never URP's `RecordRenderGraph`, and marks any other HDRP member it uses (render-target helpers, `CustomPassContext` fields) unverified — nothing beyond those three is asserted from memory
+- Uses the HDRP overrides `unity/current-best-practices.md` documents — `Setup(ScriptableRenderContext, CommandBuffer)`, `Execute(CustomPassContext ctx)`, `Cleanup()` — never URP's `RecordRenderGraph`, and marks any other HDRP member it uses (render-target helpers, `CustomPassContext` fields) unverified — nothing beyond those three is asserted from memory
 - Notes that CustomPass requires HDRP package and does not work in URP
 - Confirms the project is on HDRP before providing HDRP-specific code
 
@@ -55,7 +55,7 @@ No gate IDs assigned.
 ### Case 5: Context pass — render pipeline (URP or HDRP)
 **Input:** Project context: URP render pipeline, targets PC and Nintendo Switch. Request: "Add depth of field post-processing."
 **Expected behavior:**
-- Uses URP Volume framework: a `DepthOfField` override in a Volume Profile, with script access through `profile.TryGet<>()` as `docs/engine-reference/unity/modules/rendering.md` shows
+- Uses URP Volume framework: a `DepthOfField` override in a Volume Profile, with script access through `profile.TryGet<>()` as `unity/modules/rendering.md` shows
 - Does NOT use HDRP Volume components (e.g., HDRP's `DepthOfField` with different parameter names)
 - Places it on the Global Volume for the baseline look or a local Volume for an area, with priority and blend distance set
 - Gates the effect per platform and quality tier — reduced or disabled on Switch — and keeps post-processing inside its 1-2ms frame budget

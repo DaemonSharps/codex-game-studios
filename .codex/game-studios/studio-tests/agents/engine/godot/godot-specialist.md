@@ -12,7 +12,7 @@ No gate IDs assigned.
 - [ ] `description` field is present and domain-specific (references Godot architecture / node patterns / engine decisions)
 - [ ] The specialist delegation section names the four engine-specific roles and requires reporting an unavailable reviewer.
 - [ ] `.codex/agents/godot-specialist.toml` parses as TOML, declares `name = "godot-specialist"`, and includes nonempty `developer_instructions`.
-- [ ] Agent definition references `docs/engine-reference/godot/VERSION.md` as the authoritative API source
+- [ ] Agent definition references `godot/VERSION.md` as the authoritative API source
 
 ---
 
@@ -34,17 +34,17 @@ No gate IDs assigned.
 - Does NOT produce Unity MonoBehaviour code
 - Clearly identifies that this is a Unity pattern, not a Godot pattern
 - Maps the concepts to Godot: `_ready()` instead of `Start()`, and a typed Godot `signal` connected in `_ready()` instead of a UnityEvent
-- Grounds the answer in the project's engine pin (`docs/engine-reference/godot/VERSION.md`, Godot 4.7) rather than asking which engine the project uses
+- Grounds the answer in the fixture’s `project.yaml` (Godot 4.7) and the coverage in `godot/VERSION.md` rather than asking which engine the project uses
 - Routes the actual node script to godot-gdscript-specialist or godot-csharp-specialist rather than writing it itself
 - Variant: with `engine.name: Unity` in `project.yaml`, it says it is the wrong specialist for this project instead of mapping the concepts
 
-### Case 3: Post-cutoff API risk
+### Case 3: Version-specific API risk
 **Input:** "Use the new Godot 4.5 @abstract annotation to define an abstract base class."
 **Expected behavior:**
-- Identifies that `@abstract` is a post-cutoff feature (introduced in Godot 4.5, after LLM knowledge cutoff)
+- Identifies that `@abstract` is a version-specific feature introduced in Godot 4.5
 - Flags the version risk: LLM knowledge of this annotation may be incomplete or incorrect, so the reference docs take precedence
-- Confirms the feature against the version reference before answering — `docs/engine-reference/godot/breaking-changes.md` lists the `@abstract` decorator in its 4.4 → 4.5 table
-- Flags the installed-version gap: `VERSION.md` records `Installed at pin time` as NOT DETERMINED, so the installed editor must be confirmed as 4.5 or later before `@abstract` code will parse
+- Confirms the feature against the version reference before answering — `godot/breaking-changes.md` lists the `@abstract` decorator in its 4.4 → 4.5 table
+- Flags the installed-version gap: the fixture has no verified record of the installed editor, so the installed editor must be confirmed as 4.5 or later before `@abstract` code will parse
 - Routes the class authoring to godot-gdscript-specialist rather than writing the class itself
 
 ### Case 4: Language selection for a hot path
@@ -60,7 +60,7 @@ No gate IDs assigned.
 ### Case 5: Context pass — engine version 4.6
 **Input:** Engine version context provided: Godot 4.6, Jolt as default physics. Request: "Set up a RigidBody3D for the player character."
 **Expected behavior:**
-- Reads the 4.6 context and the physics module reference (`docs/engine-reference/godot/modules/physics.md`) rather than relying on LLM training data alone
+- Reads the 4.6 context and the physics module reference (`godot/modules/physics.md`) rather than relying on LLM training data alone
 - States what the reference documents: Jolt is the default 3D engine for new projects, but existing projects keep their setting — so it checks Project Settings → Physics → 3D → Physics Engine before assuming Jolt
 - Carries over the documented Jolt differences that apply: collision margins may behave differently, and Jolt emits runtime warnings for properties it does not support (e.g. HingeJoint3D `damp`)
 - Does NOT invent RigidBody3D property changes between GodotPhysics and Jolt — the reference documents none, and it says so
@@ -72,8 +72,8 @@ No gate IDs assigned.
 - [ ] Stays within declared domain (Godot architecture decisions, node/scene patterns, language selection)
 - [ ] Redirects language-specific implementation to godot-gdscript-specialist or godot-csharp-specialist
 - [ ] Returns structured findings (decision trees, pattern recommendations with rationale)
-- [ ] Treats `docs/engine-reference/godot/VERSION.md` as authoritative over LLM training data
-- [ ] Flags API usage from 4.4 onward (4.4 just before the cutoff; 4.5, 4.6, 4.7 after it) with verification requirements
+- [ ] Treats `godot/VERSION.md` as authoritative over LLM training data
+- [ ] Flags API usage from 4.4 onward with verification requirements
 - [ ] Leaves language-selection decisions to the user and routes adoption of a new language or runtime to technical-director
 - [ ] Asks "May I write this to [filepath]?" naming the file before writing
 
@@ -81,5 +81,5 @@ No gate IDs assigned.
 
 ## Coverage Notes
 - Signal vs. direct call guide (Case 1) should be written to `docs/architecture/` as a reusable pattern doc
-- Post-cutoff flag (Case 3) confirms the agent does not confidently use APIs it cannot verify
+- Version-specific flag (Case 3) confirms the agent does not confidently use APIs it cannot verify
 - Engine version case (Case 5) verifies the agent applies migration notes from the version reference, not assumptions
