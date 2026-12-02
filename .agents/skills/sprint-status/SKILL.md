@@ -6,9 +6,9 @@ description: "Fast, concise sprint snapshot — burndown and emerging risks for 
 ## Codex invocation and environment
 
 Invoke this workflow as `$sprint-status`. Treat any text following the skill name as its arguments (expected form: `[sprint-number or blank for current]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys story_granularity,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys story_granularity,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Sprint Status
 
 This is a fast situational awareness check, not a sprint review. It reads the
@@ -38,13 +38,12 @@ at `balanced` (`rigor: standard`), **AC-sized** at `fine`.
   - **At `workflow: minimal` there are no sprints by design** — the brief's
     build order is the plan and the story files carry it. Report progress
     through it instead, then stop:
-    1. The list below was printed by `.claude/scripts/story-status.sh`
-       before you read this skill: one line per unfinished story, already in
+    1. Run `python scripts/codex/studio.py helper story-status.sh`. Its output has one line per unfinished story, already in
        the route's order (`IN_REVIEW`, `IN_PROGRESS`, then `TODO` — a `Ready`
        or `Not Started` story — in build order), then `BLOCKED`, `OTHER`,
        `NO_STATUS` and the `COMPLETE` count:
 
-2. Print, in under 15 lines: `Build order: [N] of [M] stories complete`
+    2. Print, in under 15 lines: `Build order: [N] of [M] stories complete`
        from the `COMPLETE` line (count only `Complete` and `Done` stories —
        `In Review` is not complete), then **Next**: the story on the first
        `IN_REVIEW`, `IN_PROGRESS` or `TODO` line. The list is already

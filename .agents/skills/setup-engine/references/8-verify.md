@@ -3,16 +3,16 @@
 > Part of `$setup-engine`. `SKILL.md` names when to read this file; the settings it
 > resolved and the rules under its later headings still apply here.
 
-## 8. Verify the CLAUDE.md Import
+## 8. Verify the AGENTS.md Engine Link
 
-**This import was already written in Section 4 — do not edit it again and do not
-ask again.** Section 4 sets it as part of the same CLAUDE.md write, anchored to
-the `ENGINE-REFERENCE-IMPORT` marker. This step only confirms the result.
+**This reference was already written in Section 4 — do not edit it again and do not
+ask again.** Section 4 sets it as part of the same AGENTS.md write, anchored to
+the `ENGINE-REFERENCE` marker. This step only confirms the result.
 
-Read `CLAUDE.md` and confirm the line under the marker reads:
+Read `AGENTS.md` and confirm the line under the marker reads:
 
 ```markdown
-@docs/engine-reference/<engine>/VERSION.md
+Read [engine reference](docs/engine-reference/<engine>/VERSION.md) for engine-specific guidance.
 ```
 
 with `<engine>` the engine just configured. If there is no such line, or it still
@@ -57,6 +57,6 @@ not be made -- an absent binary, a missing `project.godot`. Say which ones
 applied. A comparison that could not run has not established agreement.
 
 The script emits observations and never a verdict, per the convention in
-CLAUDE.md. The judgement is yours and the user's.
+AGENTS.md. The judgement is yours and the user's.
 
 ---

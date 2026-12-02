@@ -6,10 +6,9 @@ description: "Guides the user through finding and choosing a game concept. Use w
 ## Codex invocation and environment
 
 Invoke this workflow as `$brainstorm`. Treat any text following the skill name as its arguments (expected form: `[genre or theme hint, or 'open'] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,docs.density,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above; use as-is. No block → the defaults in `.claude/docs/config-resolution.md`
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,docs.density,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 (`workflow: minimal`, `review_mode: solo`, `automation: collaborative`, `docs.density: terse`), and
 say that the settings were not read.
 
@@ -22,15 +21,15 @@ depends on `workflow`:
   discovery questions, pillars, director gates or `game-concept.md`, and do not load
   `references/full-concept.md`.
 - **`standard` or `full`:** read `references/full-concept.md` and follow it. It writes
-  `design/gdd/game-concept.md` from `.claude/docs/templates/game-concept.md`. Its gates follow
-  `.claude/docs/director-gates.md`; each director agent is given its own gate file,
-  `.claude/docs/director-gates/<gate-id in lower case>.md` (`cd-pillars.md`,
+  `design/gdd/game-concept.md` from `.codex/game-studios/docs/templates/game-concept.md`. Its gates follow
+  `.codex/game-studios/docs/director-gates.md`; each director agent is given its own gate file,
+  `.codex/game-studios/docs/director-gates/<gate-id in lower case>.md` (`cd-pillars.md`,
   `ad-concept-visual.md`, `td-feasibility.md`, `pr-scope.md`), and you do not read those files
   yourself.
 
 `--review` in the text typed after the skill name overrides `review_mode` for this run.
 `docs.density` sets each section's depth: `terse` = bullets; `balanced` = with brief rationale;
-`thorough` = rationale and alternatives. Questions follow `.claude/docs/automation-modes.md`
+`thorough` = rationale and alternatives. Questions follow `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks, guided asks only for major decisions, autonomous logs and proceeds; the
 always-ask categories always ask).
 
@@ -41,7 +40,7 @@ question is not an answer: ask again in plain text.
 ## Lean Brief flow (`workflow: minimal`)
 
 A few exchanges, not fifteen: capture the thinking that carries the game on one page, then get to
-a playable game. Write from the template `.claude/docs/templates/game-brief.md` (six required
+a playable game. Write from the template `.codex/game-studios/docs/templates/game-brief.md` (six required
 fields, the rest one line each). If `design/game-brief.md` exists, read it and refine it instead
 of starting over; its In your words section is never rewritten, only added to.
 

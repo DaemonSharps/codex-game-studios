@@ -33,7 +33,7 @@ Last verified: 2026-10-21 (Windows driver default, Compositor); 2026-10-17 (4.7 
   language's `sampler2D` / `texture()` did not change)
 - **Particles `.restart()`**: Added optional `keep_seed` parameter
 
-### 4.3 Changes (in training data)
+### 4.3 Changes
 - **`Compositor` resource**: `Compositor` + `CompositorEffect` for post-processing chains. Both are `Resource`s, not nodes
   (Godot source, `class Compositor : public Resource` in scene/resources/compositor.h at 4.6 and 4.7.2)
 

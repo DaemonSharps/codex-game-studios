@@ -25,7 +25,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
 
 1. **Read it:** `python scripts/codex/studio.py helper web-detect.sh`. It reads files only.
 2. **`workspaces yes`:** stop, writing nothing: "This is a monorepo (<where>).
-   Claude Code Game Studios does not cover workspaces yet: open one game's own folder as the project
+   Codex Game Studios does not cover workspaces yet: open one game's own folder as the project
    and run `$setup-engine web` there."
 3. **Node:** `node --version`. W2's range is the scaffold's tools', not this
    project's: do not apply it. No Node: record anyway, and say the build and
@@ -45,7 +45,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
      run of zero tests looks like a pass. **`none`**: say the checks that run
      tests will be NOT ASSESSED until the project has a `test` script.
 6. **Write** (Sections 4, 5 and 5.5), on a yes, only these three files:
-   - **CLAUDE.md**, with the import line `@docs/engine-reference/web/VERSION.md`:
+   - **AGENTS.md**, with the reference line `Read [engine reference](docs/engine-reference/web/VERSION.md) for engine-specific guidance.`:
      ```markdown
      - **Engine**: Web (<bundler> <engine_version>; <library> <range>, when there is one)
      - **Language**: <language>
@@ -83,7 +83,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
    --file-access`. `--file-access` lets the page load its module scripts and
    its own images and data, as it does from a server. Read the image and say
    what is on screen, with any `uncaught` lines (the game's own errors, which
-   Claude Code Game Studios reports and does not fix here). A blank page whose console says a file
+   Codex Game Studios reports and does not fix here). A blank page whose console says a file
    from the root (`/assets/…`, Vite's default `base`) did not load is
    `NOT ASSESSED — the build asks for files from the server's root, which a
    page opened from disk cannot reach`; never start `commands.run` and never
@@ -100,7 +100,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
     loop can be stepped (a library that keeps its own time, such as Phaser or
     PixiJS, leaves replays NOT ASSESSED). Build, run the tests, show the diff,
     and ask before committing it on its own
-    (`feat: the game-state hook for Claude Code Game Studios' checks`).
+    (`feat: the game-state hook for Codex Game Studios' checks`).
 
 ## W2. Node, the starter and the versions (Section 3)
 
@@ -131,17 +131,17 @@ that moves) drawn with that library, with the game-state hook wired in, at the
 version `VERSION.md`'s table pins.
 
 `engine.version` is the Vite version the scaffold pins: read the `"vite"` line
-of `.claude/engines/web/scaffold/package.json`. The other pins are in the same
+of `.codex/game-studios/engines/web/scaffold/package.json`. The other pins are in the same
 file and in `VERSION.md`'s table, which must match it. A starter's library is
-pinned in `.claude/engines/web/starters/<starter>/package.json`.
+pinned in `.codex/game-studios/engines/web/starters/<starter>/package.json`.
 
 ## W3. The values to write (Sections 4, 5 and 5.5)
 
 Read every version below from the scaffold's `package.json`; the numbers shown
 are its pins on the day this was written.
 
-**CLAUDE.md** (Section 4), with the import line set to
-`@docs/engine-reference/web/VERSION.md`:
+**AGENTS.md** (Section 4), with the reference line set to
+`Read [engine reference](docs/engine-reference/web/VERSION.md) for engine-specific guidance.`:
 
 With a starter, the Engine line also names its library at its pin, for
 example `Web (Vite 8.3.4, TypeScript 7.0.2, Phaser 4.2.1)`.
@@ -192,7 +192,7 @@ commands:
 
 - `Web` with the capital: the check is case-sensitive, and `web` reads as unset.
 - No `engine.code_root`: `src` comes from the engine table
-  (`.claude/engines/engines.tsv`), and so do the four commands.
+  (`.codex/game-studios/engines/engines.tsv`), and so do the four commands.
 - `rendering` follows the starter: `Canvas 2D` (none), `three.js (WebGL)`,
   `Phaser 4` or `PixiJS 8`. `physics` stays `none`. A game that adds a library
   later changes them with `$project-settings`; its `package.json` is the record of
@@ -202,9 +202,7 @@ commands:
 
 ## W4. The reference docs (Sections 6 and 7)
 
-The knowledge gap is **HIGH**: every pinned version is newer than the model's
-training (`VERSION.md`, "Post-Cutoff Version Timeline"). The reference ships
-complete in `docs/engine-reference/web/`: no web search, nothing to write.
+The shipped Web reference tracks the scaffold's dependency versions (`VERSION.md`, "Releases since the baseline"). Check the reference in `docs/engine-reference/web/` locally.
 Compare its pinned table with the scaffold's `package.json`, and with the
 starter's when there is one; when they differ, stop and name each package that
 differs. Do not edit `VERSION.md`: its

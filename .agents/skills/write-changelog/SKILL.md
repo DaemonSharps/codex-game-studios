@@ -6,12 +6,12 @@ description: "Writes a changelog from git commits and sprint data. Use for an in
 ## Codex invocation and environment
 
 Invoke this workflow as `$write-changelog`. Treat any text following the skill name as its arguments (expected form: `[version|sprint-number]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every question and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -19,17 +19,11 @@ every file write follows `.claude/docs/automation-modes.md`
 
 ## Recent History
 
-Recent commits:
+From the game root read recent commits with `git log --oneline -30` and the newest tags with `git tag --list --sort=-v:refname` (take the first five).
 
-Recent tags (newest first):
+## Provenance check
 
-## Provenance check — before trusting the history above
-
-**The commits above may not belong to this game.** This skill's history blocks are
-auto-resolved *before* the body runs, so the read has already happened — what this
-check governs is whether that output is usable, not whether it is fetched.
-
-1. Read the injected commit subjects above. **If there are none — the log is
+1. Read the commit subjects returned above. **If there are none — the log is
    empty or git is unavailable — skip this check**: there is nothing to
    classify, and Phase 1's no-history branch is the right stop.
 2. **Classify each one** as **Game** (mechanics, content, balance, art, audio,
@@ -70,15 +64,7 @@ issue where progress from your last session could be lost on launch"* in a game
 with **no save system**. That copy is fluent, plausible, and entirely false. A
 reader cannot tell the difference; only this check can.
 
-**Do not treat the preamble's existence as evidence.** Injected output means the
-command ran, never that its subject is your game.
-
----
-
-Both blocks are resolved before this skill runs. Use them as the starting point
-for Phase 2 rather than re-running the same commands.
-
----
+Use the collected commits and tags in Phase 2.
 
 ## Phase 1: Parse Arguments
 

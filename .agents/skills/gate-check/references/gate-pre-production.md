@@ -6,13 +6,13 @@
 
 
 **Required Artifacts:**
-- [ ] Engine chosen (CLAUDE.md Technology Stack is not `[CHOOSE]`)
-- [ ] Project config populated (`project.yaml` has engine/naming/performance set, or legacy `.claude/docs/technical-preferences.md` populated)
+- [ ] Engine chosen (AGENTS.md Technology Stack is not `[CHOOSE]`)
+- [ ] Project config populated (`project.yaml` has engine/naming/performance set, or legacy `.codex/game-studios/docs/technical-preferences.md` populated)
 - [ ] Art bible exists at `design/art/art-bible.md` with at least Sections 1–4 (Visual Identity Foundation)
 - [ ] At least 3 Architecture Decision Records in `docs/architecture/` covering
       Foundation-layer systems (scene management, event architecture, save/load)
 - [ ] Engine reference docs exist in `docs/engine-reference/[engine]/`
-- [ ] Test framework initialized: the engine's test root exists — `tests/unit/` and `tests/integration/` (Godot, Web), `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/` (Unity), or `Source/<Module>/Private/Tests/` (Unreal); see `.claude/docs/directory-structure.md`
+- [ ] Test framework initialized: the engine's test root exists — `tests/unit/` and `tests/integration/` (Godot, Web), `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/` (Unity), or `Source/<Module>/Private/Tests/` (Unreal); see `.codex/game-studios/docs/directory-structure.md`
 - [ ] CI/CD test workflow exists at `.github/workflows/tests.yml` (or equivalent)
 - [ ] At least one example test file exists to confirm the framework is functional
 - [ ] Master architecture document exists at `docs/architecture/architecture.md`
@@ -56,7 +56,7 @@ does not say what it checked, so it counts for none of the three, as
 reading every ADR to trace the graph by hand — a manual trace across a dozen ADRs
 eventually misses an edge; the script cannot:
 ```
-Bash: python scripts/codex/studio.py helper adr-dep-graph.sh
+python scripts/codex/studio.py helper adr-dep-graph.sh
 ```
 It prints `ADRS`, `EDGES` (one `adr-A -> adr-B` per Depends-On reference),
 `NO_DEPS_SECTION` (ADRs with no Depends On), `UNFILLED_DEPS` (a Depends On row

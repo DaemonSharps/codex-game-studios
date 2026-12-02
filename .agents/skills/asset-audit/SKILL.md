@@ -6,22 +6,19 @@ description: "Audit assets against naming conventions, file size budgets, format
 ## Codex invocation and environment
 
 Invoke this workflow as `$asset-audit`. Treat any text following the skill name as its arguments (expected form: `[category|all]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 # Asset Audit
 
 ## Measuring file sizes and formats requires Bash
 
 This skill's report asks for **file sizes against budgets**, **texture dimensions**
 (power-of-two), **audio sample rates**, and **last-modified times** for orphan
-detection. None of those are obtainable from `Read`/`Glob`/`Grep` — they need
-`stat` or a binary header read, so the read-only measuring commands (`stat`,
-`file`, `od`, `wc`, `du`) are pre-approved above; list files with Glob. Anything
-else asks first.
+detection. Inspect file headers and metadata with the available read-only commands such as `file`, `stat`, `wc` and `du`.
 
 **If you cannot take a measurement, the cell is `NOT ASSESSED`, never an
 estimate.** A size budget table filled from guesses is worse than an empty one:
 it looks like evidence. This is a live fabrication vector even on a project full
-of real assets: if the template demands tables of numbers the tool allowlist
+of real assets: if the template demands tables of numbers the available tools
 cannot produce, the only way to complete it is to invent them.
 
 ---
@@ -73,7 +70,7 @@ Asset Standards section sets budgets, formats and the naming convention.
 
 Assets live under the engine's asset root: `assets/` on Godot, `Assets/` on
 Unity, `Content/` on Unreal. Resolve the engine and its code root per
-`.claude/docs/code-root-resolution.md`; that code root is the one Phase 3's
+`.codex/game-studios/docs/code-root-resolution.md`; that code root is the one Phase 3's
 orphan and missing-asset searches read. If it is unresolved, stop:
 `NOT ASSESSED — engine unresolved`, naming `$setup-engine`.
 
@@ -104,9 +101,7 @@ none, Naming is `NOT ASSESSED — no naming rule for <engine>` (name `$art-bible
 **File standards:**
 - Textures: Power-of-two dimensions, correct format (PNG for UI, compressed for 3D), within size budget
 - Audio: Correct sample rate, format (OGG for SFX, OGG/MP3 for music), within duration limits.
-  `file` reports an audio file's format and sample rate but not its length, and no
-  pre-approved tool here does; a duration budget is therefore
-  `NOT ASSESSED — duration not measurable here`, naming the files it covers.
+  `file` reports format and sample rate. When no duration probe is available, mark the duration check `NOT ASSESSED` and name the affected files.
 - Data: Valid JSON/YAML, schema-compliant
 
 On Unreal an asset file (`.uasset`, `.umap`) does not keep its source file's

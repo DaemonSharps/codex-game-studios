@@ -6,12 +6,12 @@ description: "Security audit — save tampering, cheat vectors, network exploits
 ## Codex invocation and environment
 
 Invoke this workflow as `$security-audit`. Treat any text following the skill name as its arguments (expected form: `[full | network | save | input | quick]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -49,7 +49,7 @@ report the release gate reads.
 - `quick` — high-severity checks only (fastest, for iterative use)
 - No argument — run `full`
 
-Read `project.yaml` to determine the following, falling back to `.claude/docs/technical-preferences.md` for engine/language/platforms when a key is absent or empty:
+Read `project.yaml` to determine the following, falling back to `.codex/game-studios/docs/technical-preferences.md` for engine/language/platforms when a key is absent or empty:
 - `engine.name` and `engine.language` — **load-bearing: they select the Phase 3
   pattern set, and an engine with no sourced set for a category makes that
   category `NOT ASSESSED`.** If `engine.name` is absent or empty, say so in the
@@ -63,7 +63,7 @@ Read `project.yaml` to determine the following, falling back to `.claude/docs/te
   > **ABSENT DOES NOT MEAN `false`.** These keys have a reader —
   > this skill — and **no writer in the setup flow**: neither
   > `$setup-engine` nor `$start` emits a `platform:` block, and only `$project-settings`
-  > sets them, when someone runs it, so on most Claude Code Game Studios projects both keys are
+  > sets them, when someone runs it, so on most Codex Game Studios projects both keys are
   > absent. Defaulting them to `false` would skip **Category 2 (Network and
   > Multiplayer Security) on every project, genuinely multiplayer ones
   > included** — a security category failing open on a value nothing sets.
@@ -87,18 +87,18 @@ Read `project.yaml` to determine the following, falling back to `.claude/docs/te
 
 ## Phase 2: Spawn Security Engineer
 
-Spawn `security-engineer` via `Agent` — the audit is its job, so do not run the
+Spawn `security-engineer` — the audit is its job, so do not run the
 categories in this session instead. If it cannot be spawned, say why, run the
 scan here, and let the report's **Audited by** line say so.
 
 **Send this fixed brief template.** Fill only the `{…}` slots, from
 `project.yaml` (else technical preferences), the code root resolved per
-`.claude/docs/code-root-resolution.md`, and the Phase 3 text copied as written.
+`.codex/game-studios/docs/code-root-resolution.md`, and the Phase 3 text copied as written.
 Add nothing else: no view on the game's type, no expected severity, no opinion
 on any finding — a sentence of your own is where a pre-rating gets in.
 
 ```text
-Run a security audit of this project for /security-audit.
+Run a security audit of this project for $security-audit.
 
 Scope: {full | network | save | input | quick}
 Engine: {engine.name} {engine.version}, language {engine.language}

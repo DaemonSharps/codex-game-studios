@@ -52,8 +52,7 @@ If no engine is configured, stop and prompt:
 ### 0b. Design Context + Technical Requirements Extraction
 
 Load the approved design documents and extract technical requirements from each.
-Read each one by section: find the headings you need with the Grep tool (pattern
-`^#`, content mode) and read only those line ranges using available file-reading tools.
+Read each one by section: find the headings you need with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools.
 
 1. `design/gdd/game-concept.md` — game pillars, genre, core loop
 2. `design/gdd/systems-index.md` — all systems, dependencies, priority tiers
@@ -78,9 +77,9 @@ Do not proceed on a partial read and note it later. This phase is where design
 assumptions get baked into ADRs, and an assumption made here is re-derived by
 everything downstream rather than re-checked.
 3. Project config — `naming.*` and `performance.*` from `project.yaml` (for any
-   key absent or empty, fall back to `.claude/docs/technical-preferences.md`);
+   key absent or empty, fall back to `.codex/game-studios/docs/technical-preferences.md`);
    allowed libraries and forbidden patterns from
-   `.claude/docs/technical-preferences.md` (not migrated to project.yaml)
+   `.codex/game-studios/docs/technical-preferences.md` (not migrated to project.yaml)
 4. **Every GDD in `design/gdd/`** — extract technical requirements from the
    sections that carry them, **not from whole files**. Establish the denominator
    first (glob `design/gdd/*.md`, count **N**), then:

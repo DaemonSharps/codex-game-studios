@@ -57,7 +57,7 @@ Draft approval, implementation, commits, publication, and release are separate d
 
 ## Project settings and helpers
 
-Shared settings live in `project.yaml`, with personal overrides in `project.local.yaml`. `modes.rigor` sets the amount of process. The engine determines the source and test roots. [Engine table](../.claude/engines/engines.tsv) · [Configuration precedence and defaults](../.claude/docs/config-resolution.md)
+Shared settings live in `project.yaml`, with personal overrides in `project.local.yaml`. `modes.rigor` sets the amount of process. The engine determines the source and test roots. [Engine table](../.codex/game-studios/engines/engines.tsv) · [Configuration precedence and defaults](../.codex/game-studios/docs/config-resolution.md)
 
 From the game root, inspect the settings and project state:
 
@@ -68,8 +68,6 @@ python scripts/codex/studio.py helper project-state.sh
 
 The helpers require Python 3.11 or newer and Bash. Use `python3` if that is your executable name. On Windows, the launcher uses Git Bash. If Bash is unavailable, read `project.yaml` and `project.local.yaml` in configuration order and report which helper checks could not run. Browser checks require a running game and an available browser. [Codex hooks](hooks.md)
 
-## Maintain the adaptation
+## Maintain the plugin
 
-From the fork root, `python scripts/codex/build_port.py` regenerates the Codex skill and role definitions from the source files. `python scripts/codex/build_port.py --check` compares the results with a clean generation and validates the definition structure. Game scenarios require their own checks in the engine or browser.
-
-The original template material is useful for maintaining the fork. [Claude Code workflow guide](../docs/WORKFLOW-GUIDE.md) · [Original template tests](../studio-tests/README.md)
+Edit the skill instructions in `.agents/skills/` and role definitions in `.codex/agents/` directly. From the plugin root, run `python scripts/codex/validate_package.py` to check the definitions. [Contributor guide](../CONTRIBUTING.md)

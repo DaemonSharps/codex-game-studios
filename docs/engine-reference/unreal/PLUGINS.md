@@ -233,7 +233,7 @@ For plugins NOT listed above, use the following approach when users ask:
 
 1. **WebSearch** for latest documentation: `"Unreal Engine 5.8 [plugin name]"`
 2. Verify if plugin is:
-   - Post-cutoff (beyond May 2025 training data)
+   - Released after the May 2025 reference baseline
    - Experimental vs Production-Ready
    - Still supported in UE 5.8
 3. Optionally cache findings in `plugins/[plugin-name].md` for future reference
@@ -257,4 +257,4 @@ For plugins NOT listed above, use the following approach when users ask:
 **Last Updated:** 2026-10-17
 **Engine Version:** Unreal Engine 5.8
 **Sources (5.8):** UE 5.8 release notes https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8 (Mass, Iris, Mover, MCP Server, Raw Input upgrade note); `.uplugin` files in a UE 5.8.1 install, paths in the status table above
-**LLM Knowledge Cutoff:** May 2025
+**Reference timeline baseline:** May 2025

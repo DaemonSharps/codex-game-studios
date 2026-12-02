@@ -1,17 +1,12 @@
-# Migration Guide: v1.0 → v1.1 project.yaml
+# Import project settings into project.yaml
 
-This guide covers converting an **existing project's config files** to
-`project.yaml`. It is distinct from the template-diff instructions in
-[UPGRADING.md](../UPGRADING.md) — that file tells you which *skill and agent
-files* changed between releases and whether they're safe to overwrite. This
-guide covers your *project's own data*: the values you configured in
-`production/stage.txt`, `production/review-mode.txt`, and
-`.claude/docs/technical-preferences.md`.
+Older game templates kept the project stage, review mode and technical preferences
+in separate files. The converter reads those settings into `project.yaml`. The
+v1.0 and v1.1 labels below identify those historical configuration formats. A
+fresh installation already includes `project.yaml`.
 
-If you're setting up a **brand-new** project on v1.1, you don't need this —
-`/start` writes `project.yaml` directly and none of the legacy files apply.
-
----
+For an update to the Codex plugin or its installed files, see
+[Updating Game Studios](../UPGRADING.md).
 
 ## Do you need to migrate?
 
@@ -20,11 +15,11 @@ exist at your repo root, and at least one of these does:
 
 - `production/stage.txt`
 - `production/review-mode.txt`
-- `.claude/docs/technical-preferences.md` with real values (a copy still
+- `.codex/game-studios/docs/technical-preferences.md` with real values (a copy still
   full of `[TO BE CONFIGURED]` placeholders is the untouched template
   default, not migratable data, and doesn't count)
 
-Run `/adopt` and it will detect this automatically (Phase 2g) and walk you
+Run `$adopt` and it will detect this automatically (Phase 2g) and walk you
 through the steps below. You can also run the converter directly.
 
 ---
@@ -62,16 +57,16 @@ converter never deletes this file for that reason — see "Finalizing," below.
 
 The conversion is a tested script, not something the AI hand-edits — the
 v1.1 plan rated data loss during migration as its highest-severity risk, and
-prose migration can't be unit-tested the way a script can. `/adopt` drives
+prose migration can't be unit-tested the way a script can. `$adopt` drives
 it for you, or you can run it yourself:
 
 ```bash
 # 1. Preview — writes nothing, just reports what it would do
-bash .claude/scripts/migrate-v1-config.sh --dry-run
+bash .codex/game-studios/scripts/migrate-v1-config.sh --dry-run
 
 # 2. Migrate — writes project.yaml + production/migration-report.md
 #    Every legacy file is left in place, untouched.
-bash .claude/scripts/migrate-v1-config.sh
+bash .codex/game-studios/scripts/migrate-v1-config.sh
 
 # 3. Read the report before finalizing
 cat production/migration-report.md
@@ -79,7 +74,7 @@ cat production/migration-report.md
 # 4. Finalize — deletes legacy files, ONLY after re-verifying each one's
 #    value made it into project.yaml. Refuses (exit 4) and deletes nothing
 #    on any mismatch.
-bash .claude/scripts/migrate-v1-config.sh --finalize
+bash .codex/game-studios/scripts/migrate-v1-config.sh --finalize
 ```
 
 Step 4 is optional and separate on purpose. Skipping it is completely fine —
@@ -116,7 +111,7 @@ The report has five sections:
 | Custom sections in a forked `technical-preferences.md` | Logged to the migration report as "not migrated — integrate manually." Nothing is silently dropped. |
 
 If you hit the split-brain case (both present), that usually means you
-either ran `/start` on a project that also had old legacy files lying
+either ran `$start` on a project that also had old legacy files lying
 around, or partially migrated by hand. Pick the one with your real values,
 remove or back up the other, then re-run `--dry-run`.
 
@@ -126,10 +121,10 @@ remove or back up the other, then re-run `--dry-run`.
 
 1. Spot-check `project.yaml` against your old `technical-preferences.md` —
    engine, naming, and performance values in particular.
-2. Run `/project-settings` to see the effective config the way skills will read it.
+2. Run `$project-settings` to see the effective config the way skills will read it.
 3. Everything else in the framework works identically whether or not you've
    run `--finalize` — there's no rush.
 
 For the new settings that didn't exist in v1.0 (`modes.rigor` above all),
 see the [Configuration section of the README](../README.md#configuration)
-and the full spec in `.claude/docs/effects-map.md`.
+and the full spec in `.codex/game-studios/docs/effects-map.md`.

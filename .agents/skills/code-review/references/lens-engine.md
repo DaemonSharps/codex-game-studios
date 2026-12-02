@@ -4,7 +4,7 @@ What the engine specialists checked, one block per file type. Use the blocks for
 the file types under review and the configured specialists only: a specialist
 that is `null`, empty or missing has no block here, and its files go to the
 **Primary** block. For depth on one point, read that specialist's agent file by
-heading (`.claude/agents/<name>.md`), never whole.
+heading (`.codex/agents/<name>.toml`), never whole.
 
 Before any version-qualified claim, read `docs/engine-reference/<engine>/VERSION.md`
 and grep `deprecated-apis.md` and `breaking-changes.md` there for the API. An API

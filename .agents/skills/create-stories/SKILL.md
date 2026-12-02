@@ -6,17 +6,16 @@ description: "Breaks one epic into implementable stories with acceptance criteri
 ## Codex invocation and environment
 
 Invoke this workflow as `$create-stories`. Treat any text following the skill name as its arguments (expected form: `[epic-slug | epic-path] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,story_granularity,qa.level,system_overrides,engine_values,engine_row`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,story_granularity,qa.level,system_overrides,engine_values,engine_row`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Apply `--review` to override the resolved `review_mode`.
 
 **Engine and roots** come from the `engine_values` and `engine_row` lines, never from
 anything else in context. `name=unset` means no engine is set: never assume one (not
 Godot, not web). The Engine field reads `not set ($setup-engine picks one; web for a new
 project)`, test paths take no engine's naming, and code and test roots are the ones
-`engine_row` gives (`unset` stays `unset`, per `.claude/docs/code-root-resolution.md`).
+`engine_row` gives (`unset` stays `unset`, per `.codex/game-studios/docs/code-root-resolution.md`).
 
 Ask with the question tool. Without one, list the options numbered and end your turn
 to wait. A skipped or dismissed question is not an answer: ask again in plain text.
@@ -33,7 +32,7 @@ Foundation epics first, then Core, Feature, Presentation.
 **Next:** `$dev-story [story-path]` at `workflow: minimal`; otherwise
 `$story-readiness [story-path]`, then `$dev-story`.
 
-Asks follow `.claude/docs/automation-modes.md` (collaborative always asks, guided
+Asks follow `.codex/game-studios/docs/automation-modes.md` (collaborative always asks, guided
 asks on major choices, autonomous logs and goes on; `automation_always_ask`
 categories always ask).
 
@@ -242,7 +241,7 @@ UI last. For each story:
 Read the `review_gate` line above. `skill-gates=skip` (solo or lean): no review;
 note "QL-STORY-READY skipped — [Solo | Lean] mode" in the Phase 6 list and the
 closing block. `skill-gates=run`: read `references/qa-lead-gate.md` and
-`.claude/docs/director-gates.md`, and run it now, before the Phase 6 ask. On a skip,
+`.codex/game-studios/docs/director-gates.md`, and run it now, before the Phase 6 ask. On a skip,
 do not load it.
 
 ## Phase 6: Show the stories, ask once
@@ -290,7 +289,7 @@ before the yes.
 ### The story files
 
 **Each story** is `production/epics/[epic-slug]/story-[NNN]-[slug].md`, laid out
-as `.claude/docs/templates/story.md`. Never reuse a story number. Write each file
+as `.codex/game-studios/docs/templates/story.md`. Never reuse a story number. Write each file
 as a file, never through a shell command: a shell write skips the project's write
 checks.
 
@@ -319,7 +318,7 @@ At every tier:
 - **Dependencies:** name each story this one needs by its path.
 - **Files:** the code and test files the story is planned to create or change,
   under the code root and test root `engine_row` gives, each test named as
-  `.claude/rules/test-standards.md` says for the engine. A root that is `unset`
+  `.codex/game-studios/rules/test-standards.md` says for the engine. A root that is `unset`
   is written `[code root unset: no engine set]` or `[test root unset: no engine set]`,
   never `src/` or `tests/` by guess. `$dev-story` replaces them with the real list.
 

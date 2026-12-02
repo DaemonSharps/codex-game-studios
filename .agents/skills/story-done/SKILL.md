@@ -6,11 +6,10 @@ description: "Closes a finished story: verifies each acceptance criterion, check
 ## Codex invocation and environment
 
 Invoke this workflow as `$story-done`. Treat any text following the skill name as its arguments (expected form: `[story-file-path] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,automation_always_ask,workflow,qa.level,gate_level,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,automation_always_ask,workflow,qa.level,gate_level,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Apply `--review` to override the resolved `review_mode`.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
 to wait. A skipped or dismissed question is not an answer: ask again in plain text.
@@ -29,7 +28,7 @@ question names each file it will change. The session
 checkpoint is written at the end of every run, whatever the verdict.
 **Next:** the next story (Phase 8). `$dev-story` and `$story-done` start only when the person types them, so never offer to start one as an option: print it as a line to type.
 
-Asks follow `.claude/docs/automation-modes.md` (collaborative always asks, guided
+Asks follow `.codex/game-studios/docs/automation-modes.md` (collaborative always asks, guided
 asks on major choices, autonomous logs and goes on; `automation_always_ask`
 categories always ask).
 
@@ -70,7 +69,7 @@ Out of Scope.
 when there is no GDD path): that system's `system_overrides` row if there is one,
 else the project value.
 
-**What `qa.level` requires** (the evidence rows of `.claude/docs/coding-standards.md`).
+**What `qa.level` requires** (the evidence rows of `.codex/game-studios/docs/coding-standards.md`).
 Take the value from the `qa.level` line above, never from `workflow` or `rigor`: the
 two are set apart, so `workflow: minimal` with `qa.level: standard` still requires a
 Logic story's unit test.
@@ -116,7 +115,7 @@ Take each acceptance criterion in turn:
   exists (report "test file present", never "test passes": nothing here runs it);
   numeric literals in gameplay code that belong in data files; player-facing
   strings in the code root that belong in localization files (resolve the root
-  per `.claude/docs/code-root-resolution.md`; unresolved, report `NOT ASSESSED —
+  per `.codex/game-studios/docs/code-root-resolution.md`; unresolved, report `NOT ASSESSED —
   code root unresolved`, never zero hits).
 - **Asked:** behaviour ("the player takes damage when…"), feel, and performance
   criteria. Never mark one passed from reading the code: the code says what should
@@ -254,7 +253,7 @@ Read the `review_gate` line above.
   approved with suggestions / No — skipping review for this story / No — I'll run
   it before the sprint close-out. The answer sets Reviewed by.
 - **`skill-gates=run`:** read `references/review-gates.md` and
-  `.claude/docs/director-gates.md`, and run both gates now. On a skip, do not load
+  `.codex/game-studios/docs/director-gates.md`, and run both gates now. On a skip, do not load
   it.
 
 **Reviewed by** is never blank: `lead-programmer` when LP-CODE-REVIEW ran;

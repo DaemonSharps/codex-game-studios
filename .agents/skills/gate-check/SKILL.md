@@ -6,11 +6,10 @@ description: "Ready to advance between development stages? PASS/CONCERNS/NOT ASS
 ## Codex invocation and environment
 
 Invoke this workflow as `$gate-check`. Treat any text following the skill name as its arguments (expected form: `[target-phase: systems-design | technical-setup | pre-production | production | polish | release] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Apply `--review` to override the resolved `review_mode`.
 
 # Phase Gate Validation
 
@@ -42,7 +41,7 @@ The project progresses through these stages:
 
 Note: in `solo` mode, director spawns (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GATE, AD-PHASE-GATE) are skipped — gate-check becomes artifact-existence checks only. In `lean` mode, the phase-gate directors still run (phase gates are the purpose of lean mode); how many of them run is set by `workflow` below.
 
-**`workflow`** (per `.claude/docs/workflow-modes.md`):
+**`workflow`** (per `.codex/game-studios/docs/workflow-modes.md`):
 
 `gate-check` runs project-wide, so it uses the project-level `workflow` for the
 gate's overall artifact checklist (the loaded gate file), AND consults

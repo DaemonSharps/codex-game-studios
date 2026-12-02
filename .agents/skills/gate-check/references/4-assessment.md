@@ -43,9 +43,7 @@ decides *whether* the panel runs, `workflow` decides *how wide* it is.
 - `lean` → run the panel (phase gates always run in lean mode — this is their purpose).
 - `full` → run the panel.
 
-**Axis 2 — `workflow` decides the panel width.** `creative-director`,
-`technical-director` and `producer` are Opus-tier, and `art-director` runs on
-the session's model, so the panel is sized to the project rather than fixed at four. The gate still runs at
+**Axis 2 — `workflow` decides the panel width.** The gate runs at
 every tier; only its breadth scales:
 
 | `workflow` | Panel | Directors |
@@ -61,18 +59,18 @@ the first tier requiring architecture artifacts. `creative-director` and
 UX spec set for them to assess.
 
 > **Width is not the same as strictness.** A narrower panel does not soften the
-> verdict: the escalation rule in `.claude/docs/director-gates.md` is unchanged —
+> verdict: the escalation rule in `.codex/game-studios/docs/director-gates.md` is unchanged —
 > the strictest verdict returned by *whoever ran* still wins. Do not infer PASS
 > from a perspective that was never consulted.
 
-Before generating the final verdict, spawn the directors for the resolved tier as **parallel subagents** via `Agent` using the parallel gate protocol from `.claude/docs/director-gates.md`. Issue all the `Agent` calls simultaneously — do not wait for one before starting the next.
+Before generating the final verdict, spawn the directors for the resolved tier as **parallel subagents** using the parallel gate protocol from `.codex/game-studios/docs/director-gates.md`. Issue all the subagent calls simultaneously — do not wait for one before starting the next.
 
 **Gate IDs:**
 
-1. **`creative-director`** — gate **CD-PHASE-GATE** (`.claude/docs/director-gates/cd-phase-gate.md`)
-2. **`technical-director`** — gate **TD-PHASE-GATE** (`.claude/docs/director-gates/td-phase-gate.md`)
-3. **`producer`** — gate **PR-PHASE-GATE** (`.claude/docs/director-gates/pr-phase-gate.md`)
-4. **`art-director`** — gate **AD-PHASE-GATE** (`.claude/docs/director-gates/ad-phase-gate.md`)
+1. **`creative-director`** — gate **CD-PHASE-GATE** (`.codex/game-studios/docs/director-gates/cd-phase-gate.md`)
+2. **`technical-director`** — gate **TD-PHASE-GATE** (`.codex/game-studios/docs/director-gates/td-phase-gate.md`)
+3. **`producer`** — gate **PR-PHASE-GATE** (`.codex/game-studios/docs/director-gates/pr-phase-gate.md`)
+4. **`art-director`** — gate **AD-PHASE-GATE** (`.codex/game-studios/docs/director-gates/ad-phase-gate.md`)
 
 Pass to each the target phase name, the resolved `workflow` tier, the target
 gate's required and recommended artifacts at the resolved tier (the loaded gate

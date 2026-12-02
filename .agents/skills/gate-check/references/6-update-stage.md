@@ -50,7 +50,7 @@ the user's yes. Any other non-zero exit: report the message and stop.
 ### 6.3 Rigor-fit check (advisory — never affects the verdict)
 
 After the stage advance is confirmed, apply the raise trigger in
-`.claude/docs/settings-guidance.md § 4`: if the new stage is **Production** (or
+`.codex/game-studios/docs/settings-guidance.md § 4`: if the new stage is **Production** (or
 later) while the resolved `modes.workflow` is `minimal` (the `rigor: minimal`
 posture, from the config block above), add one line:
 

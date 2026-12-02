@@ -5,15 +5,16 @@ description: "Reviews one design document for completeness, internal consistency
 
 ## Codex invocation and environment
 
-Invoke this workflow as `$design-review`. Treat any text following the skill name as its arguments (expected form: `[path-to-design-doc] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is; `--review` overrides `review_mode`. `--depth` is
+Invoke this workflow as `$design-review`. Treat any text following the skill name as its arguments (expected form: `[path-to-design-doc] [--review full|lean|solo]`).
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Apply `--review` to override the resolved `review_mode`. `--depth` is
 the pre-1.1 name for the same flag: treat `--depth <mode>` exactly as
 `--review <mode>`, and say once that it was renamed. Given both, `--review`
-wins and `--depth` is ignored — say so. No block → defaults in
-`.claude/docs/config-resolution.md`.
+wins and `--depth` is ignored — say so.
 
 # Design Review
 
@@ -21,10 +22,10 @@ wins and `--depth` is ignored — say so. No block → defaults in
 ## Phase 0: Parse Arguments
 
 
-See `.claude/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.claude/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
+See `.codex/game-studios/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.codex/game-studios/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
 
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -53,7 +54,7 @@ Resolved mode controls how thorough this review is:
 price and reproduces the same verdict.** Run:
 
 ```
-Bash: python scripts/codex/studio.py helper review-receipts.sh check "design/gdd/reviews/[doc-name]-review-log.md" "[target-doc-path]" "design/registry/entities.yaml" ".claude/skills/design-review/SKILL.md"
+python scripts/codex/studio.py helper review-receipts.sh check "design/gdd/reviews/[doc-name]-review-log.md" "[target-doc-path]" "design/registry/entities.yaml" "$STUDIO_SKILLS/design-review/SKILL.md"
 ```
 
 The registry is in the check because this review consults it for
@@ -101,7 +102,7 @@ existed and covers nothing.
   that prior pass was itself complete, and attention narrows to the flagged
   change even under an instruction to scan everything anyway.
 
-Read the target design document in full. This step needs the whole GDD: read it in ranges by its headings (found with the Grep tool: pattern `^#`, content mode), since a whole-file Read over 40 KB is refused. Read CLAUDE.md to understand project context and standards.
+Read the target design document in full. This step needs the whole GDD: read it in ranges by its headings (found with `rg -n '^#' <file>`), to keep large documents manageable. Read AGENTS.md to understand project context and standards.
 
 **For cross-document facts, prefer the registry over sibling GDDs.** If
 `design/registry/entities.yaml` exists **and lists entries for this system**,
@@ -136,7 +137,7 @@ everything "implied". Do not glob-read all of `design/gdd/`.
 **Step 2a — gather section presence deterministically (no document read):**
 
 ```
-Bash: python scripts/codex/studio.py helper gdd-structure-check.sh [target-doc-path]
+python scripts/codex/studio.py helper gdd-structure-check.sh [target-doc-path]
 ```
 
 It prints a `PRESENT:` list and, when applicable, an `ABSENT:` list and a
@@ -246,13 +247,7 @@ These are the most common baselines — but not required for pure UI specs, audi
 
 ### Step 2 — Spawn all relevant specialists in parallel
 
-`Agent` in this skill spawns a subagent: a separate Claude session with its own
-context window, not task tracking. Issue real `Agent` calls rather than writing the
-specialists' views yourself. A specialist starting from a fresh context catches what
-this session has already taken for granted, so a simulated review is not a
-specialist review.
-
-Issue all `Agent` calls simultaneously. Do not spawn one at a time.
+Delegate to the configured Codex specialists in parallel. Give each reviewer the relevant inputs and collect their independent findings. Report any unavailable role.
 
 **Prompt each specialist adversarially:**
 > "Here is the GDD for [system] and the main review's structural findings so far.
@@ -260,8 +255,7 @@ Issue all `Agent` calls simultaneously. Do not spawn one at a time.
 > Challenge the design choices from your domain expertise. What is wrong,
 > underspecified, likely to cause problems, or missing entirely?
 > Be specific and critical. Disagreement with the main review is welcome.
-> Read the GDD by section: find the headings with the Grep tool (pattern `^#`,
-> content mode) and read only those line ranges using available file-reading tools."
+> Read the GDD by section: find the headings with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools."
 
 **Additional instructions per agent type:**
 
@@ -428,7 +422,7 @@ Prior verdict resolved: [Yes / No / First review]
 Findings:
 - [BLOCKING] [section]: [one-line finding]
 - [RECOMMENDED] [section]: [one-line finding]
-[output of: Bash: python scripts/codex/studio.py helper review-receipts.sh hash "[target-doc-path]" "design/registry/entities.yaml" ".claude/skills/design-review/SKILL.md" [every other file this review read for cross-document facts: the related GDDs in design/gdd/, design/gdd/game-concept.md or design/game-brief.md, the design/narrative/ files] — a file that does not exist prints `not stamped, no such file` and is left out]
+[output of: python scripts/codex/studio.py helper review-receipts.sh hash "[target-doc-path]" "design/registry/entities.yaml" "$STUDIO_SKILLS/design-review/SKILL.md" [every other file this review read for cross-document facts: the related GDDs in design/gdd/, design/gdd/game-concept.md or design/game-brief.md, the design/narrative/ files] — a file that does not exist prints `not stamped, no such file` and is left out]
 ```
 
 Findings rules: one line per finding, named by the section it lives in;

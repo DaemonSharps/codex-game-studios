@@ -6,11 +6,10 @@ description: "Checks whether a story is ready to implement: clear acceptance cri
 ## Codex invocation and environment
 
 Invoke this workflow as `$story-readiness`. Treat any text following the skill name as its arguments (expected form: `[story-file-path or 'all' or 'sprint'] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,qa.level,gate_level,story_granularity,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,qa.level,gate_level,story_granularity,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Apply `--review` to override the resolved `review_mode`.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
 to wait. A skipped or dismissed question is not an answer: ask again in plain text.
@@ -37,7 +36,7 @@ fixes in the conversation.
 4. **READY**: every item passes, is N/A with a reason, or is advisory. Advisory
    gaps are still listed.
 
-Asks follow `.claude/docs/automation-modes.md` (collaborative always asks, guided
+Asks follow `.codex/game-studios/docs/automation-modes.md` (collaborative always asks, guided
 asks on major choices, autonomous logs and goes on; `automation_always_ask`
 categories always ask).
 
@@ -224,7 +223,7 @@ items: list both.
 
 Read the `review_gate` line above. `skill-gates=skip` (solo or lean): skip it, and
 the reply says "QL-STORY-READY skipped — [Solo | Lean] mode". `skill-gates=run`:
-read `references/qa-lead-gate.md` and `.claude/docs/director-gates.md`, and run it
+read `references/qa-lead-gate.md` and `.codex/game-studios/docs/director-gates.md`, and run it
 before reporting. On a skip, do not load it.
 
 ## Phase 6: Report and close

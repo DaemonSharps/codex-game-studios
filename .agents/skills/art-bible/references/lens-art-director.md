@@ -66,7 +66,7 @@ its checks to the draft before you show it.
 
 ## AD-ART-BIBLE sign-off
 
-The checklist is `.claude/docs/director-gates/ad-art-bible.md`'s Prompt; its
+The checklist is `.codex/game-studios/docs/director-gates/ad-art-bible.md`'s Prompt; its
 Verdicts line is the only vocabulary: APPROVE / CONCERNS [sections] / REJECT
 [inconsistencies], or `NOT ASSESSED` naming an input the gate lists that you
 could not read. An input the bible should contain and does not (a missing UI

@@ -6,7 +6,7 @@ description: "Day-one launch patch — focused fix for known issues found after 
 ## Codex invocation and environment
 
 Invoke this workflow as `$day-one-patch`. Treat any text following the skill name as its arguments (expected form: `[scope: known-bugs | cert-feedback | all]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 # Day-One Patch
 
 Every shipped game has a day-one patch. Planning it before launch day prevents
@@ -101,7 +101,7 @@ Use `ask the user` to confirm proceeding or reduce scope.
 
 Before any code is written, define the rollback procedure. This is non-negotiable.
 
-Spawn `release-manager` via `Agent`. Ask them to produce a rollback plan covering:
+Spawn `release-manager`. Ask them to produce a rollback plan covering:
 - How to revert to the gold master build on each target platform
 - Platform-specific rollback constraints (some platforms cannot roll back cert builds)
 - Who is responsible for triggering the rollback
@@ -117,7 +117,7 @@ Do not proceed to Phase 4 until the rollback plan is written.
 
 For each code fix in the approved scope, spawn a focused implementation loop:
 
-1. Spawn `lead-programmer` via `Agent` with:
+1. Spawn `lead-programmer` with:
    - The bug report (exact reproduction steps and root cause if known)
    - The constraint: minimum viable fix only, no cleanup
    - The affected files (from bug report Technical Context section)
@@ -128,13 +128,13 @@ For each code fix in the approved scope, spawn a focused implementation loop:
 2. Ask once, for the whole set: "May I apply these fixes? [BUG-ID → files, one
    line each]". No code changes before this approval.
 
-3. On yes, hand each approved fix back to `lead-programmer` (a new `Agent` call
+3. On yes, hand each approved fix back to `lead-programmer` (a new subagent call
    carrying its plan) to implement it and run targeted tests with `commands.test`
    from `project.yaml`, narrowed to the affected suite where the runner allows —
    never a runner line written from memory. If `commands.test` is unset, say so
    and record `Tests: NOT RUN — commands.test unset` for that bug.
 
-4. Spawn `qa-tester` via `Agent` to verify: does the bug reproduce after the fix?
+4. Spawn `qa-tester` to verify: does the bug reproduce after the fix?
 
 For config/data-only fixes: make the change directly (no programmer agent needed). First ask, naming the file and the change: "May I edit `[config file]` — `[key]`: [old value] → [new value]?" Confirm the value changed and re-run any relevant smoke test.
 
@@ -144,7 +144,7 @@ For config/data-only fixes: make the change directly (no programmer agent needed
 
 This is a lightweight QA pass — not a full `$team-qa`. The patch is already QA-approved from the release gate; we are only re-verifying the changed areas.
 
-Spawn `qa-lead` via `Agent` with:
+Spawn `qa-lead` with:
 - List of all changed files
 - List of bugs fixed (with verification status from Phase 4)
 - The smoke check scope for the affected systems
@@ -153,7 +153,7 @@ Ask qa-lead to determine: **Is a targeted smoke check sufficient, or do any fixe
 
 Run the required QA scope:
 - **Targeted smoke check** — run `$smoke-check` (it takes no system argument)
-- **Broader regression** — run the affected systems' tests in the engine's test root (`tests/unit/` and `tests/integration/` Godot and Web, `Assets/Tests/` Unity, `Source/<Module>/Private/Tests/` Unreal — `.claude/docs/directory-structure.md`) with `commands.test` from `project.yaml`, narrowed to the affected suites where the runner allows — never a runner line written from memory. If `commands.test` is unset, the broader regression is NOT ASSESSED; say so.
+- **Broader regression** — run the affected systems' tests in the engine's test root (`tests/unit/` and `tests/integration/` Godot and Web, `Assets/Tests/` Unity, `Source/<Module>/Private/Tests/` Unreal — `.codex/game-studios/docs/directory-structure.md`) with `commands.test` from `project.yaml`, narrowed to the affected suites where the runner allows — never a runner line written from memory. If `commands.test` is unset, the broader regression is NOT ASSESSED; say so.
 
 QA verdict must be PASS or PASS WITH WARNINGS before proceeding. If FAIL: scope the failing fix out of the day-one patch and defer to 1.1.
 

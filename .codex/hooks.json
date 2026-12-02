@@ -1,5 +1,5 @@
 {
-  "description": "Opt-in Codex hooks ported from Claude Code Game Studios. Review and trust these hooks in Codex before use.",
+  "description": "Optional Codex Game Studios project hooks. Review and trust these hooks in Codex before use.",
   "hooks": {
     "SessionStart": [
       {

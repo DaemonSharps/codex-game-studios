@@ -3,32 +3,23 @@
 | Field | Value |
 |-------|-------|
 | **Engine Version** | Unity 6.3 LTS |
-| **Installed at pin time** | NOT DETERMINED — `/setup-engine` §3 probes the installed editor and records the result here. |
+| **Installed at pin time** | NOT DETERMINED — `$setup-engine` §3 probes the installed editor and records the result here. |
 | **Release Date** | December 2025 |
 | **Latest editor on the pinned line** | 6000.3.26f1 (Oct 8, 2026) |
 | **Project Pinned** | 2026-02-13 |
 | **Last Docs Verified** | 2026-10-17 (release timeline, newer releases, latest 6.3 LTS editor); 2026-02-13 (rest of directory) |
-| **LLM Knowledge Cutoff** | May 2025 |
+| **Reference timeline baseline** | May 2025 |
 
 ## Knowledge Gap Warning
 
-May 2025 is a floor for every model the studio runs on: a newer model may know more, but check this folder first.
-
-The LLM's training data likely covers Unity up to ~2022 LTS (2022.3). The entire
-Unity 6 release series (formerly Unity 2023 Tech Stream) introduced significant
-changes that the model does NOT know about. Always cross-reference this directory
-before suggesting Unity API calls.
+Check the API against this reference and the version installed in the game. The May 2025 baseline dates the release timeline below.
 
 ## Installed-Version Gap Warning
 
-The warning above is one-directional — it covers the **model** knowing less than
-this pin. The reverse gap is real and `/setup-engine` §3 creates it deliberately
-("pin the newer one and upgrade later"): this reference can sit **ahead of the
-installed editor**, and an agent citing it correctly then emits APIs that do not
-compile locally. **Check `Installed at pin time` above before trusting a
+The project can pin a newer engine while an older editor is still installed. APIs added after the installed version may fail to compile. **Check `Installed at pin time` above before trusting a
 version-qualified claim** — `NOT DETERMINED` means the gap is unknown, not absent.
 
-## Post-Cutoff Version Timeline
+## Releases since the baseline
 
 | Version | Release | Risk Level | Key Theme |
 |---------|---------|------------|-----------|
@@ -63,12 +54,12 @@ supported "until the next release - in this case 6.7 - arrives" and that it
 come from Unity's release API
 https://services.api.unity.com/unity/editor/release/v1/releases (6.3 LTS first
 editor 6000.3.0f1 on Dec 3, 2025; latest 6000.3.26f1 on Oct 8, 2026). Upgrading
-the pin is a decision for when 6.7 LTS ships and `/setup-engine` re-pins; until
+the pin is a decision for when 6.7 LTS ships and `$setup-engine` re-pins; until
 then new projects stay on 6.3 LTS.
 
-## Unity 6 Releases Before the Cutoff
+## Unity 6 Releases before the baseline
 
-These two predate the May 2025 cutoff, so they are not post-cutoff. The Knowledge
+These two predate the May 2025 baseline. The Knowledge
 Gap Warning above still applies to them: treat their APIs as unconfirmed until
 checked against this directory.
 

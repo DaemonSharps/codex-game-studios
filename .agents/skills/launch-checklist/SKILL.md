@@ -6,16 +6,15 @@ description: "Launch readiness across every department: code, content, store, ma
 ## Codex invocation and environment
 
 Invoke this workflow as `$launch-checklist`. Treat any text following the skill name as its arguments (expected form: `[launch-date or 'dry-run']`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys rigor,workflow,project.stage,cert_tier,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys rigor,workflow,project.stage,cert_tier,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
-Resolved above — use as-is. No block → defaults in `.claude/docs/config-resolution.md`.
 
 # Launch Checklist
 
@@ -35,7 +34,7 @@ trains the reader to skip the list, which defeats the gate:
   decision, unset is a missing one, and they must not produce the same output.
   Branch on the **four values this key takes** — `none | itch | steam | console` —
   and not on platform names. The full requirement table is the `## platform.cert_tier`
-  section of `.claude/docs/effects-map.md` — read **only that section** (Grep its
+  section of `.codex/game-studios/docs/effects-map.md` — read **only that section** (Grep its
   heading, then a bounded Read); the file as a whole is not a runtime input.
   - `none` — **emit no certification section at all.** Internal release, alpha or
     jam game. Say the section was omitted and why; do not leave it blank.
@@ -68,7 +67,7 @@ Read the argument for the launch date or `dry-run` mode. Dry-run mode generates 
 
 ## Phase 2: Gather Project Context
 
-- Read `CLAUDE.md` for tech stack, target platforms, and team structure
+- Read `AGENTS.md` for tech stack, target platforms, and team structure
 - Read the latest milestone in `production/milestones/`
 - Read any existing release checklist in `production/releases/`
 - Read the content calendar in `design/live-ops/content-calendar.md` if it exists
@@ -86,7 +85,7 @@ Read the argument for the launch date or `dry-run` mode. Dry-run mode generates 
 > reads either `scanned [N] files, [M] hits` or
 > `NOT ASSESSED — [code root unresolved | no source files | no asset folder | directory empty]`.
 > Never a bare tick. The code root is `src/`, `Assets/` or `Source/` by engine
-> (resolve per `.claude/docs/code-root-resolution.md`); assets live in
+> (resolve per `.codex/game-studios/docs/code-root-resolution.md`); assets live in
 > `assets/`, `Assets/` or `Content/`.
 >
 > This applies to all four bullets below: each searches the same way, for

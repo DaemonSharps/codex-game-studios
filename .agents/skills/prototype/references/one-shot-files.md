@@ -127,7 +127,7 @@ person's: every game reads it and none owns it. The card file says how to read i
 references/
   notes.md       optional: a line per file or clip link
   cave-ui.png    what they dropped in: images, screenshots, UI, sounds
-  pasted-1.png   an image pasted in the chat, saved by references-save.sh
+  palette.png    a user-supplied local reference, saved by references-save.sh
 ```
 
 A `notes.md` line names a file or a link, then what to take, what to avoid, or `use`:

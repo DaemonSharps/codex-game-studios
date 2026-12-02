@@ -21,7 +21,7 @@ def session_start_context(event: dict[str, Any]) -> str:
     if not isinstance(cwd, str) or not cwd:
         return "Game Studios context: Codex did not provide a working directory."
     root = Path(cwd)
-    lines = ["Claude Code Game Studios project context (Codex port)."]
+    lines = ["Codex Game Studios project context."]
 
     try:
         branch = subprocess.run(
@@ -165,7 +165,7 @@ def _dangerous_command_reason(command: str) -> str | None:
 
 
 def pre_tool_use_decision(event: dict[str, Any]) -> str | None:
-    """Deny narrowly recognized commands already blocked by upstream policy."""
+    """Apply the command checks configured by Game Studios."""
     if event.get("hook_event_name") != "PreToolUse" or event.get("tool_name") != "Bash":
         return None
     tool_input = event.get("tool_input")
@@ -173,11 +173,11 @@ def pre_tool_use_decision(event: dict[str, Any]) -> str | None:
     if not isinstance(command, str):
         return None
     reason = _dangerous_command_reason(command)
-    return f"Blocked by the ported project safety rule: {reason}." if reason else None
+    return f"Blocked by the project safety rule: {reason}." if reason else None
 
 
 def post_tool_use_reminder(event: dict[str, Any]) -> str | None:
-    """Advisory parity for the upstream skill-change notification."""
+    """Identify changes to project skills and subagent definitions."""
     if event.get("hook_event_name") != "PostToolUse" or event.get("tool_name") != "apply_patch":
         return None
     tool_input = event.get("tool_input")
@@ -239,7 +239,7 @@ class HookFixtures(unittest.TestCase):
             self.assertIn("Git status:", result)
             self.assertEqual(before, sorted(item.name for item in root.iterdir()))
 
-    def test_pre_tool_use_blocks_upstream_deny_examples(self) -> None:
+    def test_pre_tool_use_blocks_dangerous_commands(self) -> None:
         for command in (
             "git push origin main --force",
             "git -C repo push origin main --force",

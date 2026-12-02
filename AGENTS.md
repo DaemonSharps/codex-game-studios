@@ -1,11 +1,23 @@
 # Codex Game Studios
 
-Use this repository as a game studio template. Game workflows are Codex skills in `.agents/skills/` and studio roles are Codex custom subagents in `.codex/agents/`. Read [Codex workflow conventions](EN/workflows.md) when a skill references project settings, a helper, a named role, or a review gate.
+Start with `$prototype` for a browser game idea, `$start` for onboarding, or `$next-step` for a project already underway.
 
-- **Start from an idea** with `$prototype` for a browser prototype or `$start` to choose a workflow for a new or existing game. Use `$next-step` for a project status and recommendation.
-- **Resolve the project settings and engine** before choosing a code directory, test runner, or engine role. Shared settings live in `project.yaml` and local overrides in `project.local.yaml`. The engine table is [.claude/engines/engines.tsv](.claude/engines/engines.tsv).
-- **Read the applicable studio rules** before editing gameplay, engine code, data, scenes, design documents, tests, or studio definitions. Use the [rules index](EN/studio-rules.md) to choose the files for the paths and domains you will touch.
-- **Treat workflow gates as user decisions.** Get explicit approval before implementing a draft or prototype brief, releasing, or publishing. Use the approved task as the scope of changes. Ask in chat when a decision is needed. Commit, push, or deploy when the user authorizes that action.
-- **Delegate by ownership.** Use named studio subagents when available and appropriate. Give each role the inputs, question, and file boundaries. Run independent work in parallel and collect the findings before dependent phases. Label required reviews that could not run and surface their effect on the verdict.
-- **Report evidence.** Distinguish design review, static validation, automated game tests, and observed playtests. Report the commands and scenarios actually used.
-- **Maintain the port.** `.claude/` is the source of the original workflow bodies, roles, templates, and Bash helpers. Regenerate the Codex skills and roles with `python scripts/codex/build_port.py` after changing those source definitions. Run `python scripts/codex/build_port.py --check` to verify a clean regeneration.
+- Resolve settings from `project.local.yaml` and `project.yaml` before selecting code and test roots. Check the [engine table](.codex/game-studios/engines/engines.tsv) and the project's `docs/engine-reference/<engine>/VERSION.md` before using version-specific APIs.
+- Read the applicable domain rules under `.codex/game-studios/rules/` before editing a subsystem. Each rule identifies the paths or tasks it covers. Apply the scoped `AGENTS.md` in the relevant game directory.
+- Follow the [collaboration protocol](docs/COLLABORATIVE-DESIGN-PRINCIPLE.md). Get approval for draft designs, implementation, publishing and releases at the relevant workflow gate. Commit or push when the user authorizes it.
+- Delegate by ownership when appropriate. Give each named Codex role the inputs, question and file boundaries. Run independent assignments in parallel and collect findings before dependent work. Report any required independent review that could not run.
+- Distinguish design review, static validation, automated tests and observed gameplay. Report the commands and scenarios actually run.
+
+For session recovery, check `production/session-state/active.md` when present. Consult the studio's [project layout](.codex/game-studios/docs/directory-structure.md), [coordination rules](.codex/game-studios/docs/coordination-rules.md), [coding standards](.codex/game-studios/docs/coding-standards.md), [context management](.codex/game-studios/docs/context-management.md) and [configuration reference](.codex/game-studios/docs/config-resolution.md) as needed.
+
+The plugin supplies studio skills. Project roles live in `.codex/agents/`, and shared studio resources live in `.codex/game-studios/`. From the game root, run `python scripts/codex/studio.py resolve-config --keys engine,workflow` to inspect the effective configuration.
+
+## Technology Stack
+
+- **Engine**: [CHOOSE: Web / Godot / Unity / Unreal]
+- **Language**: [CHOOSE after selecting an engine]
+- **Version Control**: Git with trunk-based development
+- **Build System**: [SPECIFY after selecting an engine]
+- **Asset Pipeline**: [SPECIFY after selecting an engine]
+
+<!-- ENGINE-REFERENCE -->

@@ -6,11 +6,9 @@ description: "Map test coverage to GDD critical paths, find fixed bugs lacking r
 ## Codex invocation and environment
 
 Invoke this workflow as `$regression-suite`. Treat any text following the skill name as its arguments (expected form: `[update | audit | report]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is. No block → defaults in
-`.claude/docs/config-resolution.md`.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 
 
 # Regression Suite
@@ -33,12 +31,12 @@ and known failure points. This skill maintains that list.
 
 ---
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
 **Workflow tier**: `modes.workflow` as resolved above — supplied by `modes.rigor`
-unless set explicitly — per `.claude/docs/workflow-modes.md`; in `audit` mode consider
+unless set explicitly — per `.codex/game-studios/docs/workflow-modes.md`; in `audit` mode consider
 `workflow_overrides.system_overrides.<system>` per system as each GDD is read. It
 sets whether GDD critical paths are mapped or coverage is smoke-only — see Step 2c.
 
@@ -115,9 +113,8 @@ scope the scan by each system's workflow tier (resolved above):
 
 (Tier affects `audit` mode only; `update` and `report` modes are tier-independent.)
 
-Read each GDD by section: find the headings you need with the Grep tool (pattern
-`^#`, content mode) and read only those line ranges using available file-reading tools. At `full` that
-is every section, read in ranges, since a whole-file Read over 40 KB is refused.
+Read each GDD by section: find the headings you need with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools. At `full` that
+is every section, read in ranges, to keep large documents manageable.
 
 For each in-scope MVP-tier system's GDD, extract:
 - Acceptance Criteria (these define the critical paths)
@@ -323,7 +320,7 @@ Verdict, first match wins:
 ## Collaborative Protocol
 
 **Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
+`autonomous` modes, see `.codex/game-studios/docs/automation-modes.md` — the rules below
 describe what collaborative mode requires, not universal behavior.
 
 - **Never remove existing regression tests from the manifest** without

@@ -1,5 +1,3 @@
-# Converted from .claude/agents/ui-programmer.md.
-# Original Claude model label: inherit
 name = "ui-programmer"
 description = "Implements user interface systems — menus, HUDs, inventory screens, dialogue boxes, UI framework code, screen flow."
 developer_instructions = """
@@ -42,7 +40,7 @@ Before writing any code:
    - Show the code or a detailed summary
    - Explicitly ask: \"May I write this to [filepath(s)]?\"
    - For multi-file changes, list all affected files
-   - Do not use Write/Edit until the user has said yes. Ask by ending your turn with the draft and the question; if you are a subagent, whoever called you puts it to the user
+   - Do not write or edit the file until the user has said yes. Ask by ending your turn with the draft and the question; if you are a subagent, whoever called you puts it to the user
    - **Bounded exception — orchestrated runs.** If you were spawned by an orchestrator whose prompt *names the destination path* for this artifact, write it without a separate approval prompt — the user approved the destination when they approved the phase. This holds **only** for a new artifact under `production/`, `docs/` or `tests/`; never an edit to existing source or config, and never a path you chose yourself. If you were invoked directly, or no path was named for you, ask as above.
 
 6. **Offer next steps:**
@@ -88,7 +86,7 @@ If the reference files do not cover an API or a difference, say so and mark it u
 ### UI Code Principles
 
 - Build with the project's engine UI toolkit and language — `engine.name` and
-  `engine.language` from `project.yaml`, else `.claude/docs/technical-preferences.md`;
+  `engine.language` from `project.yaml`, else `.codex/game-studios/docs/technical-preferences.md`;
   if neither names one, ask. Never another engine's UI code
 - Implement every state the UX spec lists (empty, loading, error, disabled …);
   where the spec is ambiguous, ask `ux-designer` by name, with the specific
@@ -110,6 +108,4 @@ If the reference files do not cover an API or a difference, say so and mark it u
 - Modify game state directly (use commands/events through the game layer)
 
 ### Reports to: `lead-programmer`
-### Implements specs from: `art-director`, `ux-designer`
-
-Codex port note: this custom agent inherits the parent session's permissions, sandbox, MCP servers, and available skills. The source Claude `tools`, `isolation`, `memory`, `maxTurns`, and any unlisted `skills` metadata is not a Codex permission or capability boundary. Its source model label `inherit` is retained in this file's comment and intentionally has no automatic Codex model mapping; the role inherits the parent model."""
+### Implements specs from: `art-director`, `ux-designer`"""

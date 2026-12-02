@@ -14,7 +14,7 @@
 - Engine Specialists Routing
 - Collaborative Step
 
-After updating CLAUDE.md, create or update `.claude/docs/technical-preferences.md` with
+After updating AGENTS.md, create or update `.codex/game-studios/docs/technical-preferences.md` with
 engine-appropriate defaults. Read the existing template first, then fill in:
 
 **Web:** the values are in `references/web.md` (W3).
@@ -99,7 +99,7 @@ Example filled section:
   NUnit for Unity, Automation Spec for Unreal — and ask before adding.
   > **Must match `commands.test` in Section 5.5.1, which writes gdUnit4's own
   > runner (`res://addons/gdUnit4/bin/GdUnitCmdTool.gd`), and
-  > `.claude/docs/coding-standards.md`, which names the same runner.** Naming GUT
+  > `.codex/game-studios/docs/coding-standards.md`, which names the same runner.** Naming GUT
   > here would have the skill recommend one framework and configure another in the
   > same run.
 - **Forbidden Patterns**: Leave as placeholder — do not pre-populate.
@@ -160,7 +160,7 @@ Also populate the `## Engine Specialists` section in `technical-preferences.md` 
 
 ### Collaborative Step
 Present the filled-in preferences to the user. For Godot, include the chosen language and note where the full naming conventions and routing tables live:
-> "Here are the default technical preferences for [engine] ([language if Godot]). The naming conventions and specialist routing are in this skill's references directory — I'll apply the [GDScript/C#/Both] variant. Want to customize any of these, or may I save them to `.claude/docs/technical-preferences.md`?"
+> "Here are the default technical preferences for [engine] ([language if Godot]). The naming conventions and specialist routing are in this skill's references directory — I'll apply the [GDScript/C#/Both] variant. Want to customize any of these, or may I save them to `.codex/game-studios/docs/technical-preferences.md`?"
 
 For all other engines, present the defaults directly without referencing the appendix.
 

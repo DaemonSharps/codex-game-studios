@@ -6,9 +6,9 @@ description: "Sets up and pins the engine version: web for a new project unless 
 ## Codex invocation and environment
 
 Invoke this workflow as `$setup-engine`. Treat any text following the skill name as its arguments (expected form: `[engine] | [engine version] | refresh | upgrade [old-version] [new-version] | no args for guided selection`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Engine Setup
 
 When this skill is invoked:
@@ -22,7 +22,7 @@ artifact this skill expects and the finish path it recommends in §12:
 - **`standard` / `full`** — the design artifact is `design/gdd/game-concept.md`
   and the finish path is the full pipeline.
 
-If the block did not render (shell preprocessing disabled), assume `minimal` (the default).
+If the helper fails, resolve the workflow from project settings as described above.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
 to wait. A skipped or dismissed question is not an answer: ask again in plain text.
@@ -53,9 +53,9 @@ Modes:
 
 **Read `references/3-version.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
-## 4. Update CLAUDE.md Technology Stack
+## 4. Update AGENTS.md Technology Stack
 
-**Read `references/4-claude-md-stack.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**Read `references/4-agents-md-stack.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
 ## 5. Populate Technical Preferences
 
@@ -77,7 +77,7 @@ Modes:
 
 **Read `references/7.5-scaffold.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
-## 8. Verify the CLAUDE.md Import
+## 8. Verify the AGENTS.md Engine Link
 
 **Read `references/8-verify.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
@@ -132,9 +132,9 @@ If invoked as `$setup-engine refresh`:
   mirror). If the two ever diverge, `project.yaml` is authoritative.
 - Ask before overwriting reference docs (they hold checked notes); append or update
 - If reference docs already exist for a different engine, ask before replacing
-- Always show the user what you're about to change before making CLAUDE.md edits
+- Always show the user what you're about to change before making AGENTS.md edits
 - If a web search returns ambiguous results, show the user and let them decide
-- When the user chose **GDScript**: copy the GDScript CLAUDE.md template from **A1** in `references/godot-language-config.md` exactly. Do not add "C++ via GDExtension" to the Language field. GDScript projects may use GDExtension, but it is not a primary project language. The `godot-gdextension-specialist` in the routing table is available for when native extensions are needed — it does not make C++ a project language.
+- When the user chose **GDScript**: copy the GDScript AGENTS.md template from **A1** in `references/godot-language-config.md` exactly. Do not add "C++ via GDExtension" to the Language field. GDScript projects may use GDExtension, but it is not a primary project language. The `godot-gdextension-specialist` in the routing table is available for when native extensions are needed — it does not make C++ a project language.
 
 ---
 
@@ -146,7 +146,7 @@ Moved out of this file so it costs nothing on non-Godot runs.
 `references/godot-language-config.md`
 and use the subsection for the chosen language:
 
-- **A1** — CLAUDE.md Technology Stack templates (GDScript / C# / Both)
+- **A1** — AGENTS.md Technology Stack templates (GDScript / C# / Both)
 - **A2** — naming conventions
 - **A3** — engine specialist routing and file-extension tables
 

@@ -6,9 +6,9 @@ description: "Holistic cross-GDD review — contradictions between systems, domi
 ## Codex invocation and environment
 
 Invoke this workflow as `$review-all-gdds`. Treat any text following the skill name as its arguments (expected form: `[focus: full | consistency | design-theory | since-last-review]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Review All GDDs
 
 This skill reads every system GDD simultaneously and performs two complementary
@@ -29,7 +29,7 @@ completeness. This skill reviews the *relationships* between all GDDs.
 - Before `$create-architecture` begins (architecture built on inconsistent GDDs
   inherits those inconsistencies)
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -44,7 +44,7 @@ Every `ask the user` call follows `.claude/docs/automation-modes.md`
 
 ---
 
-**`workflow`** per GDD (per `.claude/docs/workflow-modes.md`): each GDD validates
+**`workflow`** per GDD (per `.codex/game-studios/docs/workflow-modes.md`): each GDD validates
 against its effective tier — the project value, overridden per system by the
 `system_overrides` row for that system when the block lists one. At `full`, validate all 8
 sections across all GDDs. At `standard`, validate the 5 required sections;
@@ -58,7 +58,7 @@ surfaced as advisory only. At `minimal`, this skill is not applicable (no GDDs).
 ### Parallel Execution
 
 Phase 2 (Consistency) and Phase 3 (Design Theory) are independent — they read
-the same GDD inputs but produce separate reports. Spawn both as parallel `Agent`
+the same GDD inputs but produce separate reports. Spawn both as parallel subagent
 agents simultaneously rather than waiting for Phase 2 to complete before
 starting Phase 3. Collect both results before writing the combined report.
 
@@ -75,9 +75,9 @@ consistency and design-theory review is its domain.
   structure and the game pillars.
 - The full entity registry contents (`design/registry/entities.yaml`) if loaded in Phase 1b (paste the registry text, not just a file path)
 - The specific checklist items assigned to that agent's phase (Phase 2 gets 2a–2f; Phase 3 gets 3a–3g)
-- The engine name and version — `engine.name` and `engine.version` from `project.yaml`, resolving each field independently (if its key is absent or empty, use `.claude/docs/technical-preferences.md`) — plus `docs/engine-reference/[engine]/VERSION.md`
+- The engine name and version — `engine.name` and `engine.version` from `project.yaml`, resolving each field independently (if its key is absent or empty, use `.codex/game-studios/docs/technical-preferences.md`) — plus `docs/engine-reference/[engine]/VERSION.md`
 
-Do not rely on the subagent to re-read these files — it has its own context window and cannot access Phase 1 results unless they are explicitly passed in the `Agent` prompt.
+Do not rely on the subagent to re-read these files — it has its own context window and cannot access Phase 1 results unless they are explicitly passed in the subagent prompt.
 
 ---
 
@@ -118,14 +118,14 @@ usually still there.
 If any spawned agent returns BLOCKED, errors, or fails to complete: **surface it
 immediately, don't proceed past a dependency it blocks, and always produce a
 partial report** (retry scope here = fewer GDDs / single-system). Full procedure:
-`.claude/docs/error-recovery-protocol.md`.
+`.codex/game-studios/docs/error-recovery-protocol.md`.
 
 ---
 
 ## Collaborative Protocol
 
 **In `collaborative` mode (the default).** For `guided` and `autonomous` modes,
-see `.claude/docs/automation-modes.md`. In `autonomous` mode the
+see `.codex/game-studios/docs/automation-modes.md`. In `autonomous` mode the
 PASS/CONCERNS/FAIL verdict is still printed and logged — only the closing
 handoff widget is skipped.
 

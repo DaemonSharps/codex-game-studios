@@ -5,10 +5,12 @@ description: "Critical-path smoke gate before QA hand-off — runs the automated
 
 ## Codex invocation and environment
 
-Invoke this workflow as `$smoke-check`. Treat any text following the skill name as its arguments (expected form: `[sprint | quick | --platform pc|console|mobile|all]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,testing.strict`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Invoke this workflow as `$smoke-check`. Treat any text following the skill name as its arguments (expected form: `[sprint | quick | --platform pc|console|mobile|all]`).
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,testing.strict`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Smoke Check
 
 This skill is the gate between "implementation done" and "ready for QA
@@ -23,7 +25,7 @@ Handing a broken build to QA wastes their time and demoralises the team.
 
 ---
 
-Every question follows `.claude/docs/automation-modes.md`
+Every question follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -82,7 +84,7 @@ Phase 5 outputs a per-platform verdict table in addition to the overall verdict.
 ## Collaborative Protocol
 
 **Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
+`autonomous` modes, see `.codex/game-studios/docs/automation-modes.md` — the rules below
 describe what collaborative mode requires, not universal behavior.
 
 - **Never treat NOT RUN as automatic FAIL** — record it as NOT RUN and let

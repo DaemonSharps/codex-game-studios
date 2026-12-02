@@ -1,4 +1,4 @@
-"""Run the upstream studio helpers from a Codex shell on Windows or Unix."""
+"""Run the game studio helpers from a Codex shell on Windows or Unix."""
 
 from __future__ import annotations
 
@@ -8,11 +8,13 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
-HELPERS = ROOT / ".claude" / "scripts"
-YAML_HELPER = ROOT / ".claude" / "hooks" / "yaml-helper.sh"
+RUNTIME = ROOT / ".codex" / "game-studios"
+HELPERS = RUNTIME / "scripts"
+YAML_HELPER = RUNTIME / "hooks" / "yaml-helper.sh"
 YAML_LOOKUPS = {
     "resolve_config",
     "resolve_setting",
@@ -53,7 +55,8 @@ def run_script(script: Path, arguments: list[str]) -> int:
         raise RuntimeError("The studio helper must resolve inside the checkout.")
     # A repo-relative POSIX path works in Git Bash and Unix Bash alike.
     relative_path = script.relative_to(ROOT).as_posix()
-    return subprocess.run([find_bash(), relative_path, *arguments], cwd=ROOT).returncode
+    env = {**os.environ, "STUDIO_PYTHON": sys.executable}
+    return subprocess.run([find_bash(), relative_path, *arguments], cwd=ROOT, env=env).returncode
 
 
 def main() -> int:
@@ -82,7 +85,7 @@ def main() -> int:
             return run_script(YAML_HELPER, options.arguments)
 
         if not re.fullmatch(r"[a-z][a-z0-9-]*\.sh", options.name):
-            parser.error("helper name must be an .sh filename in .claude/scripts/")
+            parser.error("helper name must be an .sh filename in .codex/game-studios/scripts/")
         return run_script(HELPERS / options.name, options.arguments)
     except (OSError, RuntimeError) as error:
         parser.exit(1, f"{error}\n")

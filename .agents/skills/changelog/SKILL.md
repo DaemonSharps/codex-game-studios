@@ -1,6 +1,6 @@
 ---
 name: changelog
-description: "Old name of /write-changelog. Prints one line, then runs /write-changelog."
+description: "Old name of $write-changelog. Prints one line, then runs $write-changelog."
 ---
 
 ## Compatibility alias

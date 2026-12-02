@@ -6,17 +6,15 @@ description: "Section-by-section UX spec authoring for a screen, flow or HUD. Re
 ## Codex invocation and environment
 
 Invoke this workflow as `$ux-design`. Treat any text following the skill name as its arguments (expected form: `[screen/flow name] or 'hud' or 'patterns' or 'accessibility'`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,docs.density`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is. No block → defaults in
-`.claude/docs/config-resolution.md`.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,docs.density`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 
 # UX Design
 
 When this skill is invoked:
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -26,15 +24,15 @@ accessibility criteria), the matching guide has it:
 
 | Producing | Guide |
 |---|---|
-| UX spec | `.claude/docs/templates/guidance/ux-spec-guide.md` |
-| HUD design | `.claude/docs/templates/guidance/hud-design-guide.md` |
-| Interaction patterns | `.claude/docs/templates/guidance/interaction-pattern-library-guide.md` (routes to three topic files) |
-| Accessibility requirements | `.claude/docs/templates/guidance/accessibility-requirements-guide.md` |
+| UX spec | `.codex/game-studios/docs/templates/guidance/ux-spec-guide.md` |
+| HUD design | `.codex/game-studios/docs/templates/guidance/hud-design-guide.md` |
+| Interaction patterns | `.codex/game-studios/docs/templates/guidance/interaction-pattern-library-guide.md` (routes to three topic files) |
+| Accessibility requirements | `.codex/game-studios/docs/templates/guidance/accessibility-requirements-guide.md` |
 
 **Load a guide per-section, never whole** — each is organised by section and the
 pointers in the templates name the exact section to read.
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`):
+**`workflow`** (see `.codex/game-studios/docs/workflow-modes.md`):
 - `full` — a UX spec is required per screen.
 - `standard` — core screens only (main menu, HUD, primary game loop).
 - `minimal` — not required. Can still be run voluntarily.
@@ -60,7 +58,7 @@ Four authoring modes exist based on the argument:
 
 > **`accessibility` is the only mode that writes outside `design/ux/`.** Its
 > output is a project-wide standard the per-screen specs consult, not a spec for
-> one screen — `.claude/docs/workflow-catalog.yaml`, the Pre-Production and
+> one screen — `.codex/game-studios/docs/workflow-catalog.yaml`, the Pre-Production and
 > Polish gates, and `$architecture-review` all check
 > `design/accessibility-requirements.md` at that exact path. Do not "tidy" it
 > under `design/ux/`: every one of those checks would stop matching, and the
@@ -98,11 +96,11 @@ the other two.**
 | UX Spec (screen or flow) | `references/sections-ux-spec.md` |
 | HUD Design | `references/sections-hud.md` |
 | Interaction Pattern Library | `references/sections-patterns.md` |
-| Accessibility Requirements | `.claude/docs/templates/guidance/accessibility-requirements-guide.md` |
+| Accessibility Requirements | `.codex/game-studios/docs/templates/guidance/accessibility-requirements-guide.md` |
 
 > The accessibility guidance lives under `templates/guidance/` rather than this
 > skill's `references/` because the template it documents
-> (`.claude/docs/templates/accessibility-requirements.md`) is consumed by
+> (`.codex/game-studios/docs/templates/accessibility-requirements.md`) is consumed by
 > `$ux-review` and the gate files too. Same rule applies: load only the part
 > covering the section you are authoring, never the whole file.
 
@@ -153,7 +151,7 @@ When delegating to another agent via Codex subagent delegation:
 ## Collaborative Protocol
 
 **In `collaborative` mode (the default).** For `guided` and `autonomous` modes,
-see the per-mode rules in `.claude/docs/automation-modes.md` — the steps below
+see the per-mode rules in `.codex/game-studios/docs/automation-modes.md` — the steps below
 describe what collaborative mode requires, not what applies universally.
 
 This skill follows the collaborative design principle at every step:

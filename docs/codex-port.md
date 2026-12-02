@@ -23,7 +23,3 @@
 ## Hooks and review
 
 [Хуки Codex](../RU/hooks.md) · [Codex hooks](../EN/hooks.md)
-
-## Updating the port
-
-[Сопровождение адаптации](../RU/workflows.md#сопровождение-адаптации) · [Maintain the adaptation](../EN/workflows.md#maintain-the-adaptation)

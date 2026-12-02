@@ -6,9 +6,9 @@ description: "Orchestrate the narrative team — narrative-director, writer, wor
 ## Codex invocation and environment
 
 Invoke this workflow as `$team-narrative`. Treat any text following the skill name as its arguments (expected form: `[narrative content description] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,team.size`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,team.size`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Team Narrative
 
 If no argument is provided, output usage guidance and exit without spawning any agents:
@@ -24,12 +24,11 @@ In `guided` mode the pipeline advances automatically unless a phase is BLOCKED;
 in `autonomous` mode it runs end to end, recording each phase outcome via
 `log_decision`. Decisions in `automation_always_ask` categories
 (`is_always_ask_category` helper) always prompt regardless of mode. See
-`.claude/docs/automation-modes.md`.
+`.codex/game-studios/docs/automation-modes.md`.
 
 ## Phase 0: Resolve Config
 
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+Apply `--review` to override the resolved `review_mode`.
 
 `review_mode` sets director-gate depth, and this pipeline has no director gate:
 no phase below spawns CD-, TD-, PR- or AD-PHASE-GATE, at any `review_mode`. Its
@@ -41,7 +40,7 @@ review, not an optional director gate, so `review_mode` never skips it (`team.si
 still decides who runs it — see Phase 4).
 
 `automation` drives the Decision Points note above. See the Decision Points note above and
-`.claude/docs/automation-modes.md` for how each mode changes pipeline behavior.
+`.codex/game-studios/docs/automation-modes.md` for how each mode changes pipeline behavior.
 
 **`team.size`**: which agents are active (orthogonal to review_mode gate-depth and workflow docs).
 - **`individual`** (default): `writer` only; `narrative-director` invoked only on an explicit pillar conflict. Other agents consulted via the writer, not spawned separately.
@@ -122,7 +121,7 @@ cover, so **you** write those after one approval (see "Write the finals"):
 > run to invent one, which defeats it. `$team-qa` Phase 4 carries the same
 > requirement for the same reason.
 
-> **Why this does not violate the Collaboration Protocol.** `CLAUDE.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `ask the user` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
+> **Why this does not violate the Collaboration Protocol.** `AGENTS.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `ask the user` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
 
 Launch independent agents in parallel where the pipeline allows it (e.g., Phase 2 agents can run simultaneously).
 
@@ -137,7 +136,7 @@ Delegate to **narrative-director**:
 - Output: narrative brief with story requirements
 
 ### Phase 2: World Foundation (parallel)
-Delegate in parallel — issue all three `Agent` calls simultaneously before waiting for any result:
+Delegate in parallel — issue all three subagent calls simultaneously before waiting for any result:
 - **world-builder**: Create or update lore entries for factions, locations, and history relevant to this content. Cross-reference against existing lore for contradictions. Set canon level for new entries.
 - **writer**: Draft character dialogue using voice profiles. Ensure all lines are under 120 characters, use named placeholders for variables, and are localization-ready.
 - **art-director**: Define character visual design direction for key characters appearing in this content (silhouette, visual archetype, distinguishing features). Specify environmental visual storytelling elements for each key space (prop composition, lighting notes, spatial arrangement). Define tone palette and cinematic direction for any cutscenes or scripted sequences.
@@ -156,8 +155,8 @@ Delegate to **level-designer**:
 - Ensure pacing serves both gameplay and story
 
 ### Phase 4: Review and Consistency
-Spawn `narrative-director` via `Agent` using gate **ND-CONSISTENCY**
-(`.claude/docs/director-gates/nd-consistency.md`). This phase runs in every review
+Spawn `narrative-director` using gate **ND-CONSISTENCY**
+(`.codex/game-studios/docs/director-gates/nd-consistency.md`). This phase runs in every review
 mode — it is this pipeline's own review, not an optional director gate. Pass the
 context that gate lists (the Phase 2–3 draft paths, the narrative bible or tone
 guide, the world rules, the affected character and faction profiles) — named
@@ -171,7 +170,7 @@ agent that owns each) or accept them. **REJECT** → do not start Phase 5; the
 contradictions are fixed first. **NOT ASSESSED [missing input]** → name the
 missing input, then supply it and re-run the gate, or carry
 `ND-CONSISTENCY: NOT ASSESSED — [input]` into the report's consistency review
-results; it is never read as APPROVE (`.claude/docs/director-gates.md`).
+results; it is never read as APPROVE (`.codex/game-studios/docs/director-gates.md`).
 
 **At `team.size: individual`** narrative-director is not in the active set, so the
 gate is not spawned. The writer checks the drafts against the same criteria, and
@@ -180,7 +179,7 @@ active at `team.size: individual`; consistency self-checked by writer." A
 self-check is not the gate's verdict, and the report must not present it as one.
 
 ### Phase 5: Polish (parallel)
-Delegate in parallel — issue every `Agent` call before waiting for any result:
+Delegate in parallel — issue every subagent call before waiting for any result:
 - **writer**: Final self-review — verify no line exceeds dialogue box constraints, all text uses string keys (not raw strings), placeholder variable names are consistent
 - **localization-lead**: Validate i18n compliance — check string key naming conventions, flag any strings with hardcoded formatting that won't survive translation, verify character limit headroom for languages that expand (German/Finnish typically +30%), confirm no cultural assumptions in text that would need locale-specific variants
 - **world-builder**: Finalize canon levels for all new lore entries
@@ -203,7 +202,7 @@ usually still there.
 
 If any spawned agent returns BLOCKED, errors, or cannot complete: **surface it
 immediately, don't proceed past a dependency it blocks, and always produce a
-partial report.** A skipped agent's section stays a named gap — never fill it with content of your own. Full procedure: `.claude/docs/error-recovery-protocol.md`.
+partial report.** A skipped agent's section stays a named gap — never fill it with content of your own. Full procedure: `.codex/game-studios/docs/error-recovery-protocol.md`.
 
 Common blockers:
 - Input file missing (story not found, GDD absent) → redirect to the skill that creates it

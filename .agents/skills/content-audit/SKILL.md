@@ -6,16 +6,15 @@ description: "Audit GDD content counts against what's implemented — planned vs
 ## Codex invocation and environment
 
 Invoke this workflow as `$content-audit`. Treat any text following the skill name as its arguments (expected form: `[system-name | --summary | (no arg = full audit)]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
-Resolved above — use as-is. No block → defaults in `.claude/docs/config-resolution.md`.
 
 # Content Audit
 
@@ -36,7 +35,7 @@ Parse the argument:
 
 ---
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`):
+**`workflow`** (see `.codex/game-studios/docs/workflow-modes.md`):
 - `full` — full content-count audit against all GDD specs.
 - `standard` — audit only specs in the required sections; list any count found
   outside them as not audited at this tier.
@@ -127,10 +126,9 @@ the two happened — a reader cannot tell from a green result.
 
 4. **Full-read in-scope GDD files** (or the single system GDD if a system
    name was given). This step needs the whole GDD: read it in ranges by its
-   headings (found with the Grep tool: pattern `^#`, content mode), since a
-   whole-file Read over 40 KB is refused.
+   headings (found with `rg -n '^#' <file>`), to keep large documents manageable.
 
-5. **For each GDD, extract explicit content counts or lists**, noting the `##` section each sits under — at `standard`, a count outside the required sections (`.claude/docs/workflow-modes.md`) goes on the "Not audited at this tier" list, never into the inventory. Look for patterns
+5. **For each GDD, extract explicit content counts or lists**, noting the `##` section each sits under — at `standard`, a count outside the required sections (`.codex/game-studios/docs/workflow-modes.md`) goes on the "Not audited at this tier" list, never into the inventory. Look for patterns
    like:
    - "N enemies" / "enemy types:" / list of named enemies
    - "N levels" / "N areas" / "N maps" / "N stages"
@@ -162,7 +160,7 @@ and levels are `Content/**/*.umap`. Skipping this finds zero levels on every
 Unreal project and reports them NOT STARTED.
 
 **On Unity, content lives under `Assets/`** (compare the case exactly —
-`.claude/docs/code-root-resolution.md`), and rarely in a `data/` folder. So on
+`.codex/game-studios/docs/code-root-resolution.md`), and rarely in a `data/` folder. So on
 Unity every `assets/…` glob below also runs under `Assets/`, without requiring
 a `data/` segment — for items, `Assets/**/items/**`, `Assets/**/Items/**` and
 `Assets/**/*Item*.asset` — and data files include `.asset` (ScriptableObjects)
@@ -171,7 +169,7 @@ on a Unity project and reports them NOT STARTED.
 
 **Levels / Areas / Maps:**
 - Glob `assets/**/*.tscn`, `assets/**/*.unity`, `assets/**/*.umap`
-- Glob the **code root** for scene files: `*.tscn` (Godot), `*.unity` (Unity); on Unreal, `Content/**/*.umap` instead (above). Web has no scene files: its levels are data files in a `levels/` folder under `data/` or `assets/data/`. Resolve the root per `.claude/docs/code-root-resolution.md`. **If the code root is unresolved, report `NOT ASSESSED — code root unresolved` rather than zero hits.**
+- Glob the **code root** for scene files: `*.tscn` (Godot), `*.unity` (Unity); on Unreal, `Content/**/*.umap` instead (above). Web has no scene files: its levels are data files in a `levels/` folder under `data/` or `assets/data/`. Resolve the root per `.codex/game-studios/docs/code-root-resolution.md`. **If the code root is unresolved, report `NOT ASSESSED — code root unresolved` rather than zero hits.**
 - Look for scene files in subdirectories named `levels/`, `areas/`, `maps/`,
   `worlds/`, `stages/`
 - Count unique files that appear to be level/scene definitions (not UI scenes)

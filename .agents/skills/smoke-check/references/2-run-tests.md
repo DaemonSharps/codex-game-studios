@@ -188,7 +188,7 @@ cannot tell a run of zero tests from a full one, so say so in the report;
 
 **Unknown engine / not configured:**
 "Engine not configured in `project.yaml` or
-`.claude/docs/technical-preferences.md`. Run `$setup-engine` to specify the
+`.codex/game-studios/docs/technical-preferences.md`. Run `$setup-engine` to specify the
 engine, then re-run `$smoke-check`."
 
 **If the test runner is not available in this environment** (no editor

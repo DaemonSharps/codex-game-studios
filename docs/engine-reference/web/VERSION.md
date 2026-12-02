@@ -11,15 +11,15 @@ game actually uses is read from its `package.json`, never from a setting.
 | **Installed at pin time** | PER PROJECT — the project's lockfile decides; see the Installed-Version Gap Warning |
 | **Project Pinned** | 2026-10-29 |
 | **Last Docs Verified** | 2026-10-29 (every page in this folder) |
-| **LLM Knowledge Cutoff** | May 2025 |
+| **Reference timeline baseline** | May 2025 |
 
 ## Pinned versions
 
 Exact versions, each published at least two weeks before the pin date. The
-web template's `package.json` (`.claude/engines/web/scaffold/`) pins exactly
+web template's `package.json` (`.codex/game-studios/engines/web/scaffold/`) pins exactly
 these, with its lockfile committed; when one changes here, it changes there.
 The template has no library, so it pins the first five; the starters
-(`.claude/engines/web/starters/`) pin their library from this table, each with
+(`.codex/game-studios/engines/web/starters/`) pin their library from this table, each with
 its own lockfile.
 
 | Package | Pinned | Published | First release of this major | Node |
@@ -40,9 +40,9 @@ its own lockfile.
   the JavaScript compiler API that 7.0 does not ship (`breaking-changes.md`).
 - **three.js types:** `three` ships no type declarations; `@types/three` does,
   versioned to match the three.js release.
-- **The one-shot uses the same three.js.** `/prototype` without an engine
-  bundles three.js 0.186.1 into one plain script (`.claude/scripts/vendor-three.sh`,
-  `.claude/skills/prototype/references/one-shot-files.md`), so a one-shot that
+- **The one-shot uses the same three.js.** `$prototype` without an engine
+  bundles three.js 0.186.1 into one plain script (`.codex/game-studios/scripts/vendor-three.sh`,
+  `references/one-shot-files.md` in the installed `$prototype` skill), so a one-shot that
   grows into a web project keeps its three.js version. Change both together.
 
 Sources: the npm registry (`registry.npmjs.org/<package>`: `time`, `engines`,
@@ -51,29 +51,19 @@ primary source on that date. Risk levels below are judgment **[J]**.
 
 ## Knowledge Gap Warning
 
-May 2025 is a floor for every model the studio runs on: a newer model may know more, but check this folder first.
-
-A model whose training data ends in May 2025 saw npm's latest at about
-Vite 6.3, TypeScript 5.8, Vitest 3.1, Playwright 1.52, three.js r176, Phaser
-3.88 and PixiJS 8.9. Every
-pinned version above is newer, and several are new majors with breaking
-changes the model does NOT know about: Vite 7 and 8 (Rolldown replaces Rollup
-and esbuild), TypeScript 6 and 7 (changed defaults; a native compiler with no
-JavaScript API), Vitest 4 and 5, and Phaser 4 (a rewritten renderer). Read
-`breaking-changes.md` and the library's page before writing config or library
-calls.
+Check the API against this reference and the version installed in the game. The May 2025 baseline dates the release timeline below.
 
 ## Installed-Version Gap Warning
 
 This file is the template's pin, not the project's. A project made from the
 template matches it until someone upgrades; an existing web project set up
-with `/setup-engine web` keeps its own versions, which can be older (Vite 5, Phaser 3, PixiJS 7) or
+with `$setup-engine web` keeps its own versions, which can be older (Vite 5, Phaser 3, PixiJS 7) or
 newer than these. **Before trusting a version-qualified claim here, read the
 version the project actually installs**: the package's entry in the lockfile,
 or `node_modules/<package>/package.json`. A Phaser 3 project needs Phaser 3
 code, whatever this page pins.
 
-## Post-Cutoff Version Timeline
+## Releases since the baseline
 
 | Package | Release | Risk | Key change |
 |---------|---------|------|------------|

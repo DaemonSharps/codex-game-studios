@@ -42,7 +42,7 @@ Users:
 ## 🔄 Collaborative Workflow Pattern
 
 > **At `rigor: minimal` (the default), the design record is the one-page
-> `design/game-brief.md`, not a set of GDDs.** `/brainstorm` writes it, and the
+> `design/game-brief.md`, not a set of GDDs.** `$brainstorm` writes it, and the
 > same question → options → decision → draft → approval protocol applies to it.
 > The GDD examples below show the `standard` and `full` tiers.
 
@@ -137,9 +137,9 @@ Every agent interaction should follow this pattern:
     User: "Yes, write it."  ← ONLY NOW does file get created
 
 11. AGENT WRITES FILE
-    Agent: [Uses Write tool]
+    Agent: [Writes the approved file]
            "Created design/gdd/crafting-system.md. Would you like me to run
-            /design-review to validate it against the standard?"
+            $design-review to validate it against the standard?"
 ```
 
 ---
@@ -220,15 +220,15 @@ Agent: [Writes code, runs through gameplay-code rule checks, fixes issues]
 
 ### 🎯 Brainstorming Tasks
 
-**Example:** `/brainstorm roguelike`
+**Example:** `$brainstorm roguelike`
 
 ```
 ❌ WRONG:
-User: "/brainstorm roguelike"
+User: "$brainstorm roguelike"
 Skill: [Generates 1 concept and writes it to design/concept.md]
 
 ✅ RIGHT:
-User: "/brainstorm roguelike"
+User: "$brainstorm roguelike"
 Skill: "I'll help you brainstorm roguelike concepts using professional
        ideation frameworks. First:
 
@@ -334,128 +334,19 @@ Skill: "Writing design/concept.md..."
 
 ---
 
-## 🎛️ Structured Decision UI (AskUserQuestion)
+## Decisions in Codex
 
-Use the `AskUserQuestion` tool to present decisions as a **selectable UI** instead
-of plain markdown text. This gives the user a clean interface to pick from options
-(or type "Other" for a custom answer).
+For decisions such as a crafting economy, explain how each option would affect the
+player. For example, experimenting with recipes rewards discovery, while learning
+recipes from an NPC gives players a clear progression path. Ask which experience
+the project should target. A short set of labeled choices works in either the
+chat or the decision UI when the current Codex session offers one.
 
-### The Explain → Capture Pattern
-
-Detailed reasoning doesn't fit in the tool's short descriptions. So use a two-step
-pattern:
-
-1. **Explain first** — Write your full expert analysis in conversation text:
-   detailed pros/cons, theory references, example games, pillar alignment. This is
-   where the reasoning lives.
-
-2. **Capture the decision** — Call `AskUserQuestion` with concise option labels
-   and short descriptions. The user picks from the UI or types a custom answer.
-
-### When to Use AskUserQuestion
-
-✅ **Use it for:**
-- Every decision point where you'd present 2-4 options
-- Initial clarifying questions with constrained answers
-- Batching up to 4 independent questions in one call
-- Next-step choices ("Draft formulas or refine rules first?")
-- Architecture decisions ("Static utility or singleton?")
-- Strategic choices ("Simplify scope, slip deadline, or cut feature?")
-
-❌ **Don't use it for:**
-- Open-ended discovery questions ("What excites you about roguelikes?")
-- Single yes/no confirmations ("May I write to file?")
-- When running as a subagent (spawned through the `Agent` tool), which never gets
-  the tool: end with the options as a short labeled list and let the caller ask
-
-A question that comes back skipped, dismissed or empty is not an answer. Act on
-nothing; ask again in plain text and wait (`.claude/docs/automation-modes.md`).
-
-### Format Guidelines
-
-- **Labels**: 1-5 words (e.g., "Hybrid Discovery", "Full Randomized")
-- **Descriptions**: 1 sentence summarizing the approach and key trade-off
-- **Recommended**: Add "(Recommended)" to your preferred option's label
-- **Previews**: Use `markdown` field for comparing code structures or formulas
-- **Multi-select**: Use `multiSelect: true` when choices aren't mutually exclusive
-
-### Example — Multi-Question Batch (Clarifying Questions)
-
-After introducing the topic in conversation, batch constrained questions:
-
-```
-AskUserQuestion:
-  questions:
-    - question: "Should crafting recipes be discovered or learned?"
-      header: "Discovery"
-      options:
-        - label: "Experimentation"
-          description: "Players discover by trying combinations — high mystery"
-        - label: "NPC/Book Learning"
-          description: "Recipes taught explicitly — accessible, lower mystery"
-        - label: "Tiered Hybrid"
-          description: "Basic recipes learned, advanced discovered — best of both"
-    - question: "How punishing should failed crafts be?"
-      header: "Failure"
-      options:
-        - label: "Materials Lost"
-          description: "All consumed on failure — high stakes, risk/reward"
-        - label: "Partial Recovery"
-          description: "50% returned — moderate risk"
-        - label: "No Loss"
-          description: "Materials returned, only time spent — forgiving"
-```
-
-### Example — Design Decision (After Full Analysis)
-
-After writing the full pros/cons analysis in conversation text:
-
-```
-AskUserQuestion:
-  questions:
-    - question: "Which crafting approach fits your vision?"
-      header: "Approach"
-      options:
-        - label: "Hybrid Discovery (Recommended)"
-          description: "Discovery base with earned hints — balances exploration and accessibility"
-        - label: "Full Discovery"
-          description: "Pure experimentation — maximum mystery, risk of frustration"
-        - label: "Hint System"
-          description: "Progressive hints reveal recipes — accessible but less surprise"
-```
-
-### Example — Strategic Decision
-
-After presenting the full strategic analysis with pillar alignment:
-
-```
-AskUserQuestion:
-  questions:
-    - question: "How should we handle crafting scope for Alpha?"
-      header: "Scope"
-      options:
-        - label: "Simplify to Core (Recommended)"
-          description: "Recipe discovery only, 10 recipes — makes deadline, pillar visible"
-        - label: "Full Implementation"
-          description: "Complete system, 30 recipes — slips Alpha by 1 week"
-        - label: "Cut Entirely"
-          description: "Drop crafting, focus on combat — deadline met, pillar missing"
-```
-
-### Team Skill Orchestration
-
-In team skills, subagents return their analysis as text. The **orchestrator**
-(main session) calls `AskUserQuestion` at each decision point between phases:
-
-```
-[game-designer returns 3 combat approaches with analysis]
-
-Orchestrator uses AskUserQuestion:
-  question: "Which combat approach should we develop?"
-  options: [concise summaries of the 3 approaches]
-
-[User picks → orchestrator passes decision to next phase]
-```
+Allow the user to suggest another approach. Wait for their answer when the
+next step requires a decision. A specialist working in a subagent session can
+return its options and trade-offs to the lead for discussion with the user.
+Follow the project's automation settings for routine changes.
+See `.codex/game-studios/docs/automation-modes.md`.
 
 ---
 
@@ -474,7 +365,7 @@ Every file write must follow:
 2. User: "Yes" or "No, change X first" or "Show me the full draft"
 
 3. IF User says "Yes":
-   Agent: [Uses Write/Edit tool]
+   Agent: [Applies the approved changes]
           "Written to [filepath]. Next steps?"
 
    IF User says "No":
@@ -567,10 +458,10 @@ Agents should be:
 
 ## 🎯 Applying This to Team Skills
 
-Team skills (like `/team-combat`) orchestrate multiple agents, but still collaborative:
+Team skills (like `$team-combat`) orchestrate multiple agents, but still collaborative:
 
 ```
-User: "/team-combat 'grappling hook ability'"
+User: "$team-combat 'grappling hook ability'"
 
 Skill (Coordinator):
 "I'll coordinate the combat team to design and implement the grappling hook.
@@ -611,7 +502,7 @@ Skill (Coordinator):
 "All 4 subsystems implemented. Would you like me to:
  A) Have gameplay-programmer integrate them now
  B) Let you test each independently first
- C) Run /code-review before integration?"
+ C) Run $code-review before integration?"
 ```
 
 The orchestration is automated, but **decision points stay with the user**.

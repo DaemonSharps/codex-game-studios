@@ -6,7 +6,7 @@ Read at Section 8, after drafting its art side. It is what the
 ## Inputs
 
 `performance.*` and `engine.name` from `project.yaml` (Phase 0 read them; absent
-keys fall back to `.claude/docs/technical-preferences.md`) and `platform.*`.
+keys fall back to `.codex/game-studios/docs/technical-preferences.md`) and `platform.*`.
 Use the numbers the project states, never ones you substitute. With no budget
 stated, say so in the section ("no texture memory budget set") instead of
 inventing one.

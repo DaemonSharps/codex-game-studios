@@ -40,7 +40,7 @@ For `since-last-review` mode, compute the scope deterministically instead of
 reasoning through git history:
 
 ```
-Bash: python scripts/codex/studio.py helper review-scope.sh
+python scripts/codex/studio.py helper review-scope.sh
 ```
 
 It prints `PRIOR_REVIEW:`, a `CHANGED:` list, and a `DEPS ...:` list of each
@@ -58,7 +58,7 @@ reads. Only proceed to L1 for the `CHANGED` set plus the GDDs named on the
 Before full-reading any GDD, check for the entity registry:
 
 ```
-Read path="design/registry/entities.yaml"
+cat design/registry/entities.yaml
 ```
 
 If the registry exists and has entries, use it as a **pre-built conflict
@@ -81,9 +81,8 @@ Read whole (small, and every part is used):
 2. `design/gdd/game-pillars.md` if it exists — design pillars and anti-pillars
 3. `design/gdd/systems-index.md` — authoritative system list, layers, dependencies, status
 
-Read each document by section: find the headings with the Grep tool (pattern `^#`,
-content mode) and read only those line ranges using available file-reading tools. A document read whole
-is read in ranges the same way, since a whole-file Read over 40 KB is refused.
+Read each document by section: find the headings with `rg -n '^#' <file>` and read only those line ranges using available file-reading tools. A document read whole
+is read in ranges the same way, to keep large documents manageable.
 
 Then, for **every in-scope system GDD**, load the sections this review actually
 consumes — **not the whole file**:

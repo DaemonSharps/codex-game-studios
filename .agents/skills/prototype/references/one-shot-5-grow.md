@@ -156,7 +156,7 @@ what the code does; same-seed run matches`.
 
 ## 6. Rules under test (step 4)
 
-Start from the scaffold's two tests, `.claude/engines/web/scaffold/tests/unit/rules.test.ts.tmpl`
+Start from the scaffold's two tests, `.codex/game-studios/engines/web/scaffold/tests/unit/rules.test.ts.tmpl`
 and `tests/integration/boot.spec.ts.tmpl`:
 
 - **`tests/unit/rules.test.ts`:** at least one rule from `src/game/` that the brief's core loop
@@ -177,7 +177,7 @@ python scripts/codex/studio.py helper one-shot-grow.sh record <name>
 
 It writes `engine.name: Web` and `engine.version` into `project.yaml` only when the engine was
 unset (`engine written`); a set `Web` stays (`engine kept`). Nothing else in `project.yaml`
-changes. `claude_md written` points CLAUDE.md's engine reference import at
+changes. `agents_md written` points AGENTS.md's engine reference link at
 `docs/engine-reference/web/VERSION.md` and fills its Technology Stack lines that were still
 placeholders, as `$setup-engine` does, so no session loads another engine's reference. Then:
 
@@ -191,7 +191,7 @@ placeholders, as `$setup-engine` does, so no session loads another engine's refe
   (`typescript.png`), a line naming what was NOT ASSESSED, or "nothing", and one naming what is
   still `Loose`. Look at `typescript.png` beside `reference.png` before writing it.
 
-Commit (`chore: <name> grown: engine Web, record and screenshot`), with `CLAUDE.md` in it when
+Commit (`chore: <name> grown: engine Web, record and screenshot`), with `AGENTS.md` in it when
 the row said `written`, then `git tag grown/<name>`.
 
 ## 8. Handover (step 6)

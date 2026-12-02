@@ -5,12 +5,14 @@ description: "Asks a few questions, writes a one-page brief, builds a playable b
 
 ## Codex invocation and environment
 
-Invoke this workflow as `$prototype`. Treat any text following the skill name as its arguments (expected form: `[what to make] [--from <your game>] [--path html|engine|paper] [--review full|lean|solo] [--spike]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Invoke this workflow as `$prototype`. Treat any text following the skill name as its arguments (expected form: `[what to make] [--from <your game>] [--path html|engine|paper] [--review full|lean|solo] [--spike]`).
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
-block → defaults in `.claude/docs/config-resolution.md`.
+block → defaults in `.codex/game-studios/docs/config-resolution.md`.
 
 # Prototype
 
@@ -29,13 +31,13 @@ Every route ends on PROCEED, PIVOT or KILL, or NOT ASSESSED when nobody has play
 Ask with the question tool. Without one, list the options numbered and end your turn to wait. The
 question is the last thing in the reply: nothing after it. A skipped or dismissed question is
 not an answer: ask again in plain text. Every ask follows
-`.claude/docs/automation-modes.md` (collaborative asks always · guided major-only · autonomous
+`.codex/game-studios/docs/automation-modes.md` (collaborative asks always · guided major-only · autonomous
 logs and proceeds; `automation_always_ask` categories always prompt).
 
 ## Choose the route
 
 Read `engine.name` from `project.yaml`. Absent, empty or `[TO BE CONFIGURED]` is not set; with
-no `project.yaml` engine, read the engine line in `CLAUDE.md` the same way.
+no `project.yaml` engine, read the engine line in `AGENTS.md` the same way.
 
 | What is set | Route |
 |---|---|
@@ -59,14 +61,13 @@ copy comes in exactly as it is, tagged, and is played and screenshotted untouche
 
 ## One-shot 1: The questions and the brief
 
-**Read `references/one-shot-1-card.md` and `.claude/genres/chipsets.yaml` now, and follow the
-card file.** The brief it writes has the shape of `.claude/docs/templates/game-brief.md`.
+**Read `references/one-shot-1-card.md` and `.codex/game-studios/genres/chipsets.yaml` now, and follow the
+card file.** The brief it writes has the shape of `.codex/game-studios/docs/templates/game-brief.md`.
 
 ## One-shot 2: The build
 
 **Read `references/one-shot-2-build.md` and `references/one-shot-2c-self-check.md` now, and
-follow the build file:** this session builds the game itself, and starts a builder only for an
-effort the person picked. Read them again if the conversation was compacted or resumed during
+follow the build file:** build from the approved brief in the current Codex session. Read them again if the conversation was compacted or resumed during
 the build.
 
 ## One-shot 3: Hand over
@@ -101,7 +102,7 @@ Phases 1-9 are the engine and paper route.
 
 ## Phase 2: Load Concept Context
 
-**Read `references/2-load-context.md` now and follow it** (its fallback is `.claude/docs/technical-preferences.md`) — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**Read `references/2-load-context.md` now and follow it** (its fallback is `.codex/game-studios/docs/technical-preferences.md`) — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
 ## Phase 3: Choose the Prototype Path
 
@@ -121,11 +122,11 @@ Phases 1-9 are the engine and paper route.
 
 ## Phase 7: Generate Prototype Report
 
-**Read `references/7-report.md` and `.claude/docs/templates/prototype-report.md` now, and follow the first** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**Read `references/7-report.md` and `.codex/game-studios/docs/templates/prototype-report.md` now, and follow the first** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
 ## Phase 8: Creative Director Review
 
-**Read `references/8-cd-review.md` now and follow it** (the gates are in `.claude/docs/director-gates.md`) — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**Read `references/8-cd-review.md` now and follow it** (the gates are in `.codex/game-studios/docs/director-gates.md`) — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
 ## Phase 9: Summary and Next Steps
 

@@ -6,9 +6,9 @@ description: "Writes missing design or architecture docs, or a game's brief, fro
 ## Codex invocation and environment
 
 Invoke this workflow as `$reverse-document`. Treat any text following the skill name as its arguments (expected form: `<type> <path> (e.g., 'design src/gameplay/combat', 'architecture Assets/Scripts/Core' or 'brief prototypes/my-game')`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow,system_overrides,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow,system_overrides,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Reverse Documentation
 
 This skill analyzes existing implementation (code, prototypes, systems) and generates
@@ -36,7 +36,7 @@ appropriate design or architecture documentation. Use this when:
   load it.
 
 **Path**: Directory or file to analyze, under the code root — `src/` Godot,
-`Assets/` Unity, `Source/<Module>/` Unreal (`.claude/docs/code-root-resolution.md`)
+`Assets/` Unity, `Source/<Module>/` Unreal (`.codex/game-studios/docs/code-root-resolution.md`)
 - `src/gameplay/combat/` → All combat-related code (Godot)
 - `Assets/Scripts/Core/EventSystem.cs` → Specific file (Unity)
 - `Source/MyGame/Private/AI/` → A module folder (Unreal)
@@ -44,18 +44,16 @@ appropriate design or architecture documentation. Use this when:
 
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every question and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
-Resolved above — use as-is. No block → defaults in
-`.claude/docs/config-resolution.md`.
 
 **Resolve the workflow tier** for the target system: map `<path>` to a system
 name, then use the `system_overrides` row for that system if the block above
 lists one, else the project `workflow` value. It sets how much document is
 generated — see Phase 5. Semantics of each tier are in
-`.claude/docs/workflow-modes.md`.
+`.codex/game-studios/docs/workflow-modes.md`.
 
 > **Resolve the tier — do not assume it.** `workflow-modes.md` defines what each
 > tier *means*, but it cannot say what *this project* is set to; take that from
@@ -203,7 +201,7 @@ Based on type, use appropriate template:
 | `design` | `templates/design-doc-from-implementation.md` | `design/gdd/[system-name].md` |
 | `architecture` | `templates/architecture-doc-from-code.md` | `docs/architecture/[decision-name].md` |
 | `concept` | `templates/concept-doc-from-prototype.md` | `prototypes/[name]/CONCEPT.md` or `design/concepts/[name].md` |
-| `brief` | `.claude/docs/templates/game-brief.md` (`references/from-a-game.md`) | `prototypes/[name]/brief.md`, and `design/game-brief.md` |
+| `brief` | `.codex/game-studios/docs/templates/game-brief.md` (`references/from-a-game.md`) | `prototypes/[name]/brief.md`, and `design/game-brief.md` |
 
 **The `design` output scales with the workflow tier** (resolved in Phase 1):
 - **`full`** — generate a full 8-section GDD.
@@ -211,7 +209,7 @@ Based on type, use appropriate template:
   Dependencies, Acceptance Criteria; + Formulas when the recovered system defines
   numeric rules). Skip Player Fantasy and Tuning Knobs.
 - **`minimal`** — generate a **game brief** in the one-page format
-  (`.claude/docs/templates/game-brief.md`), not a GDD. For the whole game
+  (`.codex/game-studios/docs/templates/game-brief.md`), not a GDD. For the whole game
   (the path is the code root itself) write `design/game-brief.md`; for a single
   reverse-engineered system write
   `design/[system-name]-brief.md`.

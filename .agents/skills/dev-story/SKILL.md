@@ -6,11 +6,9 @@ description: "Implements one story in code with tests, following its ADRs. Use w
 ## Codex invocation and environment
 
 Invoke this workflow as `$dev-story`. Treat any text following the skill name as its arguments (expected form: `[story-path]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,gate_level,engine_values,specialists,perf_budgets,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is. No block → defaults in
-`.claude/docs/config-resolution.md`.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,gate_level,engine_values,specialists,perf_budgets,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
 to wait. A skipped or dismissed question is not an answer: ask again in plain text.
@@ -24,12 +22,12 @@ result parses and looks right, and hands off.
 **Writes** (each after an ask that names it): the story's `Status`, `Last Updated`
 and `## Files`, and its `production/sprint-status.yaml` entry. The programmer agents
 write the code and tests under the code root and test root
-(`.claude/docs/code-root-resolution.md`). The session checkpoint and the evidence
+(`.codex/game-studios/docs/code-root-resolution.md`). The session checkpoint and the evidence
 stamp are written without an ask.
 **Next:** `$story-done [story-path]`; at `standard` and `full`, `$code-review
 [files]` first. `$dev-story` and `$story-done` start only when the person types them, so never offer to start one as an option: print it as a line to type.
 
-Asks follow `.claude/docs/automation-modes.md` (collaborative always asks, guided
+Asks follow `.codex/game-studios/docs/automation-modes.md` (collaborative always asks, guided
 asks on major choices, autonomous logs and goes on; `automation_always_ask`
 categories always ask).
 
@@ -174,7 +172,7 @@ paste whole documents into it.
     to the agent.
   - `standard`: "Write the test at [path] with the code. Each acceptance criterion
     needs at least one test function." Naming per engine from
-    `.claude/rules/test-standards.md`. No random seeds, no time-dependent
+    `.codex/game-studios/rules/test-standards.md`. No random seeds, no time-dependent
     assertions, no external I/O.
   - `full`: the same, and "every criterion must be covered: `$story-done` blocks on
     any untested one."
@@ -215,7 +213,7 @@ over it, and leave the status as it is.
 names that is not on disk is a failed step, however fluent the report: resume the agent and name the missing
 file. A report of BLOCKED, an error, or "cannot complete": say so at once, go no
 further past what it blocks, and give a partial report
-(`.claude/docs/error-recovery-protocol.md`). Scope too large: split it with
+(`.codex/game-studios/docs/error-recovery-protocol.md`). Scope too large: split it with
 `$create-stories`. The ADR and the story disagree: report the conflict; never guess.
 
 **Is the test there?** At `qa.level: standard` and `full`, for a Logic or Integration
@@ -228,7 +226,7 @@ nothing to check: tests are waived.
 command, the exit code and any error lines:
 
 - **Godot:** `godot --headless --path . --import` once, then
-  `godot --headless --path . -s res://.claude/scripts/godot-parse-check.gd -- res://<each changed .gd>`.
+  `godot --headless --path . -s res://.codex/game-studios/scripts/godot-parse-check.gd -- res://<each changed .gd>`.
   Exit 1 means a script did not load; its `PARSE FAIL:` line names it. Never use
   `--check-only`, and `--import` alone is no parse check. The executable is the one
   `commands.test` names when its file name says godot (a wrapper such as `bash
@@ -248,7 +246,7 @@ command, the exit code and any error lines:
 - **No engine executable:** `parse NOT VERIFIED — engine binary not available`.
   Never infer from reading the code that it parses.
 
-**Run it and look** (`.claude/docs/run-and-observe.md`). For every story a player
+**Run it and look** (`.codex/game-studios/docs/run-and-observe.md`). For every story a player
 can see (every Visual/Feel and UI story, and any other with a surface): launch
 straight into the scene the story touched, capture a screenshot straight into
 `production/qa/evidence/[story-slug]/` (`[story-slug]` is the story file's name
@@ -293,10 +291,7 @@ last one the person accepted (its `against` row: `accepted`, else the grow step'
 
 No such folder: the game was not grown, and there is no `Same-seed run:` line.
 
-This skill pre-approves `godot` on PATH, and on Web `npm run smoke`,
-`npm run build:single`, `page-shot.sh` and the same-seed run. An engine run through `engine.path` or
-the executable `commands.test` names asks first: the user approves it once, or
-adds `Bash(<that executable> *)` to `.claude/settings.local.json`.
+Use the configured game commands from the project root and respect the current session’s shell permissions.
 
 ## Phase 7: Summary, files, checkpoint
 

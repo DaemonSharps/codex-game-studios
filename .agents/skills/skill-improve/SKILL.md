@@ -6,12 +6,12 @@ description: "Improve a skill via a test-fix-retest loop — static checks, targ
 ## Codex invocation and environment
 
 Invoke this workflow as `$skill-improve`. Treat any text following the skill name as its arguments (expected form: `[skill-name]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -36,13 +36,7 @@ Usage: $skill-improve [skill-name]
 Example: $skill-improve tech-debt
 ```
 
-Verify `.claude/skills/[name]/SKILL.md` exists. If not, stop with:
-"Skill '[name]' not found."
-
-Glob `CCGS Skill Testing Framework/catalog.yaml`. When it exists, say so first:
-"`CCGS Skill Testing Framework/` was renamed `studio-tests/` in 1.2.0, and this
-skill reads only `studio-tests/`. Move any specs you wrote there; UPGRADING.md
-(v1.1.3 → v1.2.0, `studio-tests/`) says how." Then go on.
+Work in a writable studio source checkout identified by its `.codex-plugin/plugin.json` and `.agents/skills/` directories. If invoked in a game project, identify the intended source checkout with the user before editing. Installed marketplace caches are not editable sources. Verify `.agents/skills/[name]/SKILL.md` exists in that checkout. Run all tests against the same checkout.
 
 ---
 
@@ -67,7 +61,7 @@ If baseline is 0 FAILs and 0 WARNs, note it and proceed to Phase 2b.
 
 ### Phase 2b: Category Baseline
 
-Look up the skill's `category:` field in `studio-tests/catalog.yaml`.
+Look up the skill's `category:` field in `.codex/game-studios/studio-tests/catalog.yaml`.
 
 If no `category:` field is found, display:
 "Category: not yet assigned — skipping category checks."
@@ -95,19 +89,14 @@ NOT ASSESSED — stop:
 
 ## Phase 3: Diagnose
 
-Read the full skill: `.claude/skills/[name]/SKILL.md` and every file in its `references/` folder,
+Read the full skill: `.agents/skills/[name]/SKILL.md` and every file in its `references/` folder,
 if it has one — the longest skills keep each phase there. Name the file each
 gap is in.
 
 For each failing or warning **static** check, identify the exact gap:
 
 - **Check 1 fail** → which frontmatter field is missing
-- **Check 2 fail** → how many phases found vs. minimum required
-- **Check 3 fail** → no verdict keywords anywhere in the skill body
-- **Check 4 fail** → Write or Edit in allowed-tools but no ask-before-write language
-- **Check 5 warn** → no follow-up or next-step section at the end
-- **Check 6 warn** → `context: fork` set but fewer than 5 phases found
-- **Check 7 warn** → argument-hint is empty or doesn't match documented modes
+- **Checks 2–7** → identify the missing workflow step, deliverable, decision, handoff, dependency or argument. Record the exact file and the failed assertion from the baseline.
 
 For each failing or warning **category** check (if category was assigned in Phase 2b),
 identify the exact gap in the skill's text. For example:
@@ -130,7 +119,7 @@ rewrite sections that are passing. In a skill with a `references/` folder, a
 fix to a phase's steps goes in that phase's `references/` file, not back into
 `SKILL.md`; the question below then names each file the fix changes.
 
-Ask: "May I write this improved version to `.claude/skills/[name]/SKILL.md`?"
+Ask: "May I write this improved version to `.agents/skills/[name]/SKILL.md`?"
 
 If the user says no, stop here.
 
@@ -141,7 +130,7 @@ If the user says no, stop here.
 Record the current content of each file the fix changes — the exact text, kept
 in this conversation — so Phase 6 can restore it.
 
-Write the improved skill to `.claude/skills/[name]/SKILL.md`, and to each
+Write the improved skill to `.agents/skills/[name]/SKILL.md`, and to each
 `references/` file the fix changes.
 
 Re-run `$skill-test static [name]` and record the new static score — measured by that run, never stated from the edit.
@@ -173,7 +162,7 @@ Show a summary of what was fixed in each dimension.
 **If combined score is the same or worse:**
 Report: "Combined score did not improve."
 Show what changed and why it may not have helped.
-Ask: "May I restore `.claude/skills/[name]/SKILL.md` to the content it had before this run?"
+Ask: "May I restore `.agents/skills/[name]/SKILL.md` to the content it had before this run?"
 — naming every file Phase 5 wrote.
 If yes: write the content recorded in Phase 5 back to each file with Write; if no, leave the files as written. Never
 `git checkout` it — that returns the last *committed* version and discards any edits

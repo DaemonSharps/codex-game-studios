@@ -5,10 +5,12 @@ description: "Traceability matrix mapping GDD requirements to ADRs. Finds gaps, 
 
 ## Codex invocation and environment
 
-Invoke this workflow as `$architecture-review`. Treat any text following the skill name as its arguments (expected form: `[focus: full | coverage | consistency | engine | rtm | single-gdd path/to/gdd.md]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Invoke this workflow as `$architecture-review`. Treat any text following the skill name as its arguments (expected form: `[focus: full | coverage | consistency | engine | rtm | single-gdd path/to/gdd.md]`).
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Architecture Review
 
 The architecture review validates that the complete body of architectural decisions
@@ -33,11 +35,11 @@ from `references/lens-engine.md`.
 
 ---
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`):
+**`workflow`** (see `.codex/game-studios/docs/workflow-modes.md`):
 - `full` — full traceability matrix across all GDDs and all ADRs.
 - `standard` — reduced scope: architecture doc + critical ADRs only.
 - `minimal` — not applicable (no architecture doc required).
@@ -87,14 +89,14 @@ on disk is a failed phase, however fluent the response reads.**
 If a phase is blocked or cannot finish: **surface it immediately, don't proceed
 past a dependency it blocks, and always produce a partial report** (retry scope
 here = fewer GDDs / single-system). Full procedure:
-`.claude/docs/error-recovery-protocol.md`.
+`.codex/game-studios/docs/error-recovery-protocol.md`.
 
 ---
 
 ## Collaborative Protocol
 
 **Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
+`autonomous` modes, see `.codex/game-studios/docs/automation-modes.md` — the rules below
 describe what collaborative mode requires, not universal behavior.
 
 1. **Read silently** — do not narrate every file read

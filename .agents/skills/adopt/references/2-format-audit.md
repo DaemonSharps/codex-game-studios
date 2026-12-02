@@ -29,7 +29,7 @@ headings.** For each GDD discovered in Phase 1, pass its path explicitly to the
 structure-check script:
 
 ```
-Bash: python scripts/codex/studio.py helper gdd-structure-check.sh [path-to-gdd]
+python scripts/codex/studio.py helper gdd-structure-check.sh [path-to-gdd]
 ```
 
 **Pass paths one at a time; do not invoke it bare.** The no-argument form sweeps
@@ -53,7 +53,7 @@ informational):
   numeric rules (rates, curves, thresholds, costs — the system's `Category` is a
   hint, not the test); Player Fantasy and Tuning Knobs are advisory.
 - **`minimal`** — GDDs are not expected; audit `design/game-brief.md` instead,
-  against `.claude/docs/templates/game-brief.md`: each of the six required fields
+  against `.codex/game-studios/docs/templates/game-brief.md`: each of the six required fields
   present and not a placeholder (a brief from before 1.3.0 has MVP for Features);
   its other lines advisory. Any GDD that
   does exist is checked at the `standard` bar, advisorily.
@@ -66,12 +66,12 @@ record with a targeted grep (not a full read):
 - Placeholder-only sections — the script's `PLACEHOLDER:` line names the
   present sections that hold only `[To be designed]` or nothing; a
   single-line stub body is the same in effect, so spot-check short sections.
-- The `**Status**:` header field — `Grep pattern="^>?[[:space:]]*\*\*Status\*\*:"`.
+- The `**Status**:` header field — `rg -n -- '^>?[[:space:]]*\*\*Status\*\*:' .`.
   Valid values: `Draft`, `In Design`, `Designed`, `In Review`, `Approved`,
   `Implemented`, `Needs Revision`.
 
 > **The `>?` is load-bearing, and so are `Draft`/`Implemented`.** Both emitters
-> write this field inside a blockquote — `.claude/docs/templates/game-design-document.md`
+> write this field inside a blockquote — `.codex/game-studios/docs/templates/game-design-document.md`
 > and `$design-system` produce `> **Status**: …` — so an anchor of
 > `^\*\*Status\*\*:` matches nothing and reports *every* template-compliant GDD
 > as missing its Status. The template's own value list offers `Draft` and
@@ -136,7 +136,7 @@ traceability matrix are not on the minimal path, so their absence is not a gap.
 
 ### 2f: Project Config Audit
 
-Read `project.yaml` (the primary config store) and `.claude/docs/technical-preferences.md` (legacy mirror). A setting counts as configured if EITHER source has a real value (in technical-preferences.md, `[TO BE CONFIGURED]` means unconfigured):
+Read `project.yaml` (the primary config store) and `.codex/game-studios/docs/technical-preferences.md` (legacy mirror). A setting counts as configured if EITHER source has a real value (in technical-preferences.md, `[TO BE CONFIGURED]` means unconfigured):
 - `engine.name`/`version`/`language`/`rendering`/`physics` (else the Engine/Language/Rendering/Physics fields) → HIGH if unconfigured in both (ADR skills fail)
 - `naming.*` (else Naming conventions) → MEDIUM
 - `performance.*` (else Performance budgets) → MEDIUM
@@ -146,7 +146,7 @@ Read `project.yaml` (the primary config store) and `.claude/docs/technical-prefe
 
 A project is a **v1.0 project needing migration** when `project.yaml` does NOT
 exist at the repo root AND at least one legacy file does: `production/stage.txt`,
-`production/review-mode.txt`, or a `.claude/docs/technical-preferences.md` with
+`production/review-mode.txt`, or a `.codex/game-studios/docs/technical-preferences.md` with
 real values.
 
 "Real values" means one of the keys the converter actually migrates — Engine,

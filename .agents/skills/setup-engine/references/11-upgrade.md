@@ -38,7 +38,7 @@ any "must migrate" items.
 
 ### Step 3 — Pre-Upgrade Audit
 
-Scan the **code root** (resolve per `.claude/docs/code-root-resolution.md`) for code that uses APIs known to be deprecated or changed in the
+Scan the **code root** (resolve per `.codex/game-studios/docs/code-root-resolution.md`) for code that uses APIs known to be deprecated or changed in the
 target version:
 
 - Search it for deprecated API names extracted from the migration
@@ -89,7 +89,7 @@ After confirmation:
    - `Engine Version` → `[new-version]`
    - `Project Pinned` → today's date
    - `Last Docs Verified` → today's date
-   - Re-evaluate and update the `Risk Level` and `Post-Cutoff Version Timeline`
+   - Re-evaluate and update the `Risk Level` and `Releases since the baseline`
      table if the new version falls beyond the LLM knowledge cutoff
    - Add a `## Migration Notes — [old-version] → [new-version]` section
      containing: migration guide URL, key breaking changes, deprecated APIs

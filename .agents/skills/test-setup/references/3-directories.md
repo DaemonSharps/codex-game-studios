@@ -51,7 +51,7 @@ production/qa/
 
 ## Test Naming
 
-Names follow the engine's language (`.claude/rules/test-standards.md`):
+Names follow the engine's language (`.codex/game-studios/rules/test-standards.md`):
 - **Godot**: file `[system]_[feature]_test.gd`, function `test_[scenario]_[expected]`
   — `combat_damage_test.gd` → `test_base_attack_returns_expected_damage()`
 - **Unity**: class `[System]Tests` in `[System]Tests.cs`, method `[Scenario]_[Expected]`
@@ -79,7 +79,7 @@ A failed test suite blocks merging.
 
 The README and this skill's completion summary name the same evidence path —
 `production/qa/evidence/` is where `$smoke-check`, `$test-evidence-review`,
-`$qa-plan` and the evidence table in `.claude/docs/coding-standards.md` read,
+`$qa-plan` and the evidence table in `.codex/game-studios/docs/coding-standards.md` read,
 so a `tests/evidence/` would be a directory nothing reads.
 
 ### `production/qa/evidence/.gitkeep`
@@ -264,7 +264,7 @@ tests are already there. Report each `NEEDS` row: no `package.json` means
 The two test tools are kept apart. Vitest runs `tests/unit/**/*.test.ts` (the
 rules in `src/game/`, in Node, no browser); Playwright runs `tests/integration/`
 against `dist-single/index.html`, opened from disk, with the browser
-`.claude/scripts/page-shot.sh --which` prints. The commands:
+`.codex/game-studios/scripts/page-shot.sh --which` prints. The commands:
 
 ```bash
 npm test              # Vitest, then Playwright

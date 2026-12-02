@@ -67,4 +67,4 @@ flowchart LR
     C --> D["$next-step<br/>Choose work for the current stage"]
 ```
 
-[Original Claude Code diagrams](../docs/skill-flow-diagrams.md)
+[Detailed workflow diagrams](../docs/skill-flow-diagrams.md)

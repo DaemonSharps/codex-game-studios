@@ -6,11 +6,10 @@ description: "Section-by-section GDD authoring for one system — walks through 
 ## Codex invocation and environment
 
 Invoke this workflow as `$design-system`. Treat any text following the skill name as its arguments (expected form: `<system-name> [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow,docs.density,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow,docs.density,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Apply `--review` to override the resolved `review_mode`.
 
 # Design System
 
@@ -113,7 +112,7 @@ disruption.
 ## Collaborative Protocol
 
 **In `collaborative` mode (the default).** For `guided` and `autonomous`
-modes, see the per-mode rules in `.claude/docs/automation-modes.md` — the
+modes, see the per-mode rules in `.codex/game-studios/docs/automation-modes.md` — the
 "Never" lines below describe what collaborative mode requires, not what
 applies universally.
 

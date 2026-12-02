@@ -61,10 +61,10 @@ dice contradict.
 
 ## 2. Match the genres
 
-Each row under `chipsets:` in `.claude/genres/chipsets.yaml` is a genre, matched by meaning on
+Each row under `chipsets:` in `.codex/game-studios/genres/chipsets.yaml` is a genre, matched by meaning on
 its name, `is` and `matches` lines and never shown as a menu. Match every genre in the person's
 words: "a Pokémon-like with auto-battles" is creature-collector and auto-battler. Read the sheet of
-each match, `.claude/genres/chipsets/<name>.md`, and no other. A sheet holds what the
+each match, `.codex/game-studios/genres/chipsets/<name>.md`, and no other. A sheet holds what the
 questions and the brief draw on:
 
 | Sheet part | Gives |
@@ -82,7 +82,7 @@ questions from the genre as its best games play it, and say so in one line. **Th
 design** ("my own design", "skip the defaults"): read no sheet and take no staple.
 
 **A mashup** (two or more genres) asks from each parent's sheet and combines by system: read
-`.claude/genres/mashups.md` and name on the brief's Leads line which genre leads each system
+`.codex/game-studios/genres/mashups.md` and name on the brief's Leads line which genre leads each system
 (input and camera, death and saving, progression and economy, rules); the person's words lead
 first. A parent's staple about a system the other leads is left out.
 
@@ -99,7 +99,7 @@ with the default marked "(usual)":
 3. **How it looks,** for the Look and references section: the view and camera (the sheet's
    Camera line is the usual), and games or pictures whose look they like: "paste a screenshot
    or two, or drop them in references/". With no look in their words, offer two directions from
-   `.claude/genres/art-direction.md` for this genre, the nearer one usual.
+   `.codex/game-studios/genres/art-direction.md` for this genre, the nearer one usual.
 4. **How hard,** for the Challenge section: when trouble should first come and what a loss
    costs, with the genre's usual ("a real fight by the third wave; a loss restarts the level
    (usual)").
@@ -109,7 +109,7 @@ with the default marked "(usual)":
    counts in the eight. Their words may settle it ("just test the grapple" is a quick test);
    then it is not asked. A quick test goes to Spike Mode (`references/spike-mode.md`) with the
    mechanic in their words as its question: no brief is written here. A spending limit on the
-   session (a budget Claude Code shows, a cap the person set) is never said to them, or used to
+   session (a budget the runtime shows, a cap the person set) is never said to them, or used to
    pick a slice or a quick test, or an effort for them:
    ask the question as it stands.
 
@@ -137,13 +137,13 @@ slow", "no shooting") goes on Avoid in their words, and the new pitches respect 
 the one round: no question is asked again.
 
 **Online play, VR, a phone or a console** in their words: read
-`.claude/genres/online-and-devices.md` and say in one line what this build makes instead (the
+`.codex/game-studios/genres/online-and-devices.md` and say in one line what this build makes instead (the
 sheet's Online line picks the stand-in); it goes on Out of scope. Never a server, unless they ask
 for LAN play by name. **Never a terminal program** unless they ask for one by name.
 
 ## 4. Write the brief
 
-Fill `.claude/docs/templates/game-brief.md` (`SKILL.md` names it) from their words, their
+Fill `.codex/game-studios/docs/templates/game-brief.md` (`SKILL.md` names it) from their words, their
 answers and the sheets, every field the template has. Shape it like a hand-written brief: one
 screen, concrete, in this game's words. Mark each field you filled *(guessed)*, *(inferred
 (strong))* or *(provisional)* for a default taken; unmarked means they said it. A default taken
@@ -201,32 +201,18 @@ because a question was skipped, left open or answered "you pick" is *(provisiona
 Show the whole brief, then these lines under it:
 
 ```text
-Effort: this session's · "build it at medium" is cheaper and quicker, with a thinner game
+Effort: this session’s setting
 Engine: web (<mark>) · Your goal: <goal> (<mark>)
-Model: <the model you run on> · the one-shot is tuned on Opus: /model switches before Build it
 Guessed: <each field you filled, in a few words>
 Writes: design/game-brief.md, prototypes/<name>/
 ```
 
-- **Effort** is this session's: the session builds the game itself (the build file says how),
-  and high makes the deepest game. Before writing the line, run `printenv
-  CLAUDE_CODE_EFFORT_LEVEL` in a shell (no output means it is unset). A value printed fixes this
-  session's effort and every agent's, and the line reads `Effort: set by CLAUDE_CODE_EFFORT_LEVEL
-  outside Claude Code Game Studios (change it there for another)`.
-- **No price or time.** The brief names no cost and no minutes, and nothing before Build it
-  estimates them; asked, say it depends on the game's size and the effort.
-- **A lower effort only when the person names one** ("build it at medium"); xhigh too, and
-  never offer max. An answer that leaves it to you ("medium is fine if it's cheaper, you pick")
-  keeps this session's, and the reply says the trade in one line: "Keeping this session's effort: a lower one is cheaper and quicker, and makes thinner games." Their named pick goes on
-  the line as `Effort: <it> (on a builder)` and a builder runs the build at it; with no Agent
-  tool, or one with no `effort` input, the line says `Effort: this session's (type /effort <it>
-  before Build it)`.
+- **Effort** uses the current Codex setting. If the person requests a specific setting, use it only when the session supports it and report what actually ran. Do not promise a cost or duration.
 - **Engine** is web: *you said* when `engine.name: Web` is set or they asked for the browser,
   otherwise *guessed*. An engine asked for with none set: `Engine: web now; <engine> after
   you've played it`, and `$setup-engine` is the handover's Next line.
 - **Your goal** is one of jam, learn, hobby, portfolio, sell, early_access, publisher, mobile or
   other: `project.goal` when it is set, otherwise from their words, otherwise hobby (*guessed*).
-- **Model** shows only off Opus (Sonnet, Haiku or another vendor's).
 - **Writes** names `design/game-brief.md` only when there is no brief yet; with one, it is
   `Writes: design/game-brief.md (its new sections), prototypes/<name>/`. Beside a brief for
   another game (section 1) it says which way: `Writes: design/game-brief.md (<old title>'s stays
@@ -252,10 +238,5 @@ Ask with the question tool: "Build this?" Options: Build it / Change something.
 2. **Write the brief** to `design/game-brief.md` as shown, Keep empty. A brief that lives in
    `prototypes/<name>/brief.md` alone (section 1) is written there after `one-shot-new.sh` made
    the folder (One-shot 2, section 1), never before: the script refuses a folder already there.
-3. **Pasted images:** run `python scripts/codex/studio.py helper references-save.sh <N> [<N> ...]`, each N the
-   number of an image the person pasted as a reference (`[Image #N]`). For each `saved` row,
-   add `- <file>: take: <what they said of it>` to the `notes.md` beside it, or the file name
-   alone when they said nothing of it. A `missing` or `not_assessed` row: say in one line that
-   it was not saved and why, ask them to drop the file into `references/` to keep it, and build
-   from what you saw. It never holds the build up.
+3. **Reference images:** For a user-supplied local file, run `python scripts/codex/studio.py helper references-save.sh --file "<path>"`, repeating `--file` for more images. For each saved or retained file, record its name and what it informs in the adjacent `notes.md`. A chat-only image can inform the brief from the visible attachment. To keep a copy, ask for a file path or a copy in `references/`. Continue the build with the available references.
 4. Go on to One-shot 2.

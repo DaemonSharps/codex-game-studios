@@ -6,11 +6,11 @@ description: "Milestone progress review — completeness, quality metrics, risk,
 ## Codex invocation and environment
 
 Invoke this workflow as `$milestone-review`. Treat any text following the skill name as its arguments (expected form: `[milestone-name|current] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
-block → defaults in `.claude/docs/config-resolution.md`.
+block → defaults in `.codex/game-studios/docs/config-resolution.md`.
 
 # Milestone Review
 
@@ -49,10 +49,10 @@ the two happened — a reader cannot tell from a green result.
 
 Extract the milestone name (`current` or a specific name).
 
-See `.claude/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.claude/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
+See `.codex/game-studios/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.codex/game-studios/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
 
 
-Every `ask the user` call follows `.claude/docs/automation-modes.md`
+Every `ask the user` call follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -64,7 +64,7 @@ Read the milestone definition from `production/milestones/` if it exists. If the
 argument is `current`, use the most recently modified milestone file.
 
 > **No skill writes `production/milestones/`** — definitions are authored by hand
-> from `.claude/docs/templates/milestone-definition.md`, so most projects have
+> from `.codex/game-studios/docs/templates/milestone-definition.md`, so most projects have
 > none. When the directory is absent or empty, say so and review against the
 > sprint reports alone; do not fabricate a definition. Take care with `current`:
 > this skill writes its own output as `[milestone-name]-review.md`, so a
@@ -112,7 +112,7 @@ blocked story count are `NOT ASSESSED — NO DATA`, not zero.
 
 - Scan for `TODO`, `FIXME`, `HACK` markers that indicate incomplete work
 - Count open bugs by severity for Quality Metrics from `production/qa/bugs/` (one grep of the `**Severity**` and `**Status**` lines, as `$bug-triage` does); with no bug files, the bug lines are `NOT ASSESSED — NO DATA`, not zero
-- Check the risk register at `production/risk-register/` if it exists (hand-authored from `.claude/docs/templates/risk-register-entry.md`; no skill writes it, so absence is normal — note it rather than skipping risk assessment silently)
+- Check the risk register at `production/risk-register/` if it exists (hand-authored from `.codex/game-studios/docs/templates/risk-register-entry.md`; no skill writes it, so absence is normal — note it rather than skipping risk assessment silently)
 
 ---
 
@@ -207,7 +207,7 @@ the count moved.
 - `lean` → skip (not a PHASE-GATE). Note: "PR-MILESTONE skipped — Lean mode." Present the Go/No-Go section without a producer verdict.
 - `full` → spawn as normal.
 
-Before generating the Go/No-Go recommendation, spawn `producer` via `Agent` using gate **PR-MILESTONE** (`.claude/docs/director-gates/pr-milestone.md`).
+Before generating the Go/No-Go recommendation, spawn `producer` using gate **PR-MILESTONE** (`.codex/game-studios/docs/director-gates/pr-milestone.md`).
 
 Pass: milestone name and target date, current completion percentage, blocked story count, velocity data from sprint reports (if available), list of cut candidates.
 
@@ -227,7 +227,7 @@ If AT RISK, use `ask the user`:
   - `[B] NO-GO — conditions cannot be met in time`
   - `[C] GO — I accept the risk and want to proceed`
 
-If NOT ASSESSED: name the missing input — it is not ON TRACK, and never recommend GO on it. Supply the input and re-run PR-MILESTONE, or recommend NOT ASSESSED — or CONDITIONAL GO / NO-GO where the review's own findings call for one (the rank in `.claude/docs/director-gates.md`).
+If NOT ASSESSED: name the missing input — it is not ON TRACK, and never recommend GO on it. Supply the input and re-run PR-MILESTONE, or recommend NOT ASSESSED — or CONDITIONAL GO / NO-GO where the review's own findings call for one (the rank in `.codex/game-studios/docs/director-gates.md`).
 
 Do not issue a GO against an OFF TRACK verdict; issue CONDITIONAL GO only if the user explicitly selects [B] above.
 

@@ -26,7 +26,7 @@ For each item in the target gate:
 what exists:**
 
 ```
-Bash: python scripts/codex/studio.py helper artifact-check.sh --phase [source-phase]
+python scripts/codex/studio.py helper artifact-check.sh --phase [source-phase]
 ```
 
 Pass the phase being advanced *from* (its steps are the work that must be
@@ -90,7 +90,7 @@ does not turn on.
 For code checks, verify directory structure and file counts.
 
 **Systems Design → Technical Setup gate — cross-GDD review check**:
-Use `Glob('design/gdd/gdd-cross-review-*.md')` to find the `$review-all-gdds` report.
+Use the file pattern `design/gdd/gdd-cross-review-*.md` to find the `$review-all-gdds` report.
 If no file matches: at `full` mark the "cross-GDD review report exists" artifact as
 **FAIL** and surface it prominently ("No `$review-all-gdds` report found in
 `design/gdd/`. Run `$review-all-gdds` before advancing to Technical Setup."); at
@@ -132,7 +132,7 @@ A report whose `Focus:` line names one pass only (a `consistency` or
   read the GDDs to count headings:
 
   ```
-  Bash: python scripts/codex/studio.py helper gdd-structure-check.sh
+  python scripts/codex/studio.py helper gdd-structure-check.sh
   ```
 
   It prints a `PRESENT:` / `ABSENT:` pair per GDD, plus a `PLACEHOLDER:` line
@@ -161,7 +161,7 @@ A report whose `Focus:` line names one pass only (a `consistency` or
 
   Only these three values are recognized. Surface anything else to the user and
   fall back to `warn` rather than guessing.
-- For localization checks: search for hardcoded strings in the **code root** (resolve per `.claude/docs/code-root-resolution.md`). **If the code root is unresolved, report `NOT ASSESSED — code root unresolved` rather than zero hits.**
+- For localization checks: search for hardcoded strings in the **code root** (resolve per `.codex/game-studios/docs/code-root-resolution.md`). **If the code root is unresolved, report `NOT ASSESSED — code root unresolved` rather than zero hits.**
 
 ### Cross-Reference Checks
 - Compare `design/gdd/` documents against implementations in the **code root**

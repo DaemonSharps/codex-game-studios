@@ -9,8 +9,8 @@
 
 - First: does a reference set already exist for this engine?
 - Sourcing rule for everything written in this section
-- If WITHIN training data (LOW RISK):
-- If BEYOND training data (MEDIUM or HIGH RISK):
+- If verified coverage (LOW RISK):
+- If partial or missing coverage (MEDIUM or HIGH RISK):
 
 **Web:** the reference ships complete; compare it with the scaffold and write
 nothing (`references/web.md`, W4).
@@ -22,7 +22,7 @@ nothing (`references/web.md`, W4).
 "the directory exists and pins a version" is the state of *every* fresh project,
 not an edge case. Both branches below say "create", and following either one
 literally on a pre-populated directory either overwrites curated content or
-leaves `project.yaml` and the CLAUDE.md-imported reference disagreeing.
+leaves `project.yaml` and the AGENTS.md-linked reference disagreeing.
 
 Read `docs/engine-reference/<engine>/VERSION.md` and compare its
 **Engine Version** to the version chosen in Section 3:
@@ -39,12 +39,12 @@ Read `docs/engine-reference/<engine>/VERSION.md` and compare its
   update the `docs/engine-reference/<engine>/` files for [version]?" before editing.
   1. Edit `VERSION.md` in place: new **Engine Version**, new **Project Pinned**
      and **Last Docs Verified**, the `Installed at pin time` row from Section 3,
-     and a new row in the post-cutoff timeline for each version added.
+     and a new row in the release timeline for each version added.
   2. **Append** to `breaking-changes.md`, `deprecated-apis.md` and
      `current-best-practices.md` under a heading naming the version span
      (`## 4.6 → 4.7`). Never truncate the older spans — a project migrating
      across two versions still needs the earlier one.
-  3. Re-grade the older timeline rows if the cutoff moved past them.
+  3. Re-grade the older timeline rows if newly verified sources change the assessment.
 - **Directory pins a NEWER version than the one chosen** → stop and ask. Someone
   pinned forward deliberately, or the version choice is wrong. Do not silently
   downgrade a curated reference.
@@ -66,7 +66,7 @@ produces work that looks verified and is not.
   physics change" is not "the physics default is unchanged"; if you record the
   inference, label it as an inference and name what it rests on.
 
-### If WITHIN training data (LOW RISK):
+### If verified coverage (LOW RISK):
 
 Ask: "May I create `docs/engine-reference/<engine>/VERSION.md`?" Wait for
 confirmation, then create this minimal file:
@@ -79,13 +79,12 @@ confirmation, then create this minimal file:
 | **Engine Version** | [version] |
 | **Project Pinned** | [today's date] |
 | **Installed at pin time** | [Section 3 result — the installed version, or NOT DETERMINED] |
-| **LLM Knowledge Cutoff** | [the cutoff from the Section 6 coverage table] |
-| **Risk Level** | LOW — version is within LLM training data |
+| **Reference timeline baseline** | [earliest date covered by the verified references] |
+| **Risk Level** | LOW — verified documentation covers the selected version |
 
 ## Note
 
-This engine version is within the LLM's training data. Engine reference
-docs are optional but can be added later if agents suggest incorrect APIs.
+The verified sources cover the APIs used by this project. Record the sources and dates here.
 
 Run `$setup-engine refresh` to populate full reference docs at any time.
 ```
@@ -93,7 +92,7 @@ Run `$setup-engine refresh` to populate full reference docs at any time.
 Do not create breaking-changes.md, deprecated-apis.md, etc. — they would
 add context cost with minimal value.
 
-### If BEYOND training data (MEDIUM or HIGH RISK):
+### If partial or missing coverage (MEDIUM or HIGH RISK):
 
 Create the full reference doc set by searching the web:
 
@@ -104,7 +103,7 @@ Create the full reference doc set by searching the web:
    - `"[engine] [version] deprecated API"`
 
 2. **Fetch and extract** from official documentation:
-   - Breaking changes between each version from the training cutoff to current
+   - Breaking changes between each version from the reference baseline to current
    - Deprecated APIs with replacements
    - New features and best practices
 
@@ -118,7 +117,7 @@ Wait for confirmation before writing any files.
    ├── VERSION.md              # Version pin + knowledge gap analysis
    ├── breaking-changes.md     # Version-by-version breaking changes
    ├── deprecated-apis.md      # "Don't use X → Use Y" tables
-   ├── current-best-practices.md  # New practices since training cutoff
+   ├── current-best-practices.md  # New practices since reference baseline
    └── modules/                # Per-subsystem references (create as needed)
    ```
 

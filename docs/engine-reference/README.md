@@ -6,9 +6,7 @@ has a cutoff date** and game engines update frequently.
 
 ## Why This Exists
 
-Claude's training data has a knowledge cutoff (May 2025 is the floor; a newer
-model may know more). Game engines
-like Godot, Unity, and Unreal, and the web toolchain (Vite, TypeScript and the
+Engines such as Godot, Unity, and Unreal, and the web toolchain (Vite, TypeScript and the
 game libraries), ship updates that introduce breaking API changes,
 new features, and deprecated patterns. Without these reference files, agents will
 suggest outdated code.
@@ -49,7 +47,7 @@ Engine-specialist agents are instructed to:
 
 - After upgrading the engine version
 - When the LLM model is updated (new knowledge cutoff)
-- After running `/setup-engine refresh`
+- After running `$setup-engine refresh`
 - When you discover an API the model gets wrong
 
 ### How to Update

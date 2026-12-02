@@ -52,7 +52,7 @@ never leaves.
    a step to be inferred.
 5. **Find the stories this will unblock, BEFORE the prompt in step 4.** Grep
    every story for a Blocked Status line —
-   `Grep pattern="Status\**:\**\s*Blocked" path="production/epics" glob="**/story-*.md" output_mode="files_with_matches"`,
+   `rg -l -g '**/story-*.md' -- 'Status\**:\**\s*Blocked' production/epics`,
    which matches `> **Status**: Blocked` (the form `$create-stories` writes),
    `**Status:** Blocked` and `Status: Blocked` — and keep the files that name
    this ADR's id as the reason they are blocked. That pairing is what "blocked

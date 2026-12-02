@@ -5,13 +5,15 @@ description: "Structured bug report from a description, or analyze code for pote
 
 ## Codex invocation and environment
 
-Invoke this workflow as `$bug-report`. Treat any text following the skill name as its arguments (expected form: `[description] | analyze [path-to-file] | verify [BUG-ID] | close [BUG-ID]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Invoke this workflow as `$bug-report`. Treat any text following the skill name as its arguments (expected form: `[description] | analyze [path-to-file] | verify [BUG-ID] | close [BUG-ID]`).
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
-every file write follows `.claude/docs/automation-modes.md`
+every file write follows `.codex/game-studios/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt).
 
@@ -96,7 +98,7 @@ If no argument is provided, ask the user for a bug description before proceeding
 The **Severity** and **Priority** labels use `$bug-triage`'s S and P numbers and
 names, which it parses out of this file. `P4-Won't fix` is its `P4 — Won't fix /
 Deferred` (an accepted risk), not a wishlist. If you change either ladder, change
-`.claude/skills/bug-triage/SKILL.md` too.
+`$STUDIO_SKILLS/bug-triage/SKILL.md` too.
 
 ---
 
@@ -122,12 +124,12 @@ matches, stop: "No bug [BUG-ID] in `production/qa/bugs/`." Verdict: **BLOCKED**
 Read that file. Extract the reproduction steps and expected result.
 
 1. **Re-run reproduction steps** — use Grep/Glob to check whether the root cause code path still exists as described. If the fix removed or changed it, note the change.
-2. **Run the related test** — if the bug's system has a test file in the engine's test root (`tests/` Godot and Web, `Assets/Tests/` Unity, `Source/<Module>/Private/Tests/` Unreal — `.claude/docs/directory-structure.md`), run it via Bash with `commands.test` from `project.yaml`, narrowed to the affected suite where the runner allows — never a runner line written from memory, which drops the flags the engine needs (gdUnit4 hangs without `--remote-debug tcp://127.0.0.1:0`) — and report pass/fail. `commands.test` unset → no test ran: name the unset key and go on to step 3.
+2. **Run the related test** — if the bug's system has a test file in the engine's test root (`tests/` Godot and Web, `Assets/Tests/` Unity, `Source/<Module>/Private/Tests/` Unreal — `.codex/game-studios/docs/directory-structure.md`), run it via Bash with `commands.test` from `project.yaml`, narrowed to the affected suite where the runner allows — never a runner line written from memory, which drops the flags the engine needs (gdUnit4 hangs without `--remote-debug tcp://127.0.0.1:0`) — and report pass/fail. `commands.test` unset → no test ran: name the unset key and go on to step 3.
 3. **Check for regression** — grep the codebase for any new occurrence of the pattern that caused the bug.
 4. **Manual verification** — when no related test ran (none covers the bug — the usual case where `qa.level` waives tests — `commands.test` is unset, or the run did not complete), or the bug's Category is Visual or UI, whose look no automated test checks, ask via `ask the user`: "Did you play the reproduction steps in [bug file] on a build with the fix? Which build?" —
    `[No longer occurs]` / `[Still occurs]` / `[Not played yet]`.
    Record the answer and the build as the user gives them; a changed code path is never taken as their answer.
-   **Run as a subagent?** `qa-lead` preloads this skill, and a subagent has no
+   **Run as a subagent?** when `qa-lead` uses this workflow, the subagent has no
    `ask the user`. End your reply with the question and its three options as
    a short list, and give no verdict yet: whoever called you asks the user, and
    the verdict waits for the answer.

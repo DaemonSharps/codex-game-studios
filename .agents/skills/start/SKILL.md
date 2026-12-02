@@ -1,12 +1,12 @@
 ---
 name: start
-description: "Guides a first-time user through onboarding and picks the right workflow. Use when the user is new, just cloned or installed the studio, has no idea or engine yet, asks where to begin, or wants to bring in an existing game. A request for a game itself ('make me a game where...') is /prototype's."
+description: "Guides a first-time user through onboarding and picks the right workflow. Use when the user is new, just cloned or installed the studio, has no idea or engine yet, asks where to begin, or wants to bring in an existing game. A request for a game itself ('make me a game where...') is $prototype's."
 ---
 
 ## Codex invocation and environment
 
 Invoke this workflow as `$start`. Treat any text following the skill name as its arguments (expected form: `[no arguments]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 # Guided Onboarding
 
 The entry point for a new user. It assumes no game idea, no engine and no experience: it reads
@@ -32,7 +32,7 @@ question is not an answer: ask again in plain text.
 
 The questions in Phases 2, 4 and 5 shape the project, so they are asked in every automation mode.
 The engine is not one of them: `$setup-engine` chooses it. Phase 6's last question follows a
-`modes.automation` already in `project.yaml`, per `.claude/docs/automation-modes.md`; with none
+`modes.automation` already in `project.yaml`, per `.codex/game-studios/docs/automation-modes.md`; with none
 set, ask it.
 
 ## Phase 1: Read the project
@@ -42,8 +42,7 @@ set, ask it.
 person did not type `$start`, ask nothing and read nothing. Say in one line that you are taking
 them straight to the build, then start `$prototype` by invoking that skill and no arguments: it
 reads their message as their words and asks only what is missing. This is the one step this
-skill runs itself, and only because it was started for them: a typed `$start` runs its turn on
-this skill's own model, and the build must run on the session's (Phase 7).
+skill runs itself, when the person already asked for a build.
 
 **A game brought.** When that message brings a game the person already has (a path to an
 `.html` file or a folder, or "bring in my game"), do the same with `$prototype --from <path>`.
@@ -57,7 +56,7 @@ the user's answer in Phase 2.
 | `concept` | `design/gdd/game-concept.md` or `design/game-brief.md` exists |
 | `gdd_files`, `adr` | Design documents and architecture decisions on disk (they set the stage in Phase 4) |
 | `prototype`, `sprint`, `milestone`, `story` | Other existing work |
-| `origin_url` | Contains `donchitos/claude-code-game-studios`, matched case-insensitively: the clone still points at the template repo, so a push or pull request would go there. A fork under another owner is the user's own |
+| `origin_url` | Contains `daemonsharps/codex-game-studios`, matched case-insensitively: the clone still points at the template repo, so a push or pull request would go there. A fork under another owner is the user's own |
 | `stage` | The stage already recorded, if any |
 
 Ignore `phase_inferred`: it guesses from file counts, and a project with code but no design
@@ -119,7 +118,7 @@ Name the immediate next step only. The full path waits for Phase 6, after the ri
   step is their pick. `Build it now` goes on as route A, and so does `Browser sketch first`, with
   `$prototype --path html` as the skill to type.
 - **D, existing work, a game first:** look for a game they made elsewhere: an `.html` file up to
-  two folders deep, outside `prototypes/`, `.claude/`, `docs/`, `design/`, `production/`,
+  two folders deep, outside `prototypes/`, `.codex/game-studios/`, `docs/`, `design/`, `production/`,
   `references/`, `node_modules/`, `dist/` and `build/`, whose page has a `<script>` and a
   `<canvas>`, `requestAnimationFrame` or an engine loader; or a folder holding such an
   `index.html` (Glob, then Grep). One to three found: offer each by name, plus "Something else".
@@ -157,7 +156,7 @@ Work out three values.
 
 **Rigor.** If `modes.rigor` is already set in `project.yaml`, keep it and say so. Otherwise infer
 it from what the user said in Phases 2 and 3, using the signals in
-`.claude/docs/settings-guidance.md` §3:
+`.codex/game-studios/docs/settings-guidance.md` §3:
 
 | The user's words mention | Rigor |
 |---|---|
@@ -169,7 +168,7 @@ it from what the user said in Phases 2 and 3, using the signals in
 A path B hint is still a description: "some kind of open-world survival sim" is `full`.
 
 On path D, count the system GDDs: `gdd_files` less `game-concept.md` and `systems-index.md`
-when they exist. About 9 or more (`.claude/docs/settings-guidance.md` §4) proposes `standard`,
+when they exist. About 9 or more (`.codex/game-studios/docs/settings-guidance.md` §4) proposes `standard`,
 with the reason "[N] system design documents; most projects this size run `standard`", unless
 the words above point to `full`. A `modes.rigor` already set is still kept.
 
@@ -297,7 +296,7 @@ Present `minimal` as the documented floor, not a lesser mode, and name its trade
 design problems show up in code.
 
 If `origin_url` pointed at the template repo, add: "Your clone's `origin` still points at the
-Claude Code Game Studios template repo, so a push or pull request would go there. When you're ready, run
+Codex Game Studios template repo, so a push or pull request would go there. When you're ready, run
 `git remote rename origin template`, then `git remote add origin <your repo URL>`. `UPGRADING.md`
 pulls updates from `template`; skip its own `git remote add template` step, since that remote now
 exists." Suggest it; do not run it.
@@ -308,7 +307,7 @@ Ask: "Would you like to start with [first step]?" Options: `Yes, start with [fir
 ## Phase 7: Hand off
 
 Respond with exactly one line: "Type `[skill]` to begin." Do not start that skill yourself,
-even after a yes: the user types it, so it runs on the session's model and not this skill's. If
+even after a yes. If
 they picked something else, name the skill for that instead, the same way. On route A the line
 is "Type `$prototype` to begin." and `$prototype` reads the person's answers from this
 conversation; after `Browser sketch first` it is "Type `$prototype --path html` to begin."

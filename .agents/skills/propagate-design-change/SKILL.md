@@ -6,11 +6,11 @@ description: "Finds architecture decisions (ADRs) made stale by a changed GDD an
 ## Codex invocation and environment
 
 Invoke this workflow as `$propagate-design-change`. Treat any text following the skill name as its arguments (expected form: `[path/to/changed-gdd.md] [--review full|lean|solo]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,automation_always_ask,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.claude/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,automation_always_ask,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
-block → defaults in `.claude/docs/config-resolution.md`.
+block → defaults in `.codex/game-studios/docs/config-resolution.md`.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
 to wait. A skipped or dismissed question is not an answer: ask again in plain text.
@@ -23,7 +23,7 @@ with what the GDD says now, and walks the user through each one.
 
 **Example:** `$propagate-design-change design/gdd/combat-system.md`
 
-Asks follow `.claude/docs/automation-modes.md` (collaborative always asks, guided
+Asks follow `.codex/game-studios/docs/automation-modes.md` (collaborative always asks, guided
 asks on major choices, autonomous logs and goes on; `automation_always_ask`
 categories always ask: an ADR impact here is `schema_changes` and
 `architecture_decisions`).
@@ -182,7 +182,7 @@ ADRs referencing this GDD: [M]
 **The technical review.** Read the `review_gate` line above. `skill-gates=skip`
 (solo or lean): no agent; note `TD-CHANGE-IMPACT skipped — [Solo | Lean] mode`.
 `skill-gates=run`: hand the review to the `technical-director` agent with gate
-**TD-CHANGE-IMPACT** (`.claude/docs/director-gates/td-change-impact.md`; the agent
+**TD-CHANGE-IMPACT** (`.codex/game-studios/docs/director-gates/td-change-impact.md`; the agent
 reads it itself). Brief:
 
 - **Objective:** check the impact report before the user acts on it.
@@ -200,7 +200,7 @@ Act on the verdict:
   on?" Options: Revise the impact assessment / Accept with the noted concerns /
   Discuss further.
 - **REJECT:** do not go to Phase 7; analyse the impact again first.
-- **NOT ASSESSED:** it is not an approval (`.claude/docs/director-gates.md`). Name
+- **NOT ASSESSED:** it is not an approval (`.codex/game-studios/docs/director-gates.md`). Name
   what was missing, then supply it and run the review again; or, when the user
   chooses to go on without it, go to Phase 7 and state `TD-CHANGE-IMPACT: NOT
   ASSESSED — [input]` in the report and the final verdict line.

@@ -6,7 +6,7 @@ description: "Emergency fix bypassing normal sprint process — hotfix branch, a
 ## Codex invocation and environment
 
 Invoke this workflow as `$hotfix`. Treat any text following the skill name as its arguments (expected form: `[bug-id or description]`).
-Use the available file and shell tools in the current Codex session; Claude-only tool names and model routing are not requirements. Ask the user directly when a decision is required. For a named upstream role, use `.codex/agents/<role>.toml` when Codex exposes it as a native role; otherwise consult `.claude/agents/<role>.md` as the task brief for an available Codex subagent. If the role or subagent is unavailable, report it as unavailable; never claim independent review ran or silently offer solo review as a substitute. Read sections with `rg -n '^#' <file>` followed by focused line-range reads; old `Grep pattern=...` examples are translated to equivalent `rg` commands.
+Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
 # Hotfix
 
 > **Explicit invocation only**: This skill should only run when the user explicitly requests it with `$hotfix`. Do not auto-invoke based on context matching.
@@ -72,7 +72,7 @@ If yes, write the file, creating the directory if needed.
 
 Check whether this is a git repository:
 
-`Bash: git rev-parse --is-inside-work-tree 2>/dev/null`
+`git rev-parse --is-inside-work-tree 2>/dev/null`
 
 If this command fails or returns empty: note "Not a git repository — create the branch manually." and skip branch creation.
 
@@ -123,7 +123,7 @@ All three must return APPROVE before proceeding. If any returns CONCERNS or REJE
 
 ## Phase 5b: QA Re-Entry Gate
 
-After approvals, determine the QA scope required before deploying the hotfix. Spawn `qa-lead` via `Agent` with:
+After approvals, determine the QA scope required before deploying the hotfix. Spawn `qa-lead` with:
 - The hotfix description and affected system
 - The regression test results from Phase 5
 - A list of all systems that touch the changed files (use Grep to find callers)
@@ -243,7 +243,7 @@ If CANNOT VERIFY: the fix is unconfirmed — do not close the bug; play its repr
 
 Schedule a post-incident review within 48 hours. `$retrospective` reviews a
 sprint or milestone, not an incident: record the review with
-`.claude/docs/templates/incident-response.md`, and raise its lessons at the next
+`.codex/game-studios/docs/templates/incident-response.md`, and raise its lessons at the next
 `$retrospective`.
 
 Use `ask the user`:
