@@ -15,6 +15,7 @@ PLUGIN = "codex-game-studios"
 PLUGIN_CACHE = Path("plugins/cache") / PLUGIN / PLUGIN
 RUNTIME = ".codex/game-studios"
 PROJECT_FILES = (
+    ".codex/config.toml",
     "project.yaml",
     "AGENTS.md",
     "design/AGENTS.md",

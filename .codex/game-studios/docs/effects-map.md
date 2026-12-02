@@ -1156,6 +1156,15 @@ closing, or produces a warning and lets work continue — per test type
 
 ---
 
+## subagents.models
+
+Each key is a Studio role name and each value is a Codex model ID. Edit the map
+in `project.yaml` to set the model passed when a Studio coordinator spawns that
+role. For an unlisted role, Codex uses `agents.default_subagent_model` from the
+game's `.codex/config.toml`. [Model selection](model-tiers.md)
+
+---
+
 ## platform.multiplayer
 
 **Controls:** Whether the project includes real-time online multiplayer — determines

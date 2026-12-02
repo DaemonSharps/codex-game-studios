@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 
 import setup_project
@@ -23,6 +24,8 @@ class ProjectSetupTests(unittest.TestCase):
         for path in setup_project.package_files(package, True).values():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"packaged file\n")
+        config = Path(".codex/config.toml")
+        (package / config).write_bytes((setup_project.PACKAGE / config).read_bytes())
         role = package / ".codex/agents/qa.toml"
         role.parent.mkdir(parents=True)
         role.write_text('name = "qa"\n', encoding="utf-8")
@@ -41,6 +44,7 @@ class ProjectSetupTests(unittest.TestCase):
         project, package, profile = self.fixture()
         output = self.run_setup(project, package, profile, apply=False)
         self.assertIn("Add: project.yaml", output)
+        self.assertIn("Add: .codex/config.toml", output)
         self.assertIn("Link cached roles:", output)
         self.assertEqual([], list(project.iterdir()))
         self.assertFalse((profile / "agents").exists())
@@ -56,6 +60,8 @@ class ProjectSetupTests(unittest.TestCase):
         })
         link = profile / "agents" / setup_project.PLUGIN
         self.assertTrue((link / "qa.toml").samefile(package / ".codex/agents/qa.toml"))
+        game_config = tomllib.loads((project / ".codex/config.toml").read_text(encoding="utf-8"))
+        self.assertEqual({"agents": {"default_subagent_model": "gpt-6-luna"}}, game_config)
         self.assertEqual(b"# Personal settings\n", config.read_bytes())
         stamp = link.lstat().st_mtime_ns
         stamps = {relative: (project / relative).stat().st_mtime_ns for relative in sources}
@@ -68,6 +74,7 @@ class ProjectSetupTests(unittest.TestCase):
         existing = {
             "AGENTS.md": b"Project rules\n",
             "scripts/codex/studio.py": b"Custom launcher\n",
+            ".codex/config.toml": b'[agents]\ndefault_subagent_model = "other-model"\n',
             ".codex/agents/qa.toml": b'name = "project-qa"\n',
             ".codex/game-studios-runtime.json": b"Not a state file\n",
             ".codex/hooks.json": b"Custom hooks\n",

@@ -6,6 +6,7 @@ Start with `$prototype` for a browser game idea, `$start` for onboarding, or `$n
 - Read the applicable `rules/` in the studio resources before editing a subsystem. Each rule identifies the paths or tasks it covers. Apply the scoped `AGENTS.md` in the relevant game directory.
 - Follow the [collaboration protocol](docs/COLLABORATIVE-DESIGN-PRINCIPLE.md). Get approval for draft designs, implementation, publishing and releases at the relevant workflow gate. Commit or push when the user authorizes it.
 - Delegate by ownership when appropriate. Give each named Codex role the inputs, question and file boundaries. Run independent assignments in parallel and collect findings before dependent work. Report any required independent review that could not run.
+- Before starting Studio subagents, read `subagents.models` in the game's `project.yaml`. Use the selected role as `agent_type` and pass its configured model ID in `spawn_agent` as `model`. With no override, omit `model` so Codex uses the game's `agents.default_subagent_model` (Luna-6 out of the box). Report the role and model ID if the current session cannot use the configured model.
 - Distinguish design review, static validation, automated tests and observed gameplay. Report the commands and scenarios actually run.
 
 For session recovery, check `production/session-state/active.md` when present. The studio resources include `docs/directory-structure.md`, `docs/coordination-rules.md`, `docs/coding-standards.md`, `docs/context-management.md` and `docs/config-resolution.md`.

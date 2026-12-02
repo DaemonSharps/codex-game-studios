@@ -32,6 +32,21 @@ Setup creates missing settings and instructions, the `scripts/codex/studio.py` l
 
 After installation and verification in the game, you can remove the separate `codex-game-studios` working clone. Codex manages the plugin cache.
 
+## Subagent models
+
+With a clean setup, the game's subagents default to Luna-6 (`gpt-6-luna`). The game stores this as `[agents].default_subagent_model` in `.codex/config.toml`. For a game that already has this file, set `default_subagent_model = "gpt-6-luna"` in its `[agents]` table. Start a new chat in the trusted project after editing the TOML file.
+
+To select models for individual roles, add them to `project.yaml`:
+
+```yaml
+subagents:
+  models:
+    qa-tester: gpt-6-sol
+    technical-director: gpt-6.2-astra
+```
+
+The Studio coordinator passes the selected model to Codex when spawning a role. Other roles use the project's default. Use model IDs available in your Codex session. [Model selection rules](../.codex/game-studios/docs/model-tiers.md)
+
 ## Use a local clone as a project template
 
 Open a clone of `codex-game-studios` as a project in Codex Desktop, or start Codex CLI in the clone's root. Codex reads skills from `.agents/skills/` and roles from `.codex/agents/`. Pick a starting workflow that fits your task. [Studio workflows](workflows.md)
