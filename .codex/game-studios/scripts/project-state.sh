@@ -64,7 +64,7 @@ done
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "project-state: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$HERE/../../.." 2>/dev/null || { echo "project-state: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "project-state: cannot reach the repo root" >&2; exit 1; }
 fi
 [ -f "$HERE/yaml-get.awk" ] || { echo "project-state: $HERE/yaml-get.awk is missing" >&2; exit 1; }
 # `pwd -W` (Git Bash) prints C:/..., the form the other helpers report.

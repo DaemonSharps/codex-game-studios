@@ -82,7 +82,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$SRC" ] || use "the game's path is needed"
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || { echo "door-in: no such folder: $ROOT_ARG" >&2; exit 1; }
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "door-in: no such folder: $ROOT_ARG" >&2; exit 1; }
 cd "$ROOT" || exit 1
 
 # ---- --shots: the untouched game, played four times the same way ------------------------------

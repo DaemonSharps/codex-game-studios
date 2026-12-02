@@ -165,7 +165,7 @@ case "$TIMEOUT" in ''|*[!0-9]*) usage "--timeout is whole seconds" ;; esac
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "test-run: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$HERE/../../.." 2>/dev/null || { echo "test-run: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "test-run: cannot reach the repo root" >&2; exit 1; }
 fi
 [ -f "$HERE/yaml-get.awk" ] || { echo "test-run: $HERE/yaml-get.awk is missing" >&2; exit 1; }
 yget() { [ -f project.yaml ] && YG_PATH="$1" awk -f "$HERE/yaml-get.awk" project.yaml; }

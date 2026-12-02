@@ -5,15 +5,16 @@ description: "Brownfield audit — do existing artifacts actually work? Numbered
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$adopt`. Treat any text following the skill name as its arguments (expected form: `[focus: full | gdds | adrs | stories | infra]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
 
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,automation_always_ask,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
-Resolved above — use as-is. `$adopt` also inspects `project.yaml` and the legacy
-config files directly when reporting and writing migration state; that raw
-inspection is deliberate and separate from the resolved values above.
+Use the resolved values for workflow decisions. Phase 2 also reads project
+settings and technical preferences to identify missing values in the audit.
 
 # Adopt — Brownfield Template Adoption
 

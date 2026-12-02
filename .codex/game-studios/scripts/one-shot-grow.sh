@@ -111,7 +111,7 @@ else
 fi
 case "$STOP" in *[!0-9]*) use "--stop is a whole number of steps" ;; esac
 
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || { echo "one-shot-grow: no such folder: $ROOT_ARG" >&2; exit 1; }
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "one-shot-grow: no such folder: $ROOT_ARG" >&2; exit 1; }
 cd "$ROOT" || exit 1
 OS="prototypes/$NAME"
 EVD="production/qa/evidence/grow-$NAME"

@@ -23,16 +23,14 @@ codex plugin add codex-game-studios@codex-game-studios
 ## Set up a game folder
 
 1. Open the game's root folder as a trusted local project in Codex.
-2. Start a new chat and invoke `$game-studios-setup`. The skill previews the files it will add or update. Review the list and ask Codex to apply the setup to this project.
+2. Start a new chat and invoke `$game-studios-setup`. Review the files to create and the profile role link, then ask Codex to apply the setup.
 3. Start another chat in the same folder and invoke `$next-step`. Use `$start` to configure the engine for the first time.
 
-The plugin keeps its skills in the Codex cache. Setup places roles in `.codex/agents/` and shared rules, templates, Bash helpers and skill evaluation specs in `.codex/game-studios/`. The game also receives `scripts/codex/studio.py` and starter game files. Engine references are read from the installed plugin. The game uses `.game-studios/engine-reference/` only for project-specific pages. Project instructions use `AGENTS.md` in the root and relevant game directories. If it finds a conflict with a project file, it reports the path and stops before writing. Add hooks with `--with-hooks`, then review them in Codex. [Hooks and trust review](hooks.md)
+Skills, studio roles, shared rules, templates, helpers, evaluation specs and engine references are read from the Codex cache. Setup links `agents/codex-game-studios` in the Codex profile to the cached roles. Every game using that profile shares the link. Keep game-specific roles in the game's `.codex/agents/`.
+
+Setup creates missing settings and instructions, the `scripts/codex/studio.py` launcher, and files that Godot and Playwright load directly from the game. It keeps existing files and the profile role link. Run `python scripts/codex/studio.py path` from the game root to locate shared resources. Put engine reference overrides under `.game-studios/engine-reference/`. Add project hooks with `--with-hooks`, then review them in Codex. [Hooks and trust review](hooks.md)
 
 After installation and verification in the game, you can remove the separate `codex-game-studios` working clone. Codex manages the plugin cache.
-
-## Set up again after an update
-
-After updating the plugin, run `$game-studios-setup` again in each game that uses its scripts and roles. Review the proposed additions, updates and conflicts before applying setup. [Upgrade instructions](../UPGRADING.md)
 
 ## Use a local clone as a project template
 

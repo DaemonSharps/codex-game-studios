@@ -79,7 +79,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$TODAY" ] || TODAY=$(date +%Y-%m-%d)
 [ -n "$B1" ] || use "--brief is needed: the brief to write, which also names the game"
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || use "no such folder: $ROOT_ARG"
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || use "no such folder: $ROOT_ARG"
 cd "$ROOT" || exit 2
 for b in "$B1" ${B2:+"$B2"}; do [ -f "$b" ] || use "no such brief: $b"; done
 [ -z "$B2" ] || cmp -s "$B1" "$B2" || use "$B1 and $B2 are not the same text: give the one to write"

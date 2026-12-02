@@ -136,7 +136,7 @@ esac
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "config-set: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$HERE/../../.." 2>/dev/null || { echo "config-set: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "config-set: cannot reach the repo root" >&2; exit 1; }
 fi
 YH="$HERE/../hooks/yaml-helper.sh"
 EM="$HERE/../docs/effects-map.md"

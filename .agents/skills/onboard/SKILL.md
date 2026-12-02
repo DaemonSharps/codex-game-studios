@@ -5,8 +5,10 @@ description: "Onboarding doc for a new contributor or agent — project state, c
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$onboard`. Treat any text following the skill name as its arguments (expected form: `[role|area]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
@@ -50,9 +52,9 @@ the two happened — a reader cannot tell from a green result.
 
 Read AGENTS.md for project overview and standards.
 
-Read the relevant agent definition from `.codex/agents/` if a specific role is specified.
+If the user specifies a role, read its definition from the game's `.codex/agents/<name>.toml` if present. Otherwise, read the matching file from `.codex/agents/` under the installed plugin root resolved above.
 
-Setup supplies default project instructions and native roles. If studio roles are missing, name `$game-studios-setup` as the setup step.
+Setup supplies default project instructions and registers packaged Studio roles with the Codex profile. If a Studio role is unavailable in the session, direct the user to `$game-studios-setup`.
 
 ---
 

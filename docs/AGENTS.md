@@ -4,7 +4,7 @@ When authoring or editing files in this directory, follow these standards.
 
 ## Architecture Decision Records (`docs/architecture/`)
 
-Use the ADR template: `.codex/game-studios/docs/templates/architecture-decision-record.md`
+Locate the ADR template with `python scripts/codex/studio.py path docs/templates/architecture-decision-record.md` from the game root.
 
 **Required sections:** Title, Status, Context, Decision, Consequences,
 ADR Dependencies, Engine Compatibility, GDD Requirements Addressed

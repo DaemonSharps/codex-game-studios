@@ -322,7 +322,7 @@ behavior: strict project defaults for CI, looser developer overrides for local w
 **Controls:** How many specialist and director agents are spawned during skill execution  
 **Values:** `full` | `lean` | `solo`  
 **Default:** *none* — supplied by `modes.rigor` (`minimal`, the default, yields `solo`; `standard` yields `lean`; `full` yields `full`)  
-**Set by:** `$project-settings`, or `migrate-v1-config.sh` (which `$adopt` runs) when it carries over a v1.0 `production/review-mode.txt`. `$start` and `$adopt` never write it themselves — unset, it follows `modes.rigor`  
+**Set by:** `$project-settings`\
 **Read by:** See skill table below
 
 **Priority chain (all skills):** inline argument flag → `modes.review_mode` in `project.yaml` → `production/review-mode.txt` (legacy fallback) → `modes.rigor` expansion (no terminal default; `minimal`→`solo`, `standard`→`lean`, `full`→`full`)
@@ -1441,8 +1441,7 @@ validates and what artifacts are expected to exist
 > **Legacy fallback + dual-write.** Stage is read from `project.stage` in
 > `project.yaml` first, then legacy `production/stage.txt`, then artifact
 > auto-detection. When `$gate-check` advances the stage it dual-writes BOTH
-> `project.yaml` and `production/stage.txt`, for workflows that read the stage mirror. `$start` also dual-writes the initial stage. The
-> legacy `.txt` file is retired at `.codex/game-studios/scripts/migrate-v1-config.sh --finalize`.
+> `project.yaml` and `production/stage.txt` for workflows that read the stage mirror. `$start` also dual-writes the initial stage.
 
 ---
 
@@ -1800,110 +1799,31 @@ The threshold for the read helper is a positive integer in KiB. It defaults to `
 
 ## updates.check
 
-Existing configurations may contain this preference. Marketplace updates use Codex plugin management. After upgrading the plugin, invoke `$game-studios-setup` in each game to preview and apply the new runtime.
+Existing configurations may contain this preference. Manage marketplace updates through Codex.
 
 ## schema_version
 
-The shared configuration schema is version `1`. Templates and migration helpers write `schema_version: 1`. Preserve the version and project-specific settings when changing an existing configuration.
+The shared configuration schema is version `1`. Templates write `schema_version: 1`. Preserve the version and project-specific settings when changing an existing configuration.
 
 ## framework
 
-The `framework` block records the release that created the configuration and the date of the last recorded upgrade. This is project metadata. The installer uses a separate manifest in `.codex/game-studios-runtime.json` to refresh managed files.
+The `framework` block records the plugin version used to create the starter configuration.
 
 ```yaml
 framework:
-  version: "0.2.0"
-  last_upgraded: "2026-12-02"
+  version: "0.2.1"
 ```
-
-## Migration from v1.0 → v1.1
-
-For a game using the older unstructured project settings, `$adopt` can run the configuration migration helper. It converts stage, review and technical preferences into `project.yaml`. Plugin runtime upgrades use `$game-studios-setup`.
-
-### Detection
-
-A project is detected as needing migration when:
-- `project.yaml` does **NOT** exist at the repo root, AND
-- One or more legacy files exists:
-  - `production/stage.txt`
-  - `production/review-mode.txt`
-  - `.codex/game-studios/docs/technical-preferences.md`
-
-### Preservation
-
-| Legacy source | Migrates to |
-|---------------|-------------|
-| `production/stage.txt` (single line) | `project.stage` |
-| `production/review-mode.txt` (single line) | `modes.review_mode` |
-| `.codex/game-studios/docs/technical-preferences.md` → "Engine & Language" section | `engine.name`, `engine.version`, `engine.language`, `engine.rendering`, `engine.physics` |
-| `technical-preferences.md` → "Input & Platform" section | `platform.targets`, `platform.primary_input`, `platform.gamepad_support`, `platform.touch_support` |
-| `technical-preferences.md` → "Naming Conventions" section | `naming.classes`, `naming.variables`, `naming.constants`, `naming.signals`, `naming.files`, `naming.scenes` |
-| `technical-preferences.md` → "Performance Budgets" section | `performance.target_framerate`, `performance.frame_budget_ms`, `performance.draw_call_limit`, `performance.memory_ceiling_mb` |
-| `technical-preferences.md` → "Testing" section | `testing.framework`, `qa.coverage_minimum` (bare number only — prose is reported for manual entry) |
-| `technical-preferences.md` → "Engine Specialists" section | `specialists.code`, `specialists.shader`, `specialists.ui`, `specialists.additional` |
-
-**Value rename — `review_mode: none` → `solo`.** v1.0 used `none` for the "no
-director reviews" tier; v1.1 renamed that tier to `solo` (the enum is
-`full | lean | solo`). Migration **coerces** a legacy `none` to `solo` and reports
-the rename in the migration report's Warnings. This is the one documented value
-rename, so it is mapped-and-flagged rather than preserved raw: writing `none`
-verbatim would produce an enum-invalid `project.yaml` that `resolve_config` rejects
-and falls back to the `modes.rigor` value — at `standard` that is `lean`, reviews *on* —
-inverting the user's intent. The
-`--finalize` preservation check applies the same mapping so it does not falsely
-refuse. Every *other* non-v1.1 stage/review value is a fork, not a rename:
-preserved raw and flagged for manual resolution, never coerced.
-
-Settings absent from the legacy files (new v1.1 settings like `qa.level`,
-`docs.density`, `team.size`, etc.) get hardcoded defaults from the v1.1 schema.
-
-### Cleanup (optional, non-destructive)
-
-Migration is **non-destructive in v1.1**: legacy files are NOT auto-deleted.
-Migration produces `project.yaml` and retains existing files. Studio helpers
-and skills read `project.yaml` first; they fall back to the legacy file if a
-specific key is missing.
-
-Legacy files are deleted only when the user runs
-`.codex/game-studios/scripts/migrate-v1-config.sh --finalize` (driven by `$adopt`, which
-detects a v1.0 project automatically at Phase 2g). The cleanup step verifies
-that every legacy file's content has been preserved in `project.yaml` before
-deleting.
-
-### Failure modes
-
-| Problem | Behavior |
-|---------|----------|
-| Legacy file is malformed (can't parse) | Migration emits warning per file, leaves it untouched, continues with the others. `project.yaml` gets the parseable values + defaults for the rest. |
-| Parsed value doesn't match v1.1 enum (e.g. `stage: Alpha` from a fork) | Migration writes the raw value with a `_migration_warning` comment in `project.yaml`. User resolves manually. |
-| Both `project.yaml` AND a legacy file exist (split-brain) | Migration tooling refuses to run. Error: "Both project.yaml and legacy files exist — resolve which is authoritative before migrating." |
-| Custom sections in forked `technical-preferences.md` | Custom content logged to `production/migration-report.md` as "not migrated — please integrate manually." |
-
-### Migration report
-
-Every migration run writes `production/migration-report.md`:
-
-- Source files detected
-- Values preserved (per file → per setting)
-- Defaults applied (for v1.1-new settings)
-- Warnings encountered (malformed, mismatched enums, etc.)
-- Manual review items
-
-User reads the report before running `--finalize`.
-
----
 
 ## Complete example `project.yaml`
 
 A full project.yaml with every setting, showing sensible defaults for a solo
-Godot project. Use this as the reference shape when authoring or migrating.
+Godot project. Use this as a reference when authoring `project.yaml`.
 
 ```yaml
 schema_version: 1
 
 framework:
-  version: "0.2.0"
-  last_upgraded: "2026-12-02"
+  version: "0.2.1"
 
 project:
   name: "Forge Knights"

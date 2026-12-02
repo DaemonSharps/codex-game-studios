@@ -83,7 +83,7 @@ fi
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "inputs-check: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$(dirname "$0")/../../.." 2>/dev/null || { echo "inputs-check: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$(dirname "$0")/../../..}" 2>/dev/null || { echo "inputs-check: cannot reach the repo root" >&2; exit 1; }
 fi
 
 # Validate every spec before checking any, so a usage error prints no rows.

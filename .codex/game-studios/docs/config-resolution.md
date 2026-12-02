@@ -111,23 +111,9 @@ set the sub-knob. Their effective values come from the rigor level:
 | `standard` | `standard` | `balanced` | `standard` | `balanced` | `lean` | `individual` |
 | `full` | `full` | `thorough` | `full` | `fine` | `full` | `studio` |
 
-Because `rigor` itself defaults to `minimal`, an unconfigured project resolves
-these six to the lean row. That default was `standard`; it changed because the
-heavier tier costs more to reach working code without producing a better
-result. See the rationale block above `_yaml_helper_defaults`
-in `.codex/game-studios/hooks/yaml-helper.sh` for the reasoning and the ordering
-constraint. Raising the tier is one question in `$start` or one `$project-settings`
-call, and `settings-guidance.md § 4`'s upward triggers are written to fire from
-this starting state. (`team.size` is the one knob the flip does not move:
-`minimal` and `standard` both yield `individual`, and only `full` opts into the
-`studio` roster.)
-
-> **The flip DOES reach existing projects.** A `project.yaml` that sets some of
-> the six explicitly but never sets `rigor` keeps its explicit values and takes
-> the new `minimal` row for the rest -- so an unset `qa.level` that used to
-> resolve `standard` now resolves `minimal`.
-> Pin the old behaviour by setting `modes.rigor: standard` explicitly; see
-> UPGRADING.md.
+The default `rigor: minimal` supplies the six values for an unconfigured project.
+Use `$start` or `$project-settings` to choose another tier. Explicit values take
+precedence over the tier, so a change to `modes.rigor` applies to unset keys.
 
 `modes.workflow` is **fronted, not replaced**: it keeps
 `workflow_overrides.system_overrides`, which still beats the derived value.

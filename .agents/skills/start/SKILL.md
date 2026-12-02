@@ -5,8 +5,10 @@ description: "Guides a first-time user through onboarding and picks the right wo
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$start`. Treat any text following the skill name as its arguments (expected form: `[no arguments]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 # Guided Onboarding
 
 The entry point for a new user. It assumes no game idea, no engine and no experience: it reads
@@ -297,9 +299,8 @@ design problems show up in code.
 
 If `origin_url` pointed at the template repo, add: "Your clone's `origin` still points at the
 Codex Game Studios template repo, so a push or pull request would go there. When you're ready, run
-`git remote rename origin template`, then `git remote add origin <your repo URL>`. `UPGRADING.md`
-pulls updates from `template`; skip its own `git remote add template` step, since that remote now
-exists." Suggest it; do not run it.
+`git remote rename origin template`, then `git remote add origin <your repo URL>`." Suggest it; do
+not run it.
 
 Ask: "Would you like to start with [first step]?" Options: `Yes, start with [first step]` /
 `Something else first`. Either answer leads to Phase 7, never to running the step.

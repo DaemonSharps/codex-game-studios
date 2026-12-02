@@ -83,7 +83,7 @@ fi
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "set-stage: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$HERE/../../.." 2>/dev/null || { echo "set-stage: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "set-stage: cannot reach the repo root" >&2; exit 1; }
 fi
 [ -f "$HERE/project-state.sh" ] || { echo "set-stage: $HERE/project-state.sh is missing; cannot read the stage back" >&2; exit 1; }
 
@@ -114,7 +114,6 @@ if [ ! -f project.yaml ]; then
     echo ""
     echo "framework:"
     echo "  version: $VERSION"
-    echo "  last_upgraded: $(date +%Y-%m-%d)"
     echo ""
     echo "project:"
     echo "  stage: $STAGE"

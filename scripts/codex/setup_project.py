@@ -1,255 +1,144 @@
-"""Install the marketplace plugin's supporting files into a game project."""
+"""Initialize a game project with the installed Game Studios plugin."""
 
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager, nullcontext
-from dataclasses import dataclass
-import hashlib
 import json
 import os
-import stat
 from pathlib import Path
-import tempfile
+import re
+import subprocess
 
 
 PACKAGE = Path(__file__).resolve().parents[2]
-STATE = ".codex/game-studios-runtime.json"
+PLUGIN = "codex-game-studios"
+PLUGIN_CACHE = Path("plugins/cache") / PLUGIN / PLUGIN
 RUNTIME = ".codex/game-studios"
-MANAGED_DIRECTORIES = (
-    ".codex/agents",
-    f"{RUNTIME}/docs",
-    f"{RUNTIME}/engines",
-    f"{RUNTIME}/genres",
-    f"{RUNTIME}/hooks",
-    f"{RUNTIME}/rules",
-    f"{RUNTIME}/scripts",
-    f"{RUNTIME}/studio-tests",
+PROJECT_FILES = (
+    "project.yaml",
+    "AGENTS.md",
+    "design/AGENTS.md",
+    "design/registry/entities.yaml",
+    "docs/AGENTS.md",
+    "docs/COLLABORATIVE-DESIGN-PRINCIPLE.md",
+    "docs/architecture/tr-registry.yaml",
+    "docs/registry/architecture.yaml",
+    "production/.gdignore",
+    "production/session-state/.gitkeep",
+    "scripts/codex/studio.py",
+    "src/AGENTS.md",
+    f"{RUNTIME}/docs/technical-preferences.md",
+    # Godot and Playwright load these directly from the game.
+    f"{RUNTIME}/scripts/godot-parse-check.gd",
+    f"{RUNTIME}/scripts/page-shot.sh",
+    f"{RUNTIME}/studio-tests/catalog.yaml",
 )
-OPTIONAL_HOOKS = {".codex/hooks.json", "scripts/codex/hooks.py"}
-SEED_FILES = (
-    "project.yaml", "AGENTS.md", "design/AGENTS.md", "design/registry/entities.yaml",
-    "docs/AGENTS.md", "docs/architecture/tr-registry.yaml", "docs/registry/architecture.yaml",
-    "production/.gdignore", "production/session-state/.gitkeep", "src/AGENTS.md",
-)
-CUSTOMIZABLE_REFERENCE = f"{RUNTIME}/docs/technical-preferences.md"
+OPTIONAL_HOOKS = (".codex/hooks.json", "scripts/codex/hooks.py")
 
 
-def digest(content: bytes) -> str:
-    try:
-        content.decode("utf-8")
-    except UnicodeDecodeError:
-        pass
-    else:
-        content = content.replace(b"\r\n", b"\n")
-    return hashlib.sha256(content).hexdigest()
-
-
-@dataclass(frozen=True)
-class File:
-    relative: str
-    content: bytes
-    managed: bool
-
-    @property
-    def digest(self) -> str:
-        return digest(self.content)
-
-
-def package_files(package: Path, with_hooks: bool) -> list[File]:
-    sources = {}
-    managed = {"scripts/codex/studio.py", "docs/COLLABORATIVE-DESIGN-PRINCIPLE.md"}
-    if with_hooks:
-        managed.update(OPTIONAL_HOOKS)
-    for directory in MANAGED_DIRECTORIES:
-        root = package / directory
-        if not root.is_dir():
-            raise ValueError(f"Missing package directory: {directory}")
-        if directory == ".codex/agents":
-            candidates = root.glob("*.toml")
-        else:
-            candidates = root.rglob("*")
-        for source in candidates:
-            if source.is_file() and "__pycache__" not in source.parts:
-                relative = source.relative_to(package).as_posix()
-                sources[relative] = source
-                if relative != CUSTOMIZABLE_REFERENCE:
-                    managed.add(relative)
-    for relative in set(SEED_FILES) | managed:
-        sources[relative] = package / relative
+def package_files(package: Path, with_hooks: bool) -> dict[str, Path]:
+    files = PROJECT_FILES + (OPTIONAL_HOOKS if with_hooks else ())
+    sources = {relative: package / relative for relative in files}
     sources[".codex/game-studios-LICENSE"] = package / "LICENSE"
-    managed.add(".codex/game-studios-LICENSE")
-
-    return [File(relative, source.read_bytes(), relative in managed) for relative, source in sorted(sources.items())]
+    return sources
 
 
-def is_project_link(path: Path) -> bool:
-    if path.is_symlink():
-        return True
-    if os.name == "nt" and path.exists():
-        return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
-    return False
+def codex_profile(package: Path) -> Path:
+    if location := os.environ.get("CODEX_HOME"):
+        return Path(location).expanduser().resolve()
+    depth = len(PLUGIN_CACHE.parts)
+    if len(package.parents) > depth:
+        profile = package.parents[depth]
+        if package.parent == profile / PLUGIN_CACHE:
+            return profile
+    return (Path.home() / ".codex").resolve()
 
 
-def target_path(project: Path, relative: str) -> Path:
-    path = Path(relative)
-    if path.anchor or not path.parts or any(part.lower() in {"..", ".git"} for part in path.parts):
-        raise ValueError(f"Invalid project-relative path: {relative}")
-    destination = project
-    for part in path.parts:
-        if destination.exists() and not destination.is_dir():
-            raise ValueError(f"Expected a directory: {destination}")
-        destination = destination / part
-        if is_project_link(destination):
-            raise ValueError(f"Project path contains a link: {relative}")
-    if not destination.resolve().is_relative_to(project):
-        raise ValueError(f"Project path must resolve inside the project: {relative}")
-    return destination
+def cached_roles(profile: Path, package: Path) -> Path:
+    manifest = json.loads((package / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
+    version = manifest.get("version") if isinstance(manifest, dict) else None
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[+-][A-Za-z0-9.-]+)?", version):
+        raise ValueError("Invalid Game Studios plugin version.")
+    roles = profile / PLUGIN_CACHE / version / ".codex/agents"
+    if not roles.is_dir():
+        raise ValueError(f"Install Game Studios {version} in this Codex profile first: {profile}")
+    return roles
 
 
-def read_state(project: Path) -> dict[str, list[str]]:
-    state = target_path(project, STATE)
-    if not state.exists():
-        return {}
-    parsed = json.loads(state.read_text(encoding="utf-8"))
-    if not isinstance(parsed, dict) or any(
-        not isinstance(digests, list) or any(not isinstance(digest, str) for digest in digests)
-        for digests in parsed.values()
-    ):
-        raise ValueError(f"Invalid studio runtime manifest: {STATE}")
-    return parsed
-
-
-def digest_at(path: Path) -> str | None:
-    if not path.exists():
-        return None
-    if not path.is_file():
-        raise ValueError(f"Expected a regular file: {path}")
-    return digest(path.read_bytes())
-
-
-@dataclass
-class Plan:
-    changes: list[tuple[File, str | None]]
-    conflicts: list[str]
-    preserved: set[str]
-    state: dict[str, list[str]]
-
-
-def plan(project: Path, files: list[File], installed: dict[str, list[str]]) -> Plan:
-    changes = []
-    conflicts = []
-    preserved = set()
-    next_state = installed.copy()
-    for file in files:
-        current = digest_at(target_path(project, file.relative))
-        previous = installed.get(file.relative, [])
-        desired = file.digest
-        if current == desired:
-            if previous:
-                next_state[file.relative] = [desired]
-        elif current is None or current in previous:
-            changes.append((file, current))
-            next_state[file.relative] = [desired]
-        elif file.managed:
-            conflicts.append(file.relative)
-        elif previous:
-            preserved.add(file.relative)
-    return Plan(changes, conflicts, preserved, next_state)
-
-
-def replace_file(path: Path, content: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, name = tempfile.mkstemp(dir=path.parent)
-    temporary = Path(name)
-    try:
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(content)
-        if os.name != "nt":
-            temporary.chmod(0o755 if path.suffix == ".sh" else 0o644)
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
-
-
-def save_state(project: Path, state: dict[str, list[str]]) -> None:
-    content = json.dumps(state, indent=2, sort_keys=True) + "\n"
-    replace_file(target_path(project, STATE), content.encode("utf-8"))
-
-
-@contextmanager
-def project_lock(project: Path):
-    key = hashlib.sha256(os.fsencode(os.path.normcase(project))).hexdigest()
-    lock = Path(tempfile.gettempdir()) / f"codex-game-studios-{key}.lock"
-    with lock.open("a+b") as stream:
+def create_role_link(link: Path, roles: Path) -> None:
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if os.name == "nt":
+        # Directory junctions work without Windows developer mode.
+        subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+             "$ErrorActionPreference = 'Stop'; "
+             "New-Item -ItemType Junction -Path $env:CGS_ROLES_LINK -Target $env:CGS_ROLES_CACHE | Out-Null"],
+            env={**os.environ, "CGS_ROLES_LINK": str(link), "CGS_ROLES_CACHE": str(roles)},
+            check=True,
+        )
+    else:
         try:
-            if os.name == "nt":
-                import msvcrt
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as error:
-            raise RuntimeError("Another Game Studios setup is running for this project.") from error
-        # Closing the handle releases the lock, including on failure.
-        yield
+            link.symlink_to(roles, target_is_directory=True)
+        except FileExistsError:
+            pass
 
 
-def setup(project: Path, files: list[File], apply: bool) -> int:
-    installed = read_state(project)
-    result = plan(project, files, installed)
-    for relative in sorted(result.preserved):
-        print(f"Keep project file (local changes): {relative}")
-    additions = sum(current is None for _, current in result.changes)
-    updates = len(result.changes) - additions
-    print(f"{additions} new files, {updates} updates.")
+def create_project_file(path: Path, content: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        stream = path.open("xb")
+    except FileExistsError:
+        return
+    with stream:
+        stream.write(content)
+        if os.name != "nt" and path.suffix == ".sh":
+            os.fchmod(stream.fileno(), 0o755)
+
+
+def setup(project: Path, package: Path, profile: Path, *, apply: bool, with_hooks: bool = False) -> None:
+    files = {}
+    for relative, source in sorted(package_files(package, with_hooks).items()):
+        path = project / relative
+        if os.path.lexists(path):
+            continue
+        if path.parent.resolve() != path.parent:
+            raise ValueError(f"Project directory resolves through a link: {path.parent}")
+        files[path] = source.read_bytes()
+
+    link = profile / "agents" / PLUGIN
+    roles = None if os.path.lexists(link) else cached_roles(profile, package)
+    print(f"{len(files)} new project files.")
+    if roles is not None:
+        print(f"Link cached roles: {link} -> {roles}")
+    else:
+        print(f"Keep existing profile role path: {link}")
     if not apply:
-        for file, current in result.changes:
-            action = "Add" if current is None else "Update"
-            print(f"{action}: {file.relative}")
-    if result.conflicts:
-        for relative in result.conflicts:
-            print(f"Conflict: {relative}")
-        print("Resolve the listed paths and retry. Existing files were kept.")
-        return 1
-    if not apply:
+        for path in files:
+            print(f"Add: {path.relative_to(project).as_posix()}")
         print("Preview complete. Pass --apply to set up this project.")
-        return 0
+        return
 
-    if result.changes or result.state != installed:
-        # Keep both versions acceptable until every copy completes. A retry can
-        # recognize files already written by a partially completed setup.
-        pending = installed.copy()
-        for file, current in result.changes:
-            pending[file.relative] = [digest for digest in (current, file.digest) if digest is not None]
-        if pending != installed:
-            save_state(project, pending)
-        for file, current in result.changes:
-            target = target_path(project, file.relative)
-            if digest_at(target) != current:
-                raise RuntimeError(f"File changed during setup: {file.relative}")
-            replace_file(target, file.content)
-        if result.state != pending:
-            save_state(project, result.state)
-    print("Game Studios runtime is ready. Open a new Codex session for project roles.")
-    return 0
+    for path, content in files.items():
+        create_project_file(path, content)
+    if roles is not None and not os.path.lexists(link):
+        create_role_link(link, roles)
+    print("Game Studios is ready. Open a new Codex session to load roles.")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", required=True, type=Path, help="Existing game project root")
-    parser.add_argument("--apply", action="store_true", help="Write the previewed changes")
+    parser.add_argument("--apply", action="store_true", help="Create the planned files and role link")
     parser.add_argument("--with-hooks", action="store_true", help="Include the optional project hooks")
     options = parser.parse_args()
     try:
         project = options.project.resolve(strict=True)
         if not project.is_dir():
             raise ValueError("Choose an existing game project directory.")
-        with project_lock(project) if options.apply else nullcontext():
-            hooks = options.with_hooks or bool(OPTIONAL_HOOKS.intersection(read_state(project)))
-            return setup(project, package_files(PACKAGE, hooks), apply=options.apply)
-    except (OSError, ValueError, RuntimeError) as error:
+        setup(project, PACKAGE, codex_profile(PACKAGE), apply=options.apply, with_hooks=options.with_hooks)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
+    return 0
 
 
 if __name__ == "__main__":

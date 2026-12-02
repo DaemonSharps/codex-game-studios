@@ -67,7 +67,7 @@ done
 [ -n "$DIR" ] || use "a folder is needed"
 [ "$NL" -gt 0 ] || use "no lines given: pass each line of the pasted block"
 
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || { echo "one-shot-tune: no such folder: $ROOT_ARG" >&2; exit 1; }
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "one-shot-tune: no such folder: $ROOT_ARG" >&2; exit 1; }
 case "$DIR" in /*|[A-Za-z]:*) ;; *) DIR="$ROOT/$DIR" ;; esac
 DIR=$(cd "$DIR" 2>/dev/null && pwd) || { echo "one-shot-tune: no such folder: $DIR" >&2; exit 1; }
 if [ -f "$DIR/config.js" ]; then CFG="$DIR/config.js"; LOGREL="feel-log.md"; GROWN=0

@@ -60,7 +60,7 @@ case "$TOOL" in auto|zip|python) ;; *) usage "--tool is auto, zip or python" ;; 
 case "$DIST" in ''|/*|[A-Za-z]:*|*..*) usage "--dist is a folder inside the project, got $DIST" ;; esac
 
 if [ -n "$ROOT_ARG" ]; then cd "$ROOT_ARG" 2>/dev/null || { echo "itch-zip: cannot read root $ROOT_ARG" >&2; exit 1; }
-else cd "$HERE/../../.." 2>/dev/null || { echo "itch-zip: cannot reach the repo root" >&2; exit 1; }; fi
+else cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "itch-zip: cannot reach the repo root" >&2; exit 1; }; fi
 ROOT=$(pwd)
 [ -n "$OUT" ] || OUT="$(basename "$ROOT")-web.zip"
 case "$OUT" in /*|[A-Za-z]:*) ;; *) OUT="$ROOT/$OUT" ;; esac

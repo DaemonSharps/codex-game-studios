@@ -5,8 +5,10 @@ description: "Scan GDDs against the entity registry for cross-document conflicts
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$consistency-check`. Treat any text following the skill name as its arguments (expected form: `[full | since-last-review | entity:<name> | item:<name>]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Consistency Check

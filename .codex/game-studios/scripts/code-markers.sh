@@ -78,7 +78,7 @@ case "$LONG" in ''|*[!0-9]*) echo "code-markers: --long takes a whole number" >&
 if [ -n "$ROOT_ARG" ]; then
   cd "$ROOT_ARG" 2>/dev/null || { echo "code-markers: cannot read root $ROOT_ARG" >&2; exit 1; }
 else
-  cd "$HERE/../../.." 2>/dev/null || { echo "code-markers: cannot reach the repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "code-markers: cannot reach the repo root" >&2; exit 1; }
 fi
 
 if [ -z "$PATHS" ]; then

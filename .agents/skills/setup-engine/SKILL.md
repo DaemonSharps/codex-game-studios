@@ -5,8 +5,10 @@ description: "Sets up and pins the engine version: web for a new project unless 
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$setup-engine`. Treat any text following the skill name as its arguments (expected form: `reference <engine> [page] | [engine] | [engine version] | refresh | upgrade [old-version] [new-version] | no args for guided selection`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 ## Read-only reference lookup
 
@@ -94,22 +96,26 @@ Modes:
 
 **Read `references/8-verify.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
-## 9. Update Agent Instructions
+## 9. Verify Specialist Instructions
 
 On Web there is no engine specialist agent: skip this section and say so
 (`references/web.md`, W7).
 
-Ask: "May I add a Version Awareness section to the engine specialist agent files?" before making any edits.
+For each specialist selected in the project's routing, read the game's
+`.codex/agents/<name>.toml` if present. Otherwise, read the matching `.codex/agents/`
+file under the installed plugin root. Check for a `Version Awareness` section.
+Report roles unavailable in this session and point to `$game-studios-setup` when
+the Studio roles need to be registered.
 
-For the chosen engine's specialist agents, verify they have a
-"Version Awareness" section. If not, add one following the pattern in
-the existing Godot specialist agents.
-
-The section should instruct the agent to:
+If the guidance is missing, include these steps in the specialist's brief:
 1. Read the effective VERSION.md from the paths supplied by the parent or request `$setup-engine reference <engine> VERSION.md`
 2. Check deprecated APIs before suggesting code
 3. Check breaking changes for relevant version transitions
 4. Search the web to verify uncertain APIs
+
+If the user wants to save the guidance for this game, show the proposed change
+and ask before writing a project-local role override. Keep the installed role
+definitions and Codex profile configuration read-only during engine setup.
 
 ---
 

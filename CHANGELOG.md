@@ -1,5 +1,10 @@
 # Codex Game Studios changelog
 
+## 0.2.1
+
+- Game projects read shared rules, templates, workflow specs and helpers from the installed Codex plugin. Setup creates missing project files.
+- Studio roles load from the same cache through a single link in the Codex profile. Existing game-specific roles stay in the game.
+
 ## 0.2.0
 
 - Skills and roles are maintained directly in their Codex formats.

@@ -5,8 +5,10 @@ description: "Orchestrate the UI team through the UX pipeline — authoring, vis
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$team-ui`. Treat any text following the skill name as its arguments (expected form: `[UI feature description] [--review full|lean|solo]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,automation,team.size`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Team UI
@@ -76,10 +78,8 @@ enforced.**
 - **engine UI specialist** — Validates UI implementation patterns against engine-specific best practices (`specialists.ui` from `project.yaml`; if absent, the UI Specialist line of `## Engine Specialists` in `.codex/game-studios/docs/technical-preferences.md`)
 - **accessibility-specialist** — Audits accessibility compliance at Phase 4
 
-> **`specialists.ui: null` means UNSET.** Treat it as absent and skip the engine
-> UI specialist; never spawn `null` as an agent name. The v1.0 migration writes
-> the whole `specialists` block whenever any one member is set, so `null` here is
-> ordinary — and the config reader returns it as the non-empty string `"null"`.
+> **`specialists.ui: null` means unset.** Skip the engine UI specialist when its
+> value is unset, including when the config reader returns the string `"null"`.
 
 **Templates used by this pipeline:**
 - `ux-spec.md` — Standard screen/flow UX specification

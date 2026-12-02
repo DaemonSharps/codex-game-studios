@@ -31,8 +31,6 @@
 # name — silence is never treated as agreement.
 
 # Usage: project-coherence.sh [--plugin-root PACKAGE]
-# In an installed game pass the package root or export STUDIO_SKILLS, the
-# absolute directory containing the marketplace skills.
 set -u
 export LC_ALL=C
 
@@ -52,11 +50,8 @@ if [ -z "$PACKAGE" ] && [ -n "${STUDIO_SKILLS:-}" ]; then
   PACKAGE="$(cd "$STUDIO_SKILLS/../.." 2>/dev/null && pwd)"
 fi
 
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-if [ -n "${STUDIO_PROJECT_ROOT:-}" ] && [ -f "$STUDIO_PROJECT_ROOT/project.yaml" ]; then
-  ROOT="$STUDIO_PROJECT_ROOT"
-fi
-cd "$ROOT" || exit 0
+HERE="$(cd "$(dirname "$0")" && pwd)" || exit 0
+cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" || exit 0
 
 DIFFERS=0
 CHECKED=0
@@ -112,8 +107,8 @@ if [ -z "$ENGINE" ]; then
 fi
 
 ENGINE_LC="$(printf '%s' "$ENGINE" | tr 'A-Z' 'a-z')"
-if [ -z "$PACKAGE" ] && [ -f .codex-plugin/plugin.json ]; then
-  PACKAGE="$PWD"
+if [ -z "$PACKAGE" ]; then
+  PACKAGE="$(cd "$HERE/../../.." && (pwd -W 2>/dev/null || pwd))"
 fi
 VERFILE=""
 REF_ERROR=""
@@ -121,7 +116,7 @@ REF_LABEL="$ENGINE_LC/VERSION.md"
 if [ -n "$PACKAGE" ] && [ -f "$PACKAGE/scripts/codex/engine_reference.py" ]; then
   PYTHON="${STUDIO_PYTHON:-python3}"
   if ! command -v "$PYTHON" >/dev/null 2>&1; then PYTHON=python; fi
-  if RESULT=$("$PYTHON" "$PACKAGE/scripts/codex/engine_reference.py" --project "$PWD" "$ENGINE_LC" VERSION.md 2>&1); then
+  if RESULT=$("$PYTHON" "$PACKAGE/scripts/codex/engine_reference.py" --project "$(pwd -W 2>/dev/null || pwd)" "$ENGINE_LC" VERSION.md 2>&1); then
     # Windows Python can emit CRLF and backslashes when invoked from Git Bash.
     RESULT="${RESULT%$'\r'}"
     VERFILE="${RESULT//\\//}"
@@ -135,8 +130,8 @@ fi
 # Web: the bundler the project builds with (web-detect.sh's first bundler row),
 # so an existing project on webpack or Parcel is read as itself, not as Vite.
 WEB_BNAME=Vite; WEB_BPKG=vite
-if [ "$ENGINE_LC" = web ] && [ -f package.json ] && [ -f .codex/game-studios/scripts/web-detect.sh ]; then
-  WEB_BROW="$(bash .codex/game-studios/scripts/web-detect.sh --root . 2>/dev/null | awk -F'\t' '$1 == "bundler" { print $2 "\t" $3; exit }')"
+if [ "$ENGINE_LC" = web ] && [ -f package.json ] && [ -f "$HERE/web-detect.sh" ]; then
+  WEB_BROW="$(bash "$HERE/web-detect.sh" --root . 2>/dev/null | awk -F'\t' '$1 == "bundler" { print $2 "\t" $3; exit }')"
   case "$WEB_BROW" in
     -*|"") ;;
     *) WEB_BNAME="${WEB_BROW%%	*}"; WEB_BPKG="${WEB_BROW#*	}" ;;

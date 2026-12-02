@@ -5,8 +5,10 @@ description: "Day-one launch patch — focused fix for known issues found after 
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$day-one-patch`. Treat any text following the skill name as its arguments (expected form: `[scope: known-bugs | cert-feedback | all]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 # Day-One Patch
 
 Every shipped game has a day-one patch. Planning it before launch day prevents

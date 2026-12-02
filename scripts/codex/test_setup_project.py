@@ -1,125 +1,133 @@
 from contextlib import redirect_stdout
 import io
+import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 import setup_project
-from setup_project import File, STATE, setup
 
 
 class ProjectSetupTests(unittest.TestCase):
-    def make_project(self):
+    def make_directory(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         return Path(directory.name).resolve()
 
-    def run_setup(self, root, files, apply=True):
-        with redirect_stdout(io.StringIO()):
-            return setup(root, files, apply=apply)
-
-    def test_preview_does_not_write(self):
-        root = self.make_project()
-        files = [File(".codex/agents/qa.toml", b"name = 'qa'\n", managed=True)]
-        self.assertEqual(0, self.run_setup(root, files, apply=False))
-        self.assertEqual([], list(root.iterdir()))
-
-    def test_upgrade_keeps_project_config_and_ignores_checkout_line_endings(self):
-        root = self.make_project()
-        role = ".codex/agents/qa.toml"
-        initial = [File(role, b"old role\n", True), File("project.yaml", b"default config\n", False)]
-        self.assertEqual(0, self.run_setup(root, initial))
-        (root / role).write_bytes(b"old role\r\n")
-        (root / "project.yaml").write_bytes(b"custom config\n")
-        updated = [File(role, b"new role\n", True), File("project.yaml", b"new default\n", False)]
-        self.assertEqual(0, self.run_setup(root, updated))
-        self.assertEqual(b"new role\n", (root / role).read_bytes())
-        self.assertEqual(b"custom config\n", (root / "project.yaml").read_bytes())
-
-    def test_package_excludes_plugin_skills_and_private_runtime_files(self):
-        package = self.make_project()
-        for directory in setup_project.MANAGED_DIRECTORIES:
-            (package / directory).mkdir(parents=True)
-        private = {
-            ".agents/skills/play/SKILL.md",
-            ".codex/game-studios/agent-memory/private.md",
-            ".codex/agents/work-notes.txt",
-            "resources/engine-reference/web/VERSION.md",
-            "docs/engine-reference/web/VERSION.md",
-        }
-        published = {
-            "LICENSE", "scripts/codex/studio.py", "docs/COLLABORATIVE-DESIGN-PRINCIPLE.md",
-            ".codex/agents/qa.toml", ".codex/game-studios/docs/config-resolution.md",
-        }
-        for relative in private | published | set(setup_project.SEED_FILES) | setup_project.OPTIONAL_HOOKS:
-            path = package / relative
+    def fixture(self):
+        project = self.make_directory()
+        profile = self.make_directory()
+        package = profile / setup_project.PLUGIN_CACHE / "0.2.1"
+        for path in setup_project.package_files(package, True).values():
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(b"fixture")
-        basic = {file.relative for file in setup_project.package_files(package, False)}
-        hooks = {file.relative for file in setup_project.package_files(package, True)}
-        self.assertTrue(basic.isdisjoint(private | setup_project.OPTIONAL_HOOKS))
-        self.assertTrue(published - {"LICENSE"} <= basic)
-        self.assertEqual(setup_project.OPTIONAL_HOOKS, hooks - basic)
+            path.write_bytes(b"packaged file\n")
+        role = package / ".codex/agents/qa.toml"
+        role.parent.mkdir(parents=True)
+        role.write_text('name = "qa"\n', encoding="utf-8")
+        manifest = package / ".codex-plugin/plugin.json"
+        manifest.parent.mkdir()
+        manifest.write_text('{"version": "0.2.1"}', encoding="utf-8")
+        return project, package, profile
 
-    def test_setup_leaves_unlisted_project_paths_in_place(self):
-        root = self.make_project()
-        page = "docs/engine-reference/web/phaser.md"
-        content = b"existing game notes"
-        original_package = [File(page, content, True)]
-        self.assertEqual(0, self.run_setup(root, original_package))
-        empty = root / "studio-tests/empty"
-        empty.mkdir(parents=True)
-        files = [File(".codex/agents/qa.toml", b"name = 'qa'\n", True)]
+    def run_setup(self, project, package, profile, *, apply=True, with_hooks=False):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            setup_project.setup(project, package, profile, apply=apply, with_hooks=with_hooks)
+        return output.getvalue()
 
-        self.assertEqual(0, self.run_setup(root, files, apply=False))
-        self.assertEqual(0, self.run_setup(root, files))
-        self.assertEqual(0, self.run_setup(root, files))
-        self.assertEqual(content, (root / page).read_bytes())
-        self.assertTrue(empty.is_dir())
-        self.assertFalse((root / ".game-studios").exists())
+    def test_preview_does_not_write_to_project_or_profile(self):
+        project, package, profile = self.fixture()
+        output = self.run_setup(project, package, profile, apply=False)
+        self.assertIn("Add: project.yaml", output)
+        self.assertIn("Link cached roles:", output)
+        self.assertEqual([], list(project.iterdir()))
+        self.assertFalse((profile / "agents").exists())
 
-    def test_existing_project_instructions_remain_project_owned(self):
-        root = self.make_project()
-        (root / "AGENTS.md").write_text("Project rules")
-        self.run_setup(root, [File("AGENTS.md", b"Studio rules", False)])
-        self.assertEqual("Project rules", (root / "AGENTS.md").read_text())
-        self.assertNotIn("AGENTS.md", setup_project.read_state(root))
+    def test_first_setup_uses_cached_roles_and_repeating_setup_is_a_no_op(self):
+        project, package, profile = self.fixture()
+        config = profile / "config.toml"
+        config.write_bytes(b"# Personal settings\n")
+        sources = setup_project.package_files(package, False)
+        self.run_setup(project, package, profile)
+        self.assertEqual(set(sources), {
+            path.relative_to(project).as_posix() for path in project.rglob("*") if path.is_file()
+        })
+        link = profile / "agents" / setup_project.PLUGIN
+        self.assertTrue((link / "qa.toml").samefile(package / ".codex/agents/qa.toml"))
+        self.assertEqual(b"# Personal settings\n", config.read_bytes())
+        stamp = link.lstat().st_mtime_ns
+        stamps = {relative: (project / relative).stat().st_mtime_ns for relative in sources}
+        self.assertIn("0 new project files.", self.run_setup(project, package, profile))
+        self.assertEqual(stamp, link.lstat().st_mtime_ns)
+        self.assertEqual(stamps, {relative: (project / relative).stat().st_mtime_ns for relative in sources})
 
-    def test_symlink_to_other_directory_is_never_followed(self):
-        root = self.make_project()
-        unrelated = root / "game"
-        unrelated.mkdir()
+    def test_existing_paths_are_preserved_and_hooks_are_opt_in(self):
+        project, package, profile = self.fixture()
+        existing = {
+            "AGENTS.md": b"Project rules\n",
+            "scripts/codex/studio.py": b"Custom launcher\n",
+            ".codex/agents/qa.toml": b'name = "project-qa"\n',
+            ".codex/game-studios-runtime.json": b"Not a state file\n",
+            ".codex/hooks.json": b"Custom hooks\n",
+        }
+        for relative, content in existing.items():
+            path = project / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+        personal = profile / "agents" / setup_project.PLUGIN
+        personal.mkdir(parents=True)
+        (personal / "role.toml").write_bytes(b"Personal role")
+
+        self.run_setup(project, package, profile)
+        self.assertFalse((project / "scripts/codex/hooks.py").exists())
+        self.run_setup(project, package, profile, with_hooks=True)
+        for relative, content in existing.items():
+            self.assertEqual(content, (project / relative).read_bytes())
+        self.assertTrue((project / "scripts/codex/hooks.py").is_file())
+        self.assertEqual(b"Personal role", (personal / "role.toml").read_bytes())
+        self.assertEqual(b"packaged file\n", (project / "project.yaml").read_bytes())
+
+    def test_creation_preserves_file_that_appeared_after_planning(self):
+        path = self.make_directory() / "AGENTS.md"
+        path.write_bytes(b"User file")
+        setup_project.create_project_file(path, b"Bundled file")
+        self.assertEqual(b"User file", path.read_bytes())
+
+    def test_setup_does_not_write_through_a_project_directory_link(self):
+        project, package, profile = self.fixture()
+        external = self.make_directory()
         try:
-            (root / "runtime").symlink_to(unrelated, target_is_directory=True)
+            (project / "design").symlink_to(external, target_is_directory=True)
         except OSError as error:
             self.skipTest(f"Directory symlinks are unavailable: {error}")
-        with self.assertRaisesRegex(ValueError, "link"):
-            self.run_setup(root, [File("runtime/file.md", b"sample", True)])
-        self.assertEqual([], list(unrelated.iterdir()))
+        with self.assertRaisesRegex(ValueError, "through a link"):
+            self.run_setup(project, package, profile)
+        self.assertEqual([], list(external.iterdir()))
+        self.assertFalse((profile / "agents").exists())
 
-    def test_conflict_prevents_any_writes(self):
-        root = self.make_project()
-        (root / "helper.py").write_bytes(b"user file\n")
-        files = [File("new.md", b"new\n", True), File("helper.py", b"shipped helper\n", True)]
-        self.assertEqual(1, self.run_setup(root, files))
-        self.assertFalse((root / "new.md").exists())
-        self.assertFalse((root / STATE).exists())
-        self.assertEqual(b"user file\n", (root / "helper.py").read_bytes())
-
-    def test_retry_recognizes_files_written_before_an_interruption(self):
-        root = self.make_project()
-        files = [File("a.md", b"a\n", True), File("b.md", b"b\n", True)]
-        replace = setup_project.replace_file
-
-        def fail_on_second_file(path, content):
-            if path == root / "b.md":
-                raise OSError("simulated interruption")
-            replace(path, content)
-
-        with patch("setup_project.replace_file", side_effect=fail_on_second_file):
-            with self.assertRaises(OSError):
-                self.run_setup(root, files)
-        self.assertEqual(0, self.run_setup(root, files))
-        self.assertEqual(0, self.run_setup(root, [File("a.md", b"updated\n", True)]))
-        self.assertEqual(b"updated\n", (root / "a.md").read_bytes())
+    def test_launcher_reads_shared_resources_from_the_codex_profile(self):
+        project = self.make_directory()
+        profile = self.make_directory() / "codex profile"
+        cache = profile / "plugins/cache/codex-game-studios/codex-game-studios"
+        for version in ("0.2.0", "0.2.9", "0.2.10"):
+            helper = cache / version / ".codex/game-studios/hooks/yaml-helper.sh"
+            helper.parent.mkdir(parents=True)
+            helper.touch()
+        local_helper = project / ".codex/game-studios/hooks/yaml-helper.sh"
+        local_helper.parent.mkdir(parents=True)
+        local_helper.touch()
+        plugin_manifest = project / ".codex-plugin/plugin.json"
+        plugin_manifest.parent.mkdir()
+        plugin_manifest.write_text('{"name": "unrelated-plugin"}', encoding="utf-8")
+        launcher = project / "scripts/codex/studio.py"
+        launcher.parent.mkdir(parents=True)
+        launcher.write_bytes((setup_project.PACKAGE / "scripts/codex/studio.py").read_bytes())
+        result = subprocess.run(
+            [sys.executable, str(launcher), "path", "hooks/yaml-helper.sh"], cwd=project,
+            env={**os.environ, "CODEX_HOME": str(profile)}, capture_output=True,
+            check=True, timeout=10,
+        )
+        expected = cache / "0.2.10/.codex/game-studios/hooks/yaml-helper.sh"
+        self.assertEqual((expected.resolve().as_posix() + "\n").encode("utf-8"), result.stdout)

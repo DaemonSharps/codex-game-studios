@@ -73,16 +73,17 @@ if [ -n "$PHASE_FILTER" ] && [ -n "$PATH_FILTER" ]; then
   exit 2
 fi
 
+DOCS="$(cd "$(dirname "$0")/../docs" && (pwd -W 2>/dev/null || pwd))" || exit 1
 if [ -n "$ROOT_ARG" ]; then
   ROOT="$ROOT_ARG"
 else
-  cd "$(dirname "$0")/../../.." || { echo "artifact-check: cannot reach repo root" >&2; exit 1; }
+  cd "${STUDIO_PROJECT_ROOT:-$(dirname "$0")/../../..}" || { echo "artifact-check: cannot reach repo root" >&2; exit 1; }
   # `pwd -W` (Git Bash) gives C:/... . A /c/... path reaches the Windows Python
   # below only through MSYS path conversion, which MSYS_NO_PATHCONV=1 turns off.
   ROOT="$(pwd -W 2>/dev/null || pwd)"
 fi
 
-CATALOG="$ROOT/.codex/game-studios/docs/workflow-catalog.yaml"
+CATALOG="$DOCS/workflow-catalog.yaml"
 if [ ! -f "$CATALOG" ]; then
   echo "artifact-check: catalog not found at $CATALOG" >&2
   exit 1
@@ -90,7 +91,7 @@ fi
 
 # Python fallback chain: python -> python3 -> py (matches yaml-helper.sh:65).
 PYBIN=""
-for candidate in python python3 py; do
+for candidate in "${STUDIO_PYTHON:-}" python python3 py; do
   if command -v "$candidate" >/dev/null 2>&1; then
     if "$candidate" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1; then
       PYBIN="$candidate"; break
@@ -316,7 +317,11 @@ if flt and not sel:
     sys.exit(2)
 
 total_steps = sum(len(s) for _, s in sel)
-print("CATALOG: %s" % os.path.relpath(catalog_path, root).replace(os.sep, "/"))
+try:
+    catalog_label = os.path.relpath(catalog_path, root)
+except ValueError:  # The cache and game can be on different Windows drives.
+    catalog_label = catalog_path
+print("CATALOG: %s" % catalog_label.replace(os.sep, "/"))
 print("ROOT: %s" % root.replace(os.sep, "/"))
 print("%sS: %d" % (label, len(sel)))
 print("STEPS: %d" % total_steps)

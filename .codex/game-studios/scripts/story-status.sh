@@ -34,7 +34,7 @@ case "${1:-}" in
 esac
 
 # Resolve project files against the installed game root.
-cd "$(dirname "${BASH_SOURCE[0]}")/../../.." 2>/dev/null || { echo "STORIES      none"; exit 0; }
+cd "${STUDIO_PROJECT_ROOT:-$(dirname "${BASH_SOURCE[0]}")/../../..}" 2>/dev/null || { echo "STORIES      none"; exit 0; }
 
 files=()
 for f in production/epics/*/story-*.md; do

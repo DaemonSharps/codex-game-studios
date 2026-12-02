@@ -19,6 +19,6 @@ python -m unittest discover -s scripts/codex
 python scripts/codex/hooks.py --self-test
 ```
 
-For changes affecting setup, preview and apply the plugin to a temporary game folder and repeat setup to check the update path. For a workflow change, invoke the skill in Codex and report the scenario and outcome. Verify Bash helper changes on the platforms affected.
+For changes affecting setup, preview and apply it in an empty temporary game folder. Repeat setup to check that existing paths are kept. For a workflow change, invoke the skill in Codex and report the scenario and outcome. Verify Bash helper changes on the platforms affected.
 
 Respect the game's approval gates for drafts, implementation, commits and release. Keep changes within the task's agreed file boundaries.

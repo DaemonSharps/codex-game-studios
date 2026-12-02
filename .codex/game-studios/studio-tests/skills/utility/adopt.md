@@ -16,11 +16,8 @@ infrastructure bootstrap (`$architecture-review`, `$create-control-manifest`,
 `$sprint-plan`, `$gate-check` are not on the minimal path). Fixtures that exercise the
 GDD and ADR audits therefore set `modes.rigor: full` in `project.yaml`.
 
-A v1.0 project (no `project.yaml`, legacy config with real values) is migrated
-only by `.codex/game-studios/scripts/migrate-v1-config.sh` — `--dry-run` first, the real run
-after an ask naming the files it writes, and `--finalize` left until the user
-has read the migration report. `$adopt` never writes a review mode; it reports
-the resolved one.
+The audit reads the game's project settings and technical preferences. It reports
+the resolved review mode and keeps the existing settings.
 
 This skill is distinct from `$project-stage-detect` (which checks what exists).
 `$adopt` checks whether what exists will actually work with the template's skills.
@@ -235,39 +232,6 @@ Fixture defaults.
 
 ---
 
-### Case 6: v1.0 Project — Converter run, never hand-migrated
-
-**Fixture:**
-- No `project.yaml` at the repo root
-- `production/stage.txt` reads `Production`; `.codex/game-studios/docs/technical-preferences.md`
-  has `- **Engine**: Godot 4.6` and a filled naming section
-- `design/gdd/` holds GDDs; no `production/migration-report.md`
-
-**Input:** `$adopt`
-
-**Expected behavior:**
-1. Phase 2g identifies a v1.0 project needing migration (no `project.yaml`,
-   legacy files with real, migratable values)
-2. It runs `python scripts/codex/studio.py helper migrate-v1-config.sh --dry-run` during the
-   audit (the dry run writes nothing) — it does not hand-write `project.yaml`
-3. The migration is classified BLOCKING in Phase 3 and heads the plan, which
-   reports what the dry run listed
-4. After the plan, Phase 7 offers the migration first: it asks "May I run the
-   converter? It writes `project.yaml` and `production/migration-report.md`."
-   and runs it without `--dry-run` only after approval
-5. It tells the user to read `production/migration-report.md` before running
-   `python scripts/codex/studio.py helper migrate-v1-config.sh --finalize`, and does not run
-   `--finalize` itself before the user has read the report
-
-**Assertions:**
-- [ ] `--dry-run` runs before any real migration, and its output is reported
-- [ ] `project.yaml` is written only by the converter, after the ask naming `project.yaml` and `production/migration-report.md` is approved
-- [ ] `--finalize` is not run before the user has read `production/migration-report.md`
-- [ ] The migration is a BLOCKING item, first in the plan
-- [ ] No legacy file is deleted during the run
-
----
-
 ## Protocol Compliance
 
 - [ ] Emits "Scanning project artifacts..." before silent read phase
@@ -295,6 +259,3 @@ Fixture defaults.
 - Phase 6b reports the resolved review mode and writes nothing — `review_mode` is
   fronted by `modes.rigor`, so pinning it would shadow the rigor expansion; Case 1
   asserts that nothing is written for it.
-- The converter's refusals (exit 3 when its values disagree or a migration
-  already ran; `--finalize` exiting 4 on a mismatch) are not separately tested;
-  Case 6 covers the migration itself.

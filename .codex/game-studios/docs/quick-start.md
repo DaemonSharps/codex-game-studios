@@ -17,8 +17,5 @@ codex plugin add codex-game-studios@codex-game-studios
 Inside a configured game, `project.yaml` holds shared settings and
 `project.local.yaml` can hold developer overrides. `$project-settings` shows
 the resolved values. The plugin supplies the [studio skills](skills-reference.md).
-Project-local roles live in `.codex/agents/` and studio references and helpers
-in `.codex/game-studios/`.
-
-Run `$game-studios-setup` again after updating the plugin to refresh files in
-each game. [Setup requirements](setup-requirements.md)
+Game-specific roles live in `.codex/agents/`. Shared roles, references and helpers
+are loaded from the Codex cache. [Setup requirements](setup-requirements.md)

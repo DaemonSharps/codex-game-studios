@@ -85,7 +85,7 @@ okdate() { awk -v s="$1" "$DATES"' BEGIN { exit !ok(s) }'; }
 okdate "$TODAY" || use "--today is a date, YYYY-MM-DD: $TODAY"
 [ -z "$TARGET" ] || okdate "$TARGET" || use "--target is a date, YYYY-MM-DD: $TARGET"
 
-ROOT="$(cd "${ROOT_ARG:-$HERE/../../..}" 2>/dev/null && pwd)" || use "no such folder: $ROOT_ARG"
+ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || use "no such folder: $ROOT_ARG"
 cd "$ROOT" || exit 2
 BRIEF=design/game-brief.md
 [ -f "$BRIEF" ] || { printf 'brief\tnone\n'; exit 1; }

@@ -23,7 +23,7 @@
 #   bash .codex/game-studios/scripts/rotate-session-state.sh --help
 
 set -u
-cd "$(dirname "$0")/../../.." || exit 1
+cd "${STUDIO_PROJECT_ROOT:-$(dirname "$0")/../../..}" || exit 1
 
 STATE="production/session-state/active.md"
 LOGDIR="production/session-logs"

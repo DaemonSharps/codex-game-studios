@@ -1,6 +1,6 @@
 ---
 name: game-studios-setup
-description: Set up or refresh Codex Game Studios support files and subagent roles in the active game project after marketplace installation.
+description: Initialize a game project and register Game Studios subagent roles in the Codex profile after marketplace installation.
 ---
 
 # Set up Codex Game Studios in a game project
@@ -11,6 +11,6 @@ Use the active game repository root, or the existing folder the user explicitly 
 python "<absolute path to the installed script>" --project "<absolute game project path>"
 ```
 
-The default run previews changes and lists conflicts. Use `--apply` if the user explicitly requested setup, otherwise present the preview. Add `--with-hooks` only when the user chooses project hooks. If the script reports a conflict, show the file and keep the project's version in place until the user resolves it. Run setup again after upgrading the plugin.
+The default run previews new project files and the profile role link. Use `--apply` when the user approves setup. Add `--with-hooks` when the user chooses project hooks.
 
-The setup installs project-local helpers, references, and subagent roles. Existing project instructions and configuration take precedence. Studio skills remain in the marketplace plugin. Reload the project or start a new chat after applying setup, then invoke `$next-step` or `$start` in the game project.
+Setup creates missing project files, including the launcher, configuration, and editable templates. It links the Codex profile to the packaged role directory once for all games using that profile. Existing files and the existing profile role path are kept. Shared skills, roles, documentation, and helpers are read from the installed plugin. Start a new chat after applying setup, then invoke `$next-step` or `$start`.

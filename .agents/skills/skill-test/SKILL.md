@@ -5,10 +5,16 @@ description: "Validate skill files for structural compliance and behavioral corr
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
 
+Find agent definitions under `.codex/agents/` in both the plugin root and the game. A game TOML with the same filename takes precedence. Use that combined list for every mode and count each role once.
+
+The catalog at `.codex/game-studios/studio-tests/catalog.yaml` and the results directory alongside it belong to the game. For a spec path from the catalog, read the game file if present, otherwise read the same relative path under the plugin root. When looking for default spec filenames, search both locations with the same precedence. In a writable studio source checkout, use that checkout for both definitions and shared inputs.
+
 Invoke this workflow as `$skill-test`. Treat any text following the skill name as its arguments (expected form: `static [skill-name | all] | spec [skill-or-agent-name] | category [skill-or-agent-name | all] | audit`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
@@ -19,7 +25,7 @@ every file write follows `.codex/game-studios/docs/automation-modes.md`
 
 # Skill Test
 
-Validates skills (`$STUDIO_SKILLS/*/SKILL.md`) and agents (`.codex/agents/*.toml`)
+Validates installed skills and the effective game and plugin agent definitions
 for structural compliance and behavioral correctness. No external dependencies —
 runs entirely within the existing skill/hook/template architecture.
 
@@ -58,10 +64,10 @@ If the argument is unrecognized, output usage and stop.
 
 **Resolve the name before `spec` or `category`.** Look it up in
 `.codex/game-studios/studio-tests/catalog.yaml`: an entry under `skills:` is a skill
-(`$STUDIO_SKILLS/[name]/SKILL.md`); an entry under `agents:` is an agent
-(`.codex/agents/[name].toml`). With no catalog entry, use whichever of those two
-files exists. Only when neither exists, report "'[name]' is neither a skill in
-`$STUDIO_SKILLS/` nor an agent in `.codex/agents/`." and stop. A name that is
+(`$STUDIO_SKILLS/[name]/SKILL.md`); an entry under `agents:` uses the resolved
+agent definition. With no catalog entry, use whichever definition exists. If
+neither exists, report "No installed skill or game or plugin agent named
+'[name]' was found." and stop. A name that is
 also an ordinary word is still a name: `$skill-test spec help` tests the `$next-step`
 skill, never a request for this skill's usage.
 
@@ -89,7 +95,7 @@ python scripts/codex/studio.py helper agent-check.sh --root "<plugin root>" --sk
 python scripts/codex/studio.py helper compat-inventory.sh --root "<plugin root>" --skill [name]
 ```
 
-For a role, run the last two helpers with `--agent [name]`. For all definitions, pass `all` to skill-lint.sh and omit the filter for the other helpers. Read their output as observations. Report missing files, parse errors and unavailable commands by name.
+For a packaged role, run the last two helpers with `--agent [name]`. For all definitions, pass `all` to skill-lint.sh and omit the filter for the other helpers. Those diagnostics cover package definitions. For each game-local role in scope, use the direct TOML and instructions review above and report its observations separately. Report missing files, parse errors, and unavailable commands by name.
 
 For each check, record PASS, FAIL, WARN (a documented step is ambiguous) or NOT ASSESSED with evidence. A skill with any FAIL is NON-COMPLIANT, then any WARN gives WARNINGS, then any NOT ASSESSED gives NOT ASSESSED, otherwise COMPLIANT. For `static all`, list results for each definition, counts actually examined and the number available. Static mode writes no files.
 
@@ -98,13 +104,13 @@ For each check, record PASS, FAIL, WARN (a documented step is ambiguous) or NOT 
 ### Step 1 — Locate Files
 
 Use the skill or agent file resolved in Phase 1.
-Look up the spec path from `.codex/game-studios/studio-tests/catalog.yaml` — use the
-`spec:` field on the matching `skills:` or `agents:` entry.
+Look up the `spec:` field on the matching `skills:` or `agents:` entry in the project catalog.
+Resolve the spec using the game-then-plugin lookup above.
 
 If either is missing:
 - Missing skill or agent: the Phase 1 message.
 - Missing spec path in catalog: "No spec path set for '[name]' in catalog.yaml."
-- Spec file not found at path: "Spec file missing at [path]. Run `$skill-test audit`
+- Spec file not found in either location: "Spec file missing at [path]. Run `$skill-test audit`
   to see coverage gaps."
 
 ### Step 2 — Read Both Files
@@ -190,7 +196,7 @@ the floor, added when the list does not already cover them:
 ```
 === Skill Spec Test: $[name] ===
 Date: [date]
-Spec: .codex/game-studios/studio-tests/skills/[category]/[name].md
+Spec: [resolved spec path]
 
 Static Assertions:
   [PASS] [assertion text]
@@ -223,9 +229,8 @@ Compliance, in this order:
 FAIL, PARTIAL, NOT ASSESSED, PASS. An assertion nobody could evaluate keeps the
 overall result from reading PASS.
 
-For an agent, the header is `=== Agent Spec Test: [name] ===`, `Spec:` is its
-path under `.codex/game-studios/studio-tests/agents/`, and a `Static Assertions:`
-block comes before Case 1.
+For an agent, the header is `=== Agent Spec Test: [name] ===`. Use the resolved
+agent spec path and put a `Static Assertions:` block before Case 1.
 
 ### Step 5 — Offer to Write Results
 
@@ -256,8 +261,8 @@ For `category all`: collect every skill and every agent with a `category:` field
 and process each, reporting skills and agents in separate tables.
 `category: utility` skills are evaluated against U1 (static checks pass) and U2
 (gate mode correct if applicable) only — skip to the static mode for U1.
-Cross-check against `$STUDIO_SKILLS/*/SKILL.md` and `.codex/agents/*.toml`
-(Audit mode's Step 2 glob): list any skill or agent missing from the catalog, or
+Cross-check against `$STUDIO_SKILLS/*/SKILL.md` and the combined agent list from
+Audit mode's Step 2: list any skill or agent missing from the catalog, or
 catalogued with no `category:`, by name as **NOT ASSESSED** — never silently
 excluded from the run.
 
@@ -272,7 +277,7 @@ name the missing section, and never borrow another category's metrics.
 ### Step 3 — Read Skill
 
 Read the skill's `SKILL.md` and every file in its `references/` folder, or the
-agent's `.codex/agents/[name].toml`, fully,
+resolved agent definition, fully,
 and the project context Phase 2B Step 3 describes — a metric met by a rule in
 `AGENTS.md` or a document it explicitly asks the agent to read is met, citing that file. Its rule for
 redirect and escalation cases decides the domain, deferral and escalation
@@ -330,10 +335,10 @@ yet (first-run state).
 Glob `$STUDIO_SKILLS/*/SKILL.md` to get the complete list of skills.
 Extract skill name from each path (directory name).
 
-Glob `.codex/agents/*.toml` for the complete list of agents — the repo itself,
-not the catalog, is the covered set (`.codex/game-studios/rules/skill-authoring.md` §5:
-gates derive their covered set, they do not enumerate it). Compare both globs
-against the catalog's `skills:`/`agents:` entries and report any skill or agent
+Glob `.codex/agents/*.toml` under the plugin root and the game. Merge the results
+by filename, preferring game definitions. Use the resulting list as the covered
+set (`.codex/game-studios/rules/skill-authoring.md` §5). Compare the discovered
+skills and agents against the catalog and report any definition
 missing from the catalog by name, so an uncatalogued one cannot drop out silently.
 Skip the old-name aliases (`changelog`, `help`, `settings`, each described as
 "Old name of …"): they are not in the catalog and are not gaps.
@@ -349,10 +354,10 @@ For each skill:
 
 ### Step 3b — Build Agent Coverage Table
 
-For each agent in catalog's `agents:` section:
+For each agent in the combined list:
 - Check if a spec file exists (use the `spec:` path from catalog, or glob `.codex/game-studios/studio-tests/agents/*/[name].md`)
 - Look up `last_spec`, `last_spec_result`, `last_category`,
-  `last_category_result`, `category` from catalog
+  `last_category_result`, `category` from catalog (or mark as "never" / "—" if absent)
 
 ### Step 4 — Output Report
 
@@ -369,8 +374,8 @@ gate-check             | gate     | YES      | never       | —        | never 
 design-review          | review   | YES      | never       | —        | never    | —        | critical
 ...
 
-AGENTS (49 total)
-Agent specs written: 49 (100%)
+AGENTS ([total] effective roles)
+Agent specs written: [count] ([percent]%)
 
 Agent                  | Category   | Has Spec | Last Spec   | Result | Last Cat | C.Result
 -----------------------|------------|----------|-------------|--------|----------|----------
@@ -382,7 +387,7 @@ Top 5 Priority Gaps (skills with no spec, critical/high priority):
 (none if all specs are written)
 
 Skill coverage:  [spec count]/[canonical skills] specs ([percent]%)
-Agent coverage:  49/49 specs (100%)
+Agent coverage:  [spec count]/[effective roles] specs ([percent]%)
 ```
 
 No file writes in audit mode.

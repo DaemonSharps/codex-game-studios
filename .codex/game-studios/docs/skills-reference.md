@@ -8,7 +8,7 @@ are aliases for `$next-step`, `$project-settings` and `$write-changelog`.
 
 | Skill | Purpose |
 |---------|---------|
-| `$game-studios-setup` | Install or refresh the studio runtime and roles in the game project |
+| `$game-studios-setup` | Initialize a game and link the cached roles to the Codex profile |
 | `$start` | First-time onboarding — asks where you are, then guides you to the right workflow |
 | `$next-step` | Context-aware "what do I do next?" — reads current stage and surfaces the required next step |
 | `$project-stage-detect` | Full project audit — detect phase, identify existence gaps, recommend next steps |

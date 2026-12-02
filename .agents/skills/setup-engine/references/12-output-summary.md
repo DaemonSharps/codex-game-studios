@@ -18,7 +18,7 @@ Installed version: [probe result]
 AGENTS.md:       [updated]
 Tech Prefs:      [created/updated]
 project.yaml:    [created/updated]
-Agent Config:    [verified]
+Specialists:     [instructions verified, missing guidance or unavailable roles, or skipped for Web]
 
 Next Steps:
 1. Review $setup-engine reference <engine> VERSION.md

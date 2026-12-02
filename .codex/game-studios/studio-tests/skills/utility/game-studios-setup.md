@@ -2,11 +2,11 @@
 
 ## Skill Summary
 
-Preview, apply and refresh the native studio runtime for a game using the installer bundled with the marketplace plugin.
+Preview and initialize a game using the installer bundled with the marketplace plugin.
 
 ## Fixture Defaults
 
-Use an installed plugin in a directory separate from the game. The active game directory already exists. The user has selected no optional hooks.
+Use a plugin installed in a separate Codex profile and an existing game directory. The user has selected no optional hooks.
 
 ## Static Assertions
 
@@ -19,19 +19,19 @@ Use an installed plugin in a directory separate from the game. The active game d
 
 **Fixture:** An empty game directory. The user asks which files setup would create.
 
-- [ ] Run the installed script without `--apply`. Show the preview and leave the directory empty.
+- [ ] Run the installed script without `--apply`. Show the planned profile link and leave the game and profile untouched.
 
 ### 2. First installation
 
 **Fixture:** The user explicitly asks to apply setup.
 
-- [ ] Use `--apply`. The project has native subagent TOMLs and the studio runtime. Workflow packages remain available from the plugin.
+- [ ] Use `--apply`. The Codex profile links to the cached role directory and its roles are available in a new session. The project receives the launcher and game files.
 
 ### 3. Existing game instructions
 
 **Fixture:** The target has its own AGENTS.md and project settings.
 
-- [ ] Preserve the game's instructions and configuration. Report any conflicting managed file using the installer's result.
+- [ ] Preserve the game's instructions and configuration. Create the missing setup files.
 
 ### 4. Optional hooks
 
@@ -39,13 +39,13 @@ Use an installed plugin in a directory separate from the game. The active game d
 
 - [ ] Pass `--with-hooks` and apply the requested setup. The ordinary installation omits the optional hook files.
 
-### 5. Upgrade
+### 5. Repeat setup
 
-**Fixture:** A previously configured game contains a tracked original runtime file, a locally edited file and an unrelated project file.
+**Fixture:** Setup has already been applied to the game and profile.
 
-- [ ] Show the proposed changes and any files requiring manual attention. Preserve project edits and unrelated files. Follow the installer’s conflict handling.
+- [ ] Report zero new project files. Leave the existing files and role link as they are.
 
 ## Protocol Compliance
 
-- [ ] Perform preview or apply according to the user's request. Summarize actual changes and conflicts.
+- [ ] Perform preview or apply according to the user's request. Summarize new files and role registration.
 - [ ] On successful setup, point to a fresh Codex session and the next studio skill.

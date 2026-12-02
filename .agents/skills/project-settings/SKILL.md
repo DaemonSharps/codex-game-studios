@@ -5,8 +5,10 @@ description: "Shows or changes a project setting and where its value comes from.
 
 ## Codex invocation and environment
 
+Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+
 Invoke this workflow as `$project-settings`. Treat any text following the skill name as its arguments (expected form: `[key | key=value | --local key=value]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 # $project-settings — view or change project config
 
 Manages `project.yaml` (team-wide config, committed) and `project.local.yaml`
@@ -61,8 +63,8 @@ subfolder, and it keeps the function's exit status. `is_locally_overridable`
 also prints its `0` or `1`. Run the call exactly as shown: do not `source` the
 file or append shell commands.
 
-If `.codex/game-studios/hooks/yaml-helper.sh` is missing, this is not a Codex Game Studios project.
-Report the error and exit.
+If the helper fails to start, report its error and stop. If setup is missing,
+direct the user to `$game-studios-setup`.
 
 ## Phase 1b: Reserved-setting detection
 
@@ -79,7 +81,8 @@ exactly like one that works — `.codex/game-studios/rules/skill-authoring.md` o
 Derive the set; do not hardcode it (obligation 5):
 
 ```bash
-grep -B14 '^> ### RESERVED' .codex/game-studios/docs/effects-map.md | grep -E '^## '
+effects_map=$(python scripts/codex/studio.py path docs/effects-map.md) || exit 1
+grep -B14 '^> ### RESERVED' "$effects_map" | grep -E '^## '
 ```
 
 **Match the banner HEADING (`> ### RESERVED`), never the bare word "RESERVED".**

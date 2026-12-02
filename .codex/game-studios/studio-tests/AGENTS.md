@@ -86,7 +86,7 @@ A tier is the directory a spec lives in. The rubric category is the agent's
 
 1. Read `catalog.yaml` to get the `spec:` path and `category:` — from the
    `skills:` entry for a skill, the `agents:` entry for an agent
-2. Resolve a skill's `SKILL.md` and its references under the installed plugin's `.agents/skills/`, or read the native role in `.codex/agents/[name].toml`.
+2. Resolve a skill's `SKILL.md` and its references under the installed plugin's `.agents/skills/`. For a role, read its definition under the game's `.codex/agents/` when available, or under the installed plugin's `.codex/agents/`.
 3. Read the applicable project AGENTS.md files and the guidance explicitly referenced by the skill or role.
 4. Read the spec at the `spec:` path
 5. Evaluate the spec's Static Assertions, each case's assertions, and its
