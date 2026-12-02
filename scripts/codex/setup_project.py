@@ -3,17 +3,23 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager, nullcontext, suppress
 from dataclasses import dataclass
 import hashlib
 import json
 import os
+import re
 import stat
+import subprocess
 from pathlib import Path
 import tempfile
+import tomllib
 
 
 PACKAGE = Path(__file__).resolve().parents[2]
+PLUGIN = "codex-game-studios"
+PLUGIN_CACHE = Path("plugins/cache") / PLUGIN / PLUGIN
+ROLES = Path(".codex/agents")
 STATE = ".codex/game-studios-runtime.json"
 RUNTIME = ".codex/game-studios"
 SHARED_DIRECTORIES = (
@@ -63,12 +69,7 @@ class File:
 
 
 def package_files(package: Path, with_hooks: bool) -> list[File]:
-    roles = package / ".codex/agents"
-    if not roles.is_dir():
-        raise ValueError("Missing package directory: .codex/agents")
-    managed = PROJECT_FILES | {
-        role.relative_to(package).as_posix() for role in roles.glob("*.toml") if role.is_file()
-    }
+    managed = PROJECT_FILES.copy()
     if with_hooks:
         managed.update(OPTIONAL_HOOKS)
     sources = {relative: package / relative for relative in set(SEED_FILES) | managed}
@@ -80,20 +81,144 @@ def package_files(package: Path, with_hooks: bool) -> list[File]:
 
 def shared_files(package: Path) -> set[str]:
     # Scope cleanup to assets that the old setup copied and the package still ships.
-    return {
+    resources = {
         source.relative_to(package).as_posix()
         for directory in SHARED_DIRECTORIES
         for source in (package / directory).rglob("*")
         if source.is_file() and "__pycache__" not in source.parts
+    }
+    return resources | {
+        role.relative_to(package).as_posix() for role in (package / ROLES).glob("*.toml") if role.is_file()
     }
 
 
 def is_project_link(path: Path) -> bool:
     if path.is_symlink():
         return True
-    if os.name == "nt" and path.exists():
-        return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    if os.name == "nt":
+        with suppress(FileNotFoundError):
+            return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
     return False
+
+
+def codex_profile(package: Path) -> Path:
+    if location := os.environ.get("CODEX_HOME"):
+        return Path(location).expanduser().resolve()
+    depth = len(PLUGIN_CACHE.parts)
+    if len(package.parents) > depth:
+        profile = package.parents[depth]
+        if package.parent == profile / PLUGIN_CACHE:
+            return profile
+    return (Path.home() / ".codex").resolve()
+
+
+def profile_role_target(link: Path, cache: Path) -> Path | None:
+    if is_project_link(link):
+        destination = link.resolve()
+        if destination.is_relative_to(cache) and destination.relative_to(cache).parts[1:] == ROLES.parts:
+            return destination
+    elif not link.exists():
+        return None
+    raise ValueError(f"Existing profile role path belongs to another installation: {link}")
+
+
+def role_name_at(path: Path) -> str | None:
+    try:
+        name = tomllib.loads(path.read_text(encoding="utf-8")).get("name")
+    except (FileNotFoundError, ValueError):
+        return None
+    if isinstance(name, str):
+        return name.strip() or None
+    return None
+
+
+def personal_role_names(profile: Path, studio_link: Path) -> set[str]:
+    names = set()
+    config = profile / "config.toml"
+    if config.is_file():
+        declared = tomllib.loads(config.read_text(encoding="utf-8")).get("agents", {})
+        if isinstance(declared, dict):
+            for name, declaration in declared.items():
+                if isinstance(declaration, dict):
+                    source = declaration.get("config_file")
+                    if isinstance(source, str):
+                        name = role_name_at(profile / Path(source).expanduser()) or name
+                    names.add(name)
+
+    visited = set()
+    for folder, directories, filenames in os.walk(studio_link.parent, followlinks=True):
+        directory = Path(folder)
+        canonical = directory.resolve()
+        if canonical in visited:
+            directories.clear()
+            continue
+        visited.add(canonical)
+        directories[:] = [name for name in directories if directory / name != studio_link]
+        for filename in filenames:
+            if Path(filename).suffix != ".toml":
+                continue
+            if name := role_name_at(directory / filename):
+                names.add(name)
+    return names
+
+
+@dataclass(frozen=True)
+class ProfileRoles:
+    link: Path
+    cache: Path
+    previous: Path | None
+    target: Path
+    count: int
+
+
+def profile_roles(profile: Path, package: Path) -> ProfileRoles:
+    metadata = json.loads((package / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
+    version = metadata.get("version") if isinstance(metadata, dict) else None
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[+-][A-Za-z0-9.-]+)?", version):
+        raise ValueError("Invalid Game Studios plugin version.")
+    cache = (profile / PLUGIN_CACHE).resolve()
+    target = (cache / version / ROLES).resolve()
+    names = {role.stem for role in target.glob("*.toml") if role.is_file()}
+    if not names:
+        raise ValueError(f"Install Game Studios {version} in this Codex profile first: {profile}")
+    link = profile / "agents" / PLUGIN
+    previous = profile_role_target(link, cache)
+    conflicts = names & personal_role_names(profile, link)
+    if conflicts:
+        raise ValueError(f"Existing Codex profile roles have the same names: {', '.join(sorted(conflicts))}")
+    return ProfileRoles(link, cache, previous, target, len(names))
+
+
+def register_profile_roles(roles: ProfileRoles) -> None:
+    if profile_role_target(roles.link, roles.cache) != roles.previous:
+        raise RuntimeError(f"Profile role path changed during setup: {roles.link}")
+    if roles.previous == roles.target:
+        return
+    roles.link.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".game-studios-roles-", dir=roles.link.parent.resolve().parent) as staging:
+        replacement = Path(staging) / "new"
+        if os.name != "nt":
+            replacement.symlink_to(roles.target, target_is_directory=True)
+            replacement.replace(roles.link)
+            return
+
+        # A Windows directory junction does not require developer mode or administrator rights.
+        subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+             "$ErrorActionPreference = 'Stop'; "
+             "New-Item -ItemType Junction -Path $env:CGS_ROLES_LINK -Target $env:CGS_ROLES_CACHE | Out-Null"],
+            env={**os.environ, "CGS_ROLES_LINK": str(replacement), "CGS_ROLES_CACHE": str(roles.target)},
+            check=True,
+        )
+        if roles.previous is None:
+            replacement.rename(roles.link)
+        else:
+            backup = roles.link.rename(Path(staging) / "previous")
+            try:
+                replacement.rename(roles.link)
+            except OSError:
+                backup.rename(roles.link)
+                raise
 
 
 def target_path(project: Path, relative: str) -> Path:
@@ -200,8 +325,8 @@ def save_state(project: Path, state: dict[str, list[str]]) -> None:
 
 
 @contextmanager
-def project_lock(project: Path):
-    key = hashlib.sha256(os.fsencode(os.path.normcase(project))).hexdigest()
+def setup_lock(root: Path):
+    key = hashlib.sha256(os.fsencode(os.path.normcase(root))).hexdigest()
     lock = Path(tempfile.gettempdir()) / f"codex-game-studios-{key}.lock"
     with lock.open("a+b") as stream:
         try:
@@ -212,12 +337,15 @@ def project_lock(project: Path):
                 import fcntl
                 fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as error:
-            raise RuntimeError("Another Game Studios setup is running for this project.") from error
+            raise RuntimeError(f"Another Game Studios setup is already updating {root}.") from error
         # Closing the handle releases the lock, including on failure.
         yield
 
 
-def setup(project: Path, files: list[File], apply: bool, *, package: Path = PACKAGE) -> int:
+def setup(
+    project: Path, files: list[File], apply: bool, *, package: Path = PACKAGE,
+    roles: ProfileRoles | None = None,
+) -> int:
     installed = read_state(project)
     result = plan(project, files, installed, shared_files(package) if installed else set())
     for relative in sorted(result.preserved):
@@ -227,6 +355,8 @@ def setup(project: Path, files: list[File], apply: bool, *, package: Path = PACK
     print(f"{additions} new files, {updates} updates.")
     if result.removals:
         print(f"{len(result.removals)} obsolete project copies to remove.")
+    if roles and roles.previous != roles.target:
+        print(f"Register {roles.count} shared roles in the Codex profile: {roles.link} -> {roles.target}")
     if not apply:
         for file, current in result.changes:
             action = "Add" if current is None else "Update"
@@ -242,6 +372,8 @@ def setup(project: Path, files: list[File], apply: bool, *, package: Path = PACK
         print("Preview complete. Pass --apply to set up this project.")
         return 0
 
+    if roles:
+        register_profile_roles(roles)
     if result.changes or result.state != installed:
         # Keep both versions acceptable until every copy completes. A retry can
         # recognize files already written by a partially completed setup.
@@ -260,9 +392,12 @@ def setup(project: Path, files: list[File], apply: bool, *, package: Path = PACK
             if digest_at(target) != current:
                 raise RuntimeError(f"File changed during setup: {relative}")
             target.unlink()
+        if any(Path(relative).parent == ROLES for relative, _ in result.removals):
+            with suppress(OSError):
+                (project / ROLES).rmdir()
         if result.state != pending:
             save_state(project, result.state)
-    print("Game Studios runtime is ready. Open a new Codex session for project roles.")
+    print("Game Studios runtime is ready. Open a new Codex session to load roles.")
     return 0
 
 
@@ -276,10 +411,13 @@ def main() -> int:
         project = options.project.resolve(strict=True)
         if not project.is_dir():
             raise ValueError("Choose an existing game project directory.")
-        with project_lock(project) if options.apply else nullcontext():
-            hooks = options.with_hooks or bool(OPTIONAL_HOOKS.intersection(read_state(project)))
-            return setup(project, package_files(PACKAGE, hooks), apply=options.apply)
-    except (OSError, ValueError, RuntimeError) as error:
+        profile = codex_profile(PACKAGE)
+        with setup_lock(profile) if options.apply else nullcontext():
+            with setup_lock(project) if options.apply else nullcontext():
+                hooks = options.with_hooks or bool(OPTIONAL_HOOKS.intersection(read_state(project)))
+                roles = profile_roles(profile, PACKAGE)
+                return setup(project, package_files(PACKAGE, hooks), apply=options.apply, roles=roles)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
 
 

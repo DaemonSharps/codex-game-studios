@@ -8,7 +8,7 @@ description: "QA test plan for a sprint — classifies stories by Logic/Integrat
 Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
 
 Invoke this workflow as `$qa-plan`. Treat any text following the skill name as its arguments (expected form: `[sprint | feature: system-name | story: path]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 

@@ -49,12 +49,13 @@ class ProjectSetupTests(unittest.TestCase):
             ".codex/game-studios/engines/engines.tsv",
             ".codex/game-studios/scripts/session-state.sh",
             ".codex/game-studios/studio-tests/templates/skill-test-spec.md",
+            ".codex/agents/qa.toml",
             ".codex/agents/work-notes.txt",
             "resources/engine-reference/web/VERSION.md",
             "docs/engine-reference/web/VERSION.md",
         }
         published = {
-            "LICENSE", ".codex/agents/qa.toml",
+            "LICENSE",
             *setup_project.PROJECT_FILES,
         }
         for relative in private | published | set(setup_project.SEED_FILES) | setup_project.OPTIONAL_HOOKS:
@@ -109,6 +110,74 @@ class ProjectSetupTests(unittest.TestCase):
         stamp = (project / STATE).stat().st_mtime_ns
         self.assertEqual(0, self.run_setup(project, files, package=package))
         self.assertEqual(stamp, (project / STATE).stat().st_mtime_ns)
+
+    def cached_roles(self, profile, version):
+        package = profile / setup_project.PLUGIN_CACHE / version
+        role = package / setup_project.ROLES / "qa.toml"
+        role.parent.mkdir(parents=True)
+        role.write_text('name = "qa"\ndescription = "Studio QA"\n', encoding="utf-8")
+        manifest = package / ".codex-plugin/plugin.json"
+        manifest.parent.mkdir()
+        manifest.write_text(f'{{"version": "{version}"}}', encoding="utf-8")
+        return package
+
+    def test_setup_registers_global_role_link_and_removes_legacy_copy(self):
+        profile = self.make_project()
+        config = profile / "config.toml"
+        config.write_bytes(b"# user config\n[agents]\nmax_threads = 8\n")
+        package = self.cached_roles(profile, "0.2.1")
+        project = self.make_project()
+        role = ".codex/agents/qa.toml"
+        legacy = File(role, b"name = 'qa'\n", True)
+        self.assertEqual(0, self.run_setup(project, [legacy], package=package))
+        registration = setup_project.profile_roles(profile, package)
+        options = {"package": package, "roles": registration}
+
+        self.assertEqual(0, self.run_setup(project, [], apply=False, **options))
+        self.assertFalse(registration.link.parent.exists())
+        self.assertTrue((project / role).exists())
+        self.assertEqual(0, self.run_setup(project, [], **options))
+        self.assertEqual(registration.target, registration.link.resolve())
+        self.assertTrue((registration.link / "qa.toml").samefile(package / role))
+        self.assertFalse((project / ".codex/agents").exists())
+        self.assertEqual(b"# user config\n[agents]\nmax_threads = 8\n", config.read_bytes())
+
+        second_game = self.make_project()
+        options["roles"] = setup_project.profile_roles(profile, package)
+        stamp = registration.link.lstat().st_mtime_ns
+        self.assertEqual(0, self.run_setup(second_game, [], **options))
+        self.assertEqual(stamp, registration.link.lstat().st_mtime_ns)
+        self.assertEqual([], list(second_game.iterdir()))
+
+    def test_profile_link_refreshes_after_old_cache_is_removed(self):
+        profile = self.make_project()
+        old_package = self.cached_roles(profile, "0.2.1")
+        old = setup_project.profile_roles(profile, old_package)
+        setup_project.register_profile_roles(old)
+        old.target.rename(old.target.with_name("previous"))
+        new_package = self.cached_roles(profile, "0.2.2")
+        refreshed = setup_project.profile_roles(profile, new_package)
+        self.assertEqual(old.target, refreshed.previous)
+        setup_project.register_profile_roles(refreshed)
+        self.assertEqual(refreshed.target, refreshed.link.resolve())
+
+    def test_profile_role_collision_by_name_leaves_personal_files_intact(self):
+        profile = self.make_project()
+        package = self.cached_roles(profile, "0.2.1")
+        personal = profile / "agents/personal/unrelated-filename.toml"
+        personal.parent.mkdir(parents=True)
+        content = b'name = "qa"\ndescription = "Personal QA"\n'
+        personal.write_bytes(content)
+        with self.assertRaisesRegex(ValueError, "same names: qa"):
+            setup_project.profile_roles(profile, package)
+        self.assertEqual(content, personal.read_bytes())
+        self.assertFalse((profile / "agents" / setup_project.PLUGIN).exists())
+        personal.rename(profile / "personal.toml")
+        (profile / "config.toml").write_text(
+            '[agents.personal-alias]\nconfig_file = "personal.toml"\n', encoding="utf-8",
+        )
+        with self.assertRaisesRegex(ValueError, "same names: qa"):
+            setup_project.profile_roles(profile, package)
 
     def test_launcher_reads_shared_resources_from_the_codex_profile(self):
         project = self.make_project()

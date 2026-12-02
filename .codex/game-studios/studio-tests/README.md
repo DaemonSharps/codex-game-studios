@@ -1,6 +1,6 @@
 # Studio tests
 
-These specifications exercise the Codex Game Studios workflows and roles. The installer places them in `.codex/game-studios/studio-tests/`. Codex loads the skills themselves from the plugin, and reads project roles from `.codex/agents/`.
+These specifications exercise the Codex Game Studios workflows and roles. The installed plugin supplies shared specs, skills and roles. The game supplies its test catalog, results and any local overrides under `.codex/game-studios/studio-tests/`, plus its own role overrides under `.codex/agents/`.
 
 | Path | Contents |
 | --- | --- |

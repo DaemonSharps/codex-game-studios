@@ -12,7 +12,7 @@ For session recovery, check `production/session-state/active.md` when present. T
 
 The installed plugin supplies studio skills and shared resources. From the game root, run `python scripts/codex/studio.py path` to locate the package's `.codex/game-studios/` directory, or pass a resource path such as `rules/gameplay-code.md`. Resolve references to shared `.codex/game-studios/` paths inside that directory, including references in older instructions. Run Bash helpers with `python scripts/codex/studio.py helper <name> [args]`.
 
-Read and write game files from the game root. Roles in `.codex/agents/`, technical preferences in `.codex/game-studios/docs/technical-preferences.md`, agent memory and the studio test catalog and results belong to the game. From the game root, run `python scripts/codex/studio.py resolve-config --keys engine,workflow` to inspect the effective configuration.
+Read and write game files from the game root. Use the named studio roles available in the Codex session. Game-specific role overrides live in `.codex/agents/`. Technical preferences in `.codex/game-studios/docs/technical-preferences.md`, agent memory and the studio test catalog and results belong to the game. From the game root, run `python scripts/codex/studio.py resolve-config --keys engine,workflow` to inspect the effective configuration.
 
 ## Technology Stack
 

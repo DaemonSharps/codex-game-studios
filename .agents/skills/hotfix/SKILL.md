@@ -8,7 +8,7 @@ description: "Emergency fix bypassing normal sprint process — hotfix branch, a
 Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
 
 Invoke this workflow as `$hotfix`. Treat any text following the skill name as its arguments (expected form: `[bug-id or description]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 # Hotfix
 
 > **Explicit invocation only**: This skill should only run when the user explicitly requests it with `$hotfix`. Do not auto-invoke based on context matching.

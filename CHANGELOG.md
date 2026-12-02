@@ -3,6 +3,7 @@
 ## 0.2.1
 
 - Game projects read shared rules, templates, workflow specs and helpers from the installed Codex plugin. Setup removes unchanged copies from earlier installs and keeps local edits.
+- Studio roles load from the same cache through a single link in the Codex profile. Existing game-specific roles stay in the game.
 
 ## 0.2.0
 

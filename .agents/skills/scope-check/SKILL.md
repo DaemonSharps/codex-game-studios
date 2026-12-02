@@ -6,7 +6,7 @@ description: "Scope creep check — current scope versus the original plan. Flag
 ## Codex invocation and environment
 
 Invoke this workflow as `$scope-check`. Treat any text following the skill name as its arguments (expected form: `[feature-name or sprint-N]`).
-Ask the user when a workflow decision is required. Delegate named roles using the Codex subagents configured in `.codex/agents/*.toml`. Report required reviews that could not run.
+Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 # Scope Check
 
 This skill is read-only — it reports findings but writes no files.
