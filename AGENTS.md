@@ -24,3 +24,18 @@ Read and write game files from the game root. Use the named studio roles availab
 - **Asset Pipeline**: [SPECIFY after selecting an engine]
 
 <!-- ENGINE-REFERENCE -->
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues for `DaemonSharps/codex-game-studios`.
+See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the standard Matt Pocock triage labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+This is a single-context repository. See `docs/agents/domain.md`.
