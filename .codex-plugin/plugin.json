@@ -9,7 +9,9 @@
   "interface": {
     "displayName": "Codex Game Studios",
     "shortDescription": "Plan, build, and playtest games in Codex",
-    "category": "Development"
+    "category": "Development",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   },
   "extensions": {
     "com.openai": {
