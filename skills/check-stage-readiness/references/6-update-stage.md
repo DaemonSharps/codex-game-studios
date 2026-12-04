@@ -5,8 +5,7 @@
 
 ## 6. Update Stage on PASS
 
-When the verdict is **PASS**, write the
-new stage to BOTH `project.yaml` and the legacy `production/stage.txt`.
+When the verdict is **PASS**, write the new stage only to `project.yaml`.
 
 **On CONCERNS, the user may override explicitly.** If the user asks to advance,
 list every concern and ask them to confirm acceptance. Their acceptance
@@ -19,7 +18,7 @@ ASSESSED the override is not offered. Name each such check and what would let it
 
 ### 6.1 Write the stage
 
-After PASS or an accepted CONCERNS override, write both stage files with one command (quote a two-word stage):
+After PASS or an accepted CONCERNS override, write the shared stage with one command (quote a two-word stage):
 
 ```bash
 python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper set-stage.sh "<new-stage>"
@@ -28,21 +27,19 @@ python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper
 It sets `project.stage` in `project.yaml`: it edits the `stage:` line, adds a
 `project:` block after `framework:` when there is none, or creates the file from
 the minimal template when there is no `project.yaml`. It keeps comments, other
-keys and line endings. It also writes the legacy `production/stage.txt`, so hooks
-that have not migrated still work, then reads both files back. It never seeds
+keys and line endings. It does not create, update, or remove `production/stage.txt`; it reads `project.stage` back through the shared project-state reader. It never seeds
 `modes.review_mode`: `modes.rigor` supplies that, and an explicit value would pin
 the review mode whatever the project's rigor.
 
-### 6.2 Verify both writes
+### 6.2 Verify the shared setting
 
-Show its `stage_yaml` and `stage_txt` rows. Exit 0 means both files hold the new
-stage. Exit 4 means they disagree after writing: report the discrepancy to the
-user and stop, because a split stage indicator corrupts future auto-detection.
+Show its `stage_yaml` row. Exit 0 means `project.yaml` reads back the new
+stage. Exit 4 means readback differs: report the discrepancy to the user and stop.
 Exit 5 means `project.yaml` has a layout the script will not edit (`project:` as
 a one-line value): nothing was written, so say so and edit `project.yaml` with
 the user's yes. Any other non-zero exit: report the message and stop.
 
-On PASS, update `project.stage` in `project.yaml` to the passed stage (and the legacy `production/stage.txt`) as authorized by the gate run. An accepted CONCERNS override also authorizes this stage update; record the accepted risks.
+On PASS, update `project.stage` in `project.yaml` to the passed stage as authorized by the gate run. An accepted CONCERNS override also authorizes this stage update; record the accepted risks.
 
 ### 6.3 Rigor-fit check (advisory — never affects the verdict)
 
