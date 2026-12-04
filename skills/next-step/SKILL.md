@@ -26,17 +26,47 @@ audit. For a full gap analysis, use `$assess-project-stage`.
 
 Use the output of the resolve-config command in the invocation instructions.
 
-- **`project.stage`** from the config block is the authoritative phase for Step 2
-  — it already applies the `project.yaml` → `production/stage.txt` fallback, and
-  preserves values containing spaces (`Systems Design`).
+- **`project.stage`** from the config block is the authoritative phase for Step 2;
+  it comes from `project.yaml` and preserves values containing spaces (`Systems Design`).
 - **`workflow`** from the config block is the tier for Steps 2 and 5 — do not re-read it.
 - If the helper fails, resolve the same keys from project settings as described above.
+
+## Stage-Unset Entry Route
+
+Before choosing either the phase ladder or the minimal path, read the `stage`,
+`source_files`, `concept`, `gdd_files`, `adr`, `story`, `sprint`, and `prototype`
+rows from this helper:
+
+```
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper project-state.sh
+```
+
+When `stage` is `unset`, determine whether any
+candidate artifact has meaningful content: inspect source files and the listed
+game documents/plans, ignoring zero-byte or whitespace-only installer files.
+The helper's counts are observations, not proof that a game artifact has content.
+If the code root is unresolved or a candidate cannot be inspected, say the
+classification is NOT ASSESSED and ask for the missing location or access.
+
+- No meaningful code or game/design/production artifact: recommend work on the
+  concept, without assigning `project.stage`. At `minimal`, use the playable
+  `$prototype` route; at `standard` or `full`, use the Concept phase workflow.
+- Any meaningful source code, game concept/brief, GDD, ADR, or sprint plan:
+  recommend `$audit-existing-game` before normal phase routing. A prototype,
+  story, or milestone with meaningful content also counts as existing work.
+- If `project.stage` is explicitly `Concept`, it stays authoritative even when
+  code or documents exist. Report the disagreement briefly; do not send the user
+  to audit automatically or alter settings. On the minimal path, keep the
+  minimal route while reporting this discrepancy.
+
+An invalid explicit stage is a configuration error; report it and the supported
+stage values. Never infer a replacement stage.
 
 ---
 
 ## Select the Route
 
-Use the already-resolved `workflow` value before loading phase guidance. At
+Use the already-resolved `workflow` value and the Stage-Unset Entry Route before loading phase guidance. At
 `minimal`, skip Steps 1 and 2, read session context in Step 3, then follow
 Step 4m. The minimal route does not use phase gates, so do not read the phase
 catalog or enumerate installed skill metadata on this path. At `standard` or
@@ -59,13 +89,16 @@ metadata during ordinary next-step routing.
 
 ## Step 2: Determine the Current Stage
 
-**First, take `workflow` from the config block above.** If it is `minimal`, the
+**First, apply the Stage-Unset Entry Route.** If it identifies existing work,
+recommend `$audit-existing-game` unless `project.stage` is explicitly `Concept`.
+If the stage is unset and there is no meaningful work, recommend concept work
+without setting the stage. Then take `workflow` from the config block above. If
+it is `minimal`, the
 project is on the minimal path, not the phase ladder: skip the rest of this step,
 read the session context (**Step 3**), then go to **Step 4m**. At that tier, do
-not map `project.stage` — nothing on the minimal path runs `$check-stage-readiness`, so
-the stage reads Concept however far the
-project has got, and walking the Concept stage would send a project that already
-has stories back to the concept doc, art bible and systems map.
+not use the phase ladder. An unset `project.stage` remains unset; use the
+Stage-Unset Entry Route to distinguish a fresh project from existing work. This
+keeps a game that already has stories on its actual minimal-path build order.
 
 Otherwise, check in this order:
 
@@ -78,13 +111,9 @@ Otherwise, check in this order:
    - "Polish" → `polish`
    - "Release" → `release`
 
-2. **If neither is set**, infer phase from artifacts (most-advanced match wins):
-   - code root has 10+ source files → `production`
-   - `production/epics/**/story-*.md` exists → `pre-production`
-   - `docs/architecture/adr-*.md` exists → `technical-setup`
-   - `design/gdd/systems-index.md` exists → `systems-design`
-   - `design/gdd/game-concept.md` (or `design/game-brief.md`) exists → `concept`
-   - Nothing → `concept` (fresh project)
+2. **If `project.stage` is unset**, the Stage-Unset Entry Route has already
+   classified the project. Existing work goes to `$audit-existing-game`; an
+   empty project starts with concept work. Do not assign a stage from artifacts.
 
 3. **`workflow`** was taken at the top of this step (per
    `<studio-package>/resources/studio/docs/workflow-modes.md`). It controls whether optional docs are

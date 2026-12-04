@@ -39,7 +39,7 @@ wrong internal format.
 - **`gdds`**: GDD format compliance only
 - **`adrs`**: ADR format compliance only
 - **`stories`**: Story format compliance only
-- **`infra`**: Infrastructure artifact gaps only (registry, manifest, sprint-status, stage.txt)
+- **`infra`**: Infrastructure artifact gaps only (registry, manifest, sprint-status, configured `project.stage`)
 
 ---
 
