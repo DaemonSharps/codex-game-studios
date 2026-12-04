@@ -7,9 +7,11 @@
 
 ## Missing input or blocked check
 
-Missing release authorization or a required sign-off blocks deployment; no external publication follows from skill selection alone.
+Missing/invalid project stage or Release gate evidence, release authorization, or a required sign-off blocks deployment; no external publication follows from skill selection alone.
 
 ## Evidence and boundaries
+
+Before any release work, resolve `project.stage` from `project.yaml` and require `Release` plus successful Release gate evidence. Unset or invalid stage stops the workflow; preserve the gate path and verdict. Ignore any legacy `production/stage.txt`.
 
 - **Artifact:** `production/releases/release-plan-[version].md`, `production/releases/go-no-go-[version].md`, and `production/releases/release-report-[version].md`.
 - Independent QA and technical reviews cite evidence; any required review that cannot run is NOT ASSESSED.
