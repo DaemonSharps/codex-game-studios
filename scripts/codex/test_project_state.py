@@ -42,9 +42,13 @@ def shell_environment() -> dict[str, str] | None:
 
 class ProjectStateStageTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.directory = tempfile.TemporaryDirectory()
-        self.addCleanup(self.directory.cleanup)
+        scratch = ROOT / ".scratch"
+        scratch.mkdir(parents=True, exist_ok=True)
+        self.directory = tempfile.TemporaryDirectory(prefix="project-state-test-", dir=scratch)
         self.project = Path(self.directory.name)
+        self.addCleanup(lambda path=self.project: self.assertFalse(path.exists(), "temporary project should be removed after the test"))
+        self.addCleanup(self.directory.cleanup)
+        self.assertEqual(scratch.resolve(), self.project.parent.resolve(), "Git Bash test root must be inside the repository's ignored .scratch directory")
 
     def stage_rows(self) -> dict[str, tuple[str, str]]:
         result = self.run_stage()
