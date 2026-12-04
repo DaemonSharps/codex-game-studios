@@ -31,7 +31,6 @@ METADATA_KEYS = {"schema_version"}
 METADATA_PREFIXES = ("framework.",)
 LEGACY_FILES = {
     "modes.review_mode": "production/review-mode.txt",
-    "project.stage": "production/stage.txt",
 }
 DEFAULTS = {
     "modes.automation": "collaborative",
@@ -533,6 +532,8 @@ def _effective_value(project: Path, project_data: dict[str, Any], local_data: di
         value = _get_path(project_data, key)
         source = "project.yaml" if not _is_unset(value) else ""
         if source and key in ENUMS and _text(value) not in ENUMS[key].split("|"):
+            if key == "project.stage":
+                return _text(value), source
             value, source = None, ""
     if _is_unset(value):
         value, source = _legacy_value(project, key)
