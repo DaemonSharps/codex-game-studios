@@ -5,12 +5,12 @@ description: "Checks whether a story is ready to implement: clear acceptance cri
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$story-readiness`. Treat any text following the skill name as its arguments (expected form: `[story-file-path or 'all' or 'sprint'] [--review full|lean|solo]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,qa.level,gate_level,story_granularity,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys review_mode,review_gate,automation,workflow,qa.level,gate_level,story_granularity,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Apply `--review` to override the resolved `review_mode`.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
@@ -69,7 +69,7 @@ Say "Checking [N] story files." before going on.
 1. **Stories.** Run the story helper over the scope, with the `story_granularity`
    resolved above:
    ```
-   python scripts/codex/studio.py helper story-facts.sh --lint --granularity <story_granularity> [--sprint | --all | <path> ...]
+   python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper story-facts.sh --lint --granularity <story_granularity> [--sprint | --all | <path> ...]
    ```
    Each `STORY` row gives a story's status, type, layer, estimate, TR-IDs, ADRs,
    acceptance-criteria count, test-evidence line and dependencies. Each `LINT` row
@@ -80,7 +80,7 @@ Say "Checking [N] story files." before going on.
    `production/sprint-status.yaml`: report "no sprint plan found". Read each story file too: the testability, scope and
    asset items below need its words.
 2. **ADRs.** One call gives every ADR's status and layer:
-   `python scripts/codex/studio.py helper adr-status.sh`. A `no_status` or `UNFILLED` status is a
+   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper adr-status.sh`. A `no_status` or `UNFILLED` status is a
    malformed ADR: never treat an absent status as a failed one (route:
    `$architecture-decision retrofit [file]`). An ADR a story cites with no row is missing.
 3. **Control manifest.** Only its `Manifest Version` line in

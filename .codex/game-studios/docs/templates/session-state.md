@@ -4,7 +4,7 @@
 the checkpoint under about 25 lines. Read it when resuming work and compare its
 branch against the current checkout. Place longer notes after the checkpoint.
 Preview narrative rotation with:
-    python scripts/codex/studio.py helper rotate-session-state.sh --dry-run
+    python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper rotate-session-state.sh --dry-run
 -->
 
 <!-- STATUS -->

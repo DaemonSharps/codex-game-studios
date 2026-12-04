@@ -87,7 +87,7 @@ narrative consistency check, not an optional review.
 
 **MANDATORY: apply the review mode before every gate spawn.**
 
-Run `python scripts/codex/studio.py resolve-config --keys review_mode` from the
+Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys review_mode` from the
 game project root and read `review_mode` from the result. The
 full chain (`project.local.yaml` → `project.yaml` → `production/review-mode.txt`
 → `modes.rigor` expansion, `standard`→`lean`), its defaults and its failure modes are specified in

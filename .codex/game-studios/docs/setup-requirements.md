@@ -1,12 +1,14 @@
 # Setup requirements
 
-Use a Codex installation with marketplace plugins and access to a local game
-folder. Install the plugin with the Codex CLI. Open the game repository as a
-trusted project in Codex to run `$game-studios-setup`.
+Install the marketplace plugin with the Codex CLI and open the game repository
+in Codex. `$start`, `$prototype` and `$next-step` can be used without first
+running `$game-studios-setup`. Use that skill when the project needs starter
+templates, selected project-scoped roles or optional hooks; review its preview
+before applying files.
 
 | Tool | Purpose |
 | --- | --- |
-| Python 3.11 or later | Runs the setup script, studio launcher and optional hook handlers. |
+| Python 3.11 or later | Runs the package launcher, setup script and optional hook handlers. |
 | Bash | Runs studio helpers. Git for Windows includes Git Bash. |
 | Git | Supplies repository status to workflows and optional hooks. |
 

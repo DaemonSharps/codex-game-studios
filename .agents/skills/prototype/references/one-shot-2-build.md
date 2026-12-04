@@ -10,14 +10,19 @@ check · 6 The report
 
 ## 1. Who builds
 
-1. Run `python scripts/codex/studio.py helper one-shot-new.sh <name> --question "<the brief's Question>" --title
+1. Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-new.sh <name> --question "<the brief's Question>" --title
    "<the title>"`. It makes `prototypes/<name>/` from the lean starter and copies the brief
    there. When the brief lives in `prototypes/<name>/brief.md` alone (One-shot 1, section 1),
    write it there now as the card showed it, over any copy the script made of
    `design/game-brief.md`, which is the other game's. An `exists` row means the folder is
    already there: ask One-shot 1 section 6's question (carry on with that game, or a new one
    beside it). Any other failure: say what it printed and stop.
-2. Build the game in this Codex session from section 2 onward. Use the user’s selected effort if the current session supports it.
+2. Own the build and its integration in this Codex session from section 2 onward. When the
+   approved brief has a bounded implementation task with a clear file boundary, give it to the
+   matching project role or built-in `worker`, as described in `SKILL.md`. Provide the approved
+   brief, the owned files, the interfaces to preserve and the evidence to report. If no worker can
+   run, build it here and say that the delegation did not run. Use the user’s selected effort if
+   the current session supports it.
 3. Report the start time from the `time` row of `one-shot-new.sh`. Describe effort as the current session setting unless explicitly known.
 
    **Asked how long, or what we are waiting for,** while a build or a change is being made: run
@@ -67,7 +72,7 @@ And how to build:
 - **Keep the starter's check hooks:** the fixed step, the clock hook, `window.game` (`scene`,
   `state`, `press`, `hold`, `step`) and the scene names `play` and `figures`: the small check
   plays through them.
-- **3D:** run `python scripts/codex/studio.py helper vendor-three.sh prototypes/<name> [add-on ...]` with a
+- **3D:** run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper vendor-three.sh prototypes/<name> [add-on ...]` with a
   10-minute timeout, then follow its `mode` row (`bundled`: a `<script src="vendor/three.js">`
   above config.js; `served`: an import map, and the report gives the `serve` command). Under the
   starter's `CHEAP` (every check asks for it): no antialias, pixel ratio 0.5, no shadows, no
@@ -125,7 +130,7 @@ Follow `references/one-shot-2c-self-check.md` (beside this file). A few cheap fi
 about 5 minutes: it opens with no errors, one screenshot of play looked at, a few scripted keys
 show it responds, the brief's words are built and nothing is drawn with emoji; one fix round,
 then the brief checklist from the shots and the code. The run is this one line:
-`python scripts/codex/studio.py helper one-shot-check.sh prototypes/<name> --keys "Enter ArrowRight:1.5 Space wait:1"`,
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-check.sh prototypes/<name> --keys "Enter ArrowRight:1.5 Space wait:1"`,
 with what leaves the title and a few seconds of the game's own keys.
 
 ## 6. The report
@@ -135,6 +140,7 @@ End with these lines, for the handover:
 ```text
 How to play: <controls>
 Small check: <each of the four rows: passed, failed or not assessed, and why>
+Independent evidence check: <findings and resolution, or NOT ASSESSED with reason>
 Brief checklist: <passed> of <items>; <each item that is not a pass: id, its words, missing | broken | not assessed (why)>
 Fixed: <what the fix round changed>
 Nearest game: <name>; this one differs in <what>

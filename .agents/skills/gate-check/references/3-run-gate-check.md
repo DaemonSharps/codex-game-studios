@@ -26,7 +26,7 @@ For each item in the target gate:
 what exists:**
 
 ```
-python scripts/codex/studio.py helper artifact-check.sh --phase [source-phase]
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh --phase [source-phase]
 ```
 
 Pass the phase being advanced *from* (its steps are the work that must be
@@ -34,7 +34,7 @@ complete): `systems-design` for the Systems Design → Technical Setup gate,
 `pre-production` for Pre-Production → Production, and so on.
 
 At `workflow: minimal`, also run
-`python scripts/codex/studio.py helper artifact-check.sh --path minimal`: the brief and stories
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh --path minimal`: the brief and stories
 live on that path, not on any phase, and its `game-brief` and `create-stories`
 rows are this tier's floor.
 
@@ -132,7 +132,7 @@ A report whose `Focus:` line names one pass only (a `consistency` or
   read the GDDs to count headings:
 
   ```
-  python scripts/codex/studio.py helper gdd-structure-check.sh
+  python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper gdd-structure-check.sh
   ```
 
   It prints a `PRESENT:` / `ABSENT:` pair per GDD, plus a `PLACEHOLDER:` line

@@ -28,9 +28,7 @@
 # quotes it where the file already quotes that key.
 #
 # Where the facts come from, so nothing here is a second copy of them:
-#   enums and the local whitelist  the _yaml_helper_enums and
-#                                  _yaml_helper_locally_overridable constants in
-#                                  .codex/game-studios/hooks/yaml-helper.sh, read as text
+#   enums and the local whitelist  scripts/codex/studio_config.py's schema registry
 #   reserved keys                  effects-map.md: the `## ` heading above each
 #                                  `> ### RESERVED` banner, split on " and "
 #   known keys                     those two lists, the effects-map headings
@@ -39,7 +37,7 @@
 #                                  example `project.yaml`" block (a key under one
 #                                  of its scalar keys counts: an OS-aware
 #                                  command, a system override)
-#   reading a value back           yaml-get.awk, as project-state.sh does
+#   reading a value back           the shared Python YAML reader, as project-state.sh does
 # project.stage is not edited here: it goes through set-stage.sh, which also
 # keeps production/stage.txt in step (the stage mirror).
 #
@@ -66,7 +64,7 @@
 # Output: TSV, in this order.
 #   file       <project.yaml|project.local.yaml>  <present|absent>
 #   enum       <ok|invalid|none>  <allowed values, or - when the key has no enum>
-#   whitelist  <overridable|locked>  <yaml-helper.sh's list>
+#   whitelist  <overridable|locked>  <studio_config.py registry>
 #   reserved   <yes|no>  <the effects-map heading, or ->
 #   known      <yes|no>  <why>; on no, ending "; nearest: KEY" when a known
 #              key is at most two single-character edits away (a typo)
@@ -80,7 +78,7 @@
 # `edit via set-stage.sh` in place of `readback`.
 #
 # Exit codes: 0 done (or a dry run that would be); 1 cannot read the root, the
-# yaml-helper.sh constants or a file, or cannot write; 2 usage error; 3 the value
+# the Python registry or a file, or cannot write; 2 usage error; 3 the value
 # is not in the key's enum; 4 --local on a key that is not on the whitelist;
 # 5 a layout it will not edit; 6 no project.yaml; 7 the value read
 # back is not the one asked for. 3 to 7 write nothing. project.stage exits with
@@ -138,35 +136,28 @@ if [ -n "$ROOT_ARG" ]; then
 else
   cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "config-set: cannot reach the repo root" >&2; exit 1; }
 fi
-YH="$HERE/../hooks/yaml-helper.sh"
 EM="$HERE/../docs/effects-map.md"
-[ -f "$YH" ] || { echo "config-set: $YH is missing; the enums and the whitelist live there" >&2; exit 1; }
+YH="$HERE/../hooks/yaml-helper.sh"
+[ -f "$YH" ] || { echo "config-set: $YH is missing; the shared config schema reader lives there" >&2; exit 1; }
 [ -f "$EM" ] || { echo "config-set: $EM is missing; the reserved settings live there" >&2; exit 1; }
-[ -f "$HERE/yaml-get.awk" ] || { echo "config-set: $HERE/yaml-get.awk is missing" >&2; exit 1; }
 
-# yh_const NAME — the lines of the shell string NAME="\ ... " in yaml-helper.sh.
-yh_const() {
-  awk -v n="$1" '
-    $0 == n "=\"\\" { on = 1; next }
-    on { l = $0; end = (l ~ /"$/); if (end) sub(/"$/, "", l); print l; if (end) exit }
-  ' "$YH"
-}
-ENUMS=$(yh_const _yaml_helper_enums)
-WHITELIST=$(yh_const _yaml_helper_locally_overridable)
-[ -n "$ENUMS" ] && [ -n "$WHITELIST" ] || { echo "config-set: found no enum or whitelist constants in $YH" >&2; exit 1; }
+. "$YH"
+_yaml_helper_config_ready || { echo "config-set: the shared Python config reader is unavailable" >&2; exit 1; }
 
 # yget FILE KEY — the value at a dotted path, by the one shared reader.
-yget() { YG_PATH="$2" awk -f "$HERE/yaml-get.awk" "$1"; }
+yget() { _yaml_helper_python_config get_yaml_key "$1" "$2"; }
 
 # --- the checks --------------------------------------------------------------
 TARGET="project.yaml"; [ "$LOCAL" = 1 ] && TARGET="project.local.yaml"
 if [ -f "$TARGET" ]; then printf 'file\t%s\tpresent\n' "$TARGET"; else printf 'file\t%s\tabsent\n' "$TARGET"; fi
 
-# enum: the allowed set is whatever follows `KEY::`. testing.strict is not in
-# the table (its shape is a map of five types); one value written to it is the
-# back-compat boolean, which validate_enum_value in yaml-helper.sh checks too.
-ALLOWED=$(printf '%s\n' "$ENUMS" | awk -v k="$KEY" 'index($0, k "::") == 1 { print substr($0, length(k) + 3); exit }')
-[ "$KEY" = testing.strict ] && ALLOWED="true|false"
+# enum and whitelist metadata come from the same Python registry as config reads.
+METADATA=$(_yaml_helper_python_config config_set_metadata "$KEY") || { echo "config-set: could not read shared config schema" >&2; exit 1; }
+SCHEMA_KEYS=$(_yaml_helper_python_config config_set_keys) || { echo "config-set: could not read shared config keys" >&2; exit 1; }
+TAB=$(printf '\t')
+ALLOWED="${METADATA%%"$TAB"*}"
+WL_VALUE="${METADATA#*"$TAB"}"
+[ "$ALLOWED" = "-" ] && ALLOWED=""
 EXIT=0
 if [ -z "$ALLOWED" ]; then
   printf 'enum\tnone\t-\n'
@@ -180,8 +171,8 @@ else
 fi
 
 # whitelist
-if printf '%s\n' "$WHITELIST" | grep -qxF "$KEY"; then WL=overridable; else WL=locked; fi
-printf 'whitelist\t%s\t%s\n' "$WL" "yaml-helper.sh _yaml_helper_locally_overridable"
+WL="$WL_VALUE"
+printf 'whitelist\t%s\t%s\n' "$WL" "studio_config.py LOCAL_SETTINGS"
 [ "$LOCAL" = 1 ] && [ "$WL" = locked ] && [ "$EXIT" = 0 ] && EXIT=4
 
 # headings: every `## ` line of effects-map.md, " and " split, and which of them
@@ -223,7 +214,7 @@ EOF
 fi
 if [ "$KNOWN" = no ]; then
   # The example's key paths, each `leaf` (holds a value) or `parent` (opens a
-  # mapping), read the way yaml-get.awk reads a file; list items are skipped.
+  # mapping), following the shared reader's treatment of list items.
   EXAMPLE=$(awk '
     /^## Complete example `project\.yaml`/ { sec = 1; next }
     sec && /^## / { exit }
@@ -258,8 +249,7 @@ fi
 # nearest known key when it is at most two single-character edits away. The
 # candidates are every key the checks above accept by name.
 if [ "$KNOWN" = no ]; then
-  NEAR=$( { printf '%s\n' "$ENUMS" | sed 's/::.*//'
-            printf '%s\n' "$WHITELIST"
+  NEAR=$( { printf '%s\n' "$SCHEMA_KEYS"
             printf '%s\n' "$ALL_HEADS" | sed 's/ and /\
 /g'
             printf '%s\n' "${EXAMPLE:-}" | cut -f2; } | awk -v k="$KEY" '
@@ -354,7 +344,7 @@ else
   CS_KEY="$KEY" CS_VALUE="$VALUE" CS_STATUS="$STATUS" awk '
     # opens(s, n): when line s (at indent n, its leading spaces removed) opens
     # a block scalar (a value of | or >, with any indicators), the indent its
-    # text must exceed; else -1. The rule yaml-get.awk reads by.
+    # text must exceed; else -1. The shared reader uses the same block boundary.
     function opens(s, n,    r, p, v) {
       r = s
       if (r == "-" || substr(r, 1, 2) == "- ") {
@@ -380,7 +370,7 @@ else
       # key line, not the mark.
       bom = ""
       if (NR > 0 && substr(raw[1], 1, 3) == "\357\273\277") { bom = substr(raw[1], 1, 3); raw[1] = substr(raw[1], 4) }
-      # Parse every line the way yaml-get.awk does: indent, key, value, full path.
+      # Parse each line using the same indentation and dotted-path shape.
       for (L = 1; L <= NR; L++) {
         line = raw[L]
         sub(/\r$/, "", line)

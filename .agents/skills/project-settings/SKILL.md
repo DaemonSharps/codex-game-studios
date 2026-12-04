@@ -5,7 +5,7 @@ description: "Shows or changes a project setting and where its value comes from.
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$project-settings`. Treat any text following the skill name as its arguments (expected form: `[key | key=value | --local key=value]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
@@ -52,7 +52,7 @@ All four subcommands need `yaml-helper.sh`. Run each helper call as its own
 plain command:
 
 ```bash
-python scripts/codex/studio.py helper yaml-helper.sh <helper call>
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper yaml-helper.sh <helper call>
 ```
 
 `<helper call>` is the function each phase below names, for example
@@ -63,8 +63,10 @@ subfolder, and it keeps the function's exit status. `is_locally_overridable`
 also prints its `0` or `1`. Run the call exactly as shown: do not `source` the
 file or append shell commands.
 
-If the helper fails to start, report its error and stop. If setup is missing,
-direct the user to `$game-studios-setup`.
+If the helper fails to start, report its error and stop. If `project.yaml` is
+missing, Phase 2 directs the user to `$start` to initialize project settings;
+starter templates and selected roles from `$game-studios-setup` are not a
+precondition for this skill.
 
 ## Phase 1b: Reserved-setting detection
 
@@ -81,7 +83,7 @@ exactly like one that works — `.codex/game-studios/rules/skill-authoring.md` o
 Derive the set; do not hardcode it (obligation 5):
 
 ```bash
-effects_map=$(python scripts/codex/studio.py path docs/effects-map.md) || exit 1
+effects_map=$(python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" path docs/effects-map.md) || exit 1
 grep -B14 '^> ### RESERVED' "$effects_map" | grep -E '^## '
 ```
 
@@ -315,7 +317,7 @@ When the effective value is empty (key not set anywhere), print just:
    or the key has no enum constraint — proceed.
 
 1b. **Known-key check**: run, from the project root as in Phase 1,
-   `python scripts/codex/studio.py helper config-set.sh <key> <value> --dry-run` and read its
+   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper config-set.sh <key> <value> --dry-run` and read its
    `known` row. If it says `yes`, proceed. If it says `no`, nothing in Codex Game Studios reads
    that key, so writing it changes nothing; it is most often a typo. Do not
    write yet: say so, and ask with the question tool, with the options
@@ -470,20 +472,17 @@ Examples:
 
 - All YAML writes are edits in place (existing keys and blocks) or a new
   file. The skill does not depend on `yq` or any external YAML library.
-- The whitelist is enforced in `yaml-helper.sh`
-  (`is_locally_overridable` function). To extend it, edit the
-  `_yaml_helper_locally_overridable` constant — do not duplicate the list here.
+- The `is_locally_overridable` helper uses `LOCAL_SETTINGS` in the package's
+  `studio_config.py`.
 - **Derived values are not stored anywhere.** `modes.workflow`, `docs.density`,
   `qa.level`, `modes.story_granularity`, `modes.review_mode` and `team.size` have no
   terminal default; when no file sets them their value comes from the `modes.rigor`
-  expansion in `yaml-helper.sh`
-  (`_yaml_helper_rigor_expansion`). Report them via `resolve_setting` — a
+  expansion in `studio_config.py`. Report them via `resolve_setting` — a
   `get_yaml_key` read returns empty and would render them "(not set)" while every
   skill is in fact acting on a real value.
-- The schema-validation enum constants are in `yaml-helper.sh`
-  (`_yaml_helper_enums`). `validate_enum_value` is the single-key
-  validator for pending writes; `validate_yaml_enum` validates whole
-  files.
+- The shared enum definitions are in `studio_config.py`.
+  `validate_enum_value` validates a pending value and `validate_yaml_enum`
+  validates a file.
 - `project.local.yaml` is gitignored. These
   overrides never propagate to teammates.
 - For **which value to choose** for a given game type or situation — and when to

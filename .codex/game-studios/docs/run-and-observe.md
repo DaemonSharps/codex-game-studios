@@ -41,7 +41,7 @@ Open the captured PNG with an available image viewer and inspect the frame.
    `production/epics/core/story-003-light-pickup.md`. Reference the image from
    the evidence doc. A screenshot that was taken and discarded is an
    assertion, not evidence. Beside it, stamp the files it proves:
-   `bash .codex/game-studios/scripts/review-receipts.sh hash <each file the story changed> > production/qa/evidence/[story-slug]/stamp.txt`.
+   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper review-receipts.sh hash <each file the story changed> > production/qa/evidence/[story-slug]/stamp.txt`.
    A later edit to one of them then shows the evidence as older than the code.
 6. **Report** one `Run result:` line in the implementation summary — vocabulary
    below.
@@ -53,12 +53,12 @@ Open the captured PNG with an available image viewer and inspect the frame.
 | Godot 4 | `godot --path . --windowed --resolution 1280x720 <scene>.tscn` | `--write-movie <path>.png --quit-after <N>` | beside the given path, `<name>00000000.png` … | `--headless` | **none** |
 | Unity 6 | built player `.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0 --scene <Name>` | `ScreenCapture.CaptureScreenshot(<abs path>)` from a bootstrap script | the absolute path you pass | `-batchmode`, `-nographics` | one MonoBehaviour |
 | Unreal 5 | `MSYS_NO_PATHCONV=1 "<UE root>/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W 2>/dev/null || pwd)/<Game>.uproject" <MapURL> -game -windowed -ResX=1280 -ResY=720` | `HighResShot 1280x720 filename=<abs path>` console command | the path you pass (else `Saved/Screenshots/WindowsEditor/`) | `-nullrhi`, `-unattended` alone | one actor or `-ExecCmds` |
-| Web (a browser game) | `bash .codex/game-studios/scripts/page-shot.sh <page>.html <path>.png --query <state>`; a web project's page is `dist-single/index.html`, after `npm run build:single` | the same command: headless Chrome, Edge or Chromium | the path you pass | `commands.run` (a dev server) | **none** |
+| Web (a browser game) | `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper page-shot.sh <page>.html <path>.png --query <state>`; a web project's page is `dist-single/index.html`, after `npm run build:single` | the same command: headless Chrome, Edge or Chromium | the path you pass | `commands.run` (a dev server) | **none** |
 
 ### Web — headless Chrome or Edge
 
 ```
-bash .codex/game-studios/scripts/page-shot.sh index.html production/qa/evidence/shop-panel/01-shop-open.png --query scene=shop --wait 2000
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper page-shot.sh index.html production/qa/evidence/shop-panel/01-shop-open.png --query scene=shop --wait 2000
 ```
 
 **A web project (`engine.name: Web`)** is shot from its single-file build, never

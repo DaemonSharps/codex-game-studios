@@ -5,14 +5,14 @@ description: "Holistic cross-GDD review — contradictions between systems, domi
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$review-all-gdds`. Treat any text following the skill name as its arguments (expected form: `[focus: full | consistency | design-theory | since-last-review]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys automation,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Review All GDDs
 
 This skill reads every system GDD simultaneously and performs two complementary

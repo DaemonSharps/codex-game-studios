@@ -5,7 +5,11 @@
 
 ## Phase 6: Post-Setup Summary
 
-After writing all files, report:
+Report which files were created, which existing files were kept and which
+steps were skipped. Use the helper rows or observed file results. A skipped
+workflow or an unverified runner leaves CI `NOT ASSESSED` with its reason and
+the next check. Use `COMPLETE` only when the required infrastructure is in
+place and its runner was verified. The following is the completed shape:
 
 ```
 Test infrastructure created for [engine].

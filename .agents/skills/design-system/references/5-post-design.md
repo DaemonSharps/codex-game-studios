@@ -124,7 +124,7 @@ there are no `referenced_by` arrays to merge.)
 If yes: append new entries and update `referenced_by` arrays. Never modify
 existing `value` / attribute fields without surfacing it as a conflict first.
 
-After writing, run `python scripts/codex/studio.py helper registry.sh validate` and fix every row
+After writing, run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper registry.sh validate` and fix every row
 about an entry this write added or changed (a DUPLICATE, STATUS or LAYOUT row,
 or a PATH_MISSING row for a path it named) before you go on; name rows about
 other entries to the user rather than fixing them unasked. If the script is

@@ -5,12 +5,12 @@ description: "Fast, concise sprint snapshot — burndown and emerging risks for 
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$sprint-status`. Treat any text following the skill name as its arguments (expected form: `[sprint-number or blank for current]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys story_granularity,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys story_granularity,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Sprint Status
 
 This is a fast situational awareness check, not a sprint review. It reads the
@@ -40,7 +40,7 @@ at `balanced` (`rigor: standard`), **AC-sized** at `fine`.
   - **At `workflow: minimal` there are no sprints by design** — the brief's
     build order is the plan and the story files carry it. Report progress
     through it instead, then stop:
-    1. Run `python scripts/codex/studio.py helper story-status.sh`. Its output has one line per unfinished story, already in
+    1. Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper story-status.sh`. Its output has one line per unfinished story, already in
        the route's order (`IN_REVIEW`, `IN_PROGRESS`, then `TODO` — a `Ready`
        or `Not Started` story — in build order), then `BLOCKED`, `OTHER`,
        `NO_STATUS` and the `COMPLETE` count:

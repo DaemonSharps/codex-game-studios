@@ -80,7 +80,7 @@ Fixture defaults.
    targeted Greps rather than whole files, and reports
    "Loaded [N] GDDs, [M] ADRs, engine: Godot 4.6"
 3. Skill extracts TR-IDs (reusing any existing `tr-registry.yaml` IDs) and builds the matrix
-4. Skill runs `python scripts/codex/studio.py helper adr-dep-graph.sh` and prints the recommended implementation order from its `ORDER:` row
+4. Skill runs `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper adr-dep-graph.sh` and prints the recommended implementation order from its `ORDER:` row
 5. Skill runs the engine audit and the engine specialist look (the Godot section of `references/lens-engine.md`)
 6. Report ends with `### Verdict: PASS`
 7. Phase 8 asks what to write; Phase 9 offers `$gate-check pre-production`

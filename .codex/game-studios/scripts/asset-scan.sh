@@ -20,8 +20,8 @@
 #          [--budget KEY=SIZE ...] [--max-dim N] [--sample-rates LIST]
 #          [--name-regex ERE] [--files]
 #   --root DIR          the project; defaults to the repo this script is in
-#   --engine E          godot, unity, unreal or web (default: engine.name from
-#                       project.local.yaml, then project.yaml, as content-count.sh)
+#   --engine E          godot, unity, unreal or web (default: the shared
+#                       configured engine, as in content-count.sh)
 #   --category C        keep one category: on godot a folder of assets/ (art,
 #                       audio, vfx, shaders or data); on unity and unreal the
 #                       first folder under the asset root (any case)
@@ -207,24 +207,13 @@ else
 fi
 
 # ----------------------------------------------------------------------- engine
-# engine.name from project.local.yaml, then project.yaml, read by the shared
-# yaml-get.awk as content-count.sh reads it; only when neither names one,
-# project-state.sh's legacy fallback decides.
 if [ -n "$ENGINE_ARG" ]; then
   RAW="$ENGINE_ARG"; ESRC="flag"
 else
-  RAW=""; ESRC=""
-  [ -f "$HERE/yaml-get.awk" ] || { echo "asset-scan: $HERE/yaml-get.awk is missing; pass --engine" >&2; exit 1; }
-  for yf in project.local.yaml project.yaml; do
-    if [ -z "$RAW" ] && [ -f "$yf" ]; then
-      RAW=$(YG_PATH=engine.name awk -f "$HERE/yaml-get.awk" "$yf")
-      [ -z "$RAW" ] || ESRC="$yf"
-    fi
-  done
-  if [ -z "$RAW" ] && [ -f "$HERE/project-state.sh" ]; then
-    ROW=$(bash "$HERE/project-state.sh" --root . | awk -F'\t' '$1 == "engine" { print $2 "\t" $3 }')
-    RAW="${ROW%%"$TAB"*}"; ESRC="${ROW#*"$TAB"}"
-  fi
+  . "$HERE/../hooks/yaml-helper.sh" 2>/dev/null || { echo "asset-scan: shared YAML helper is missing; pass --engine" >&2; exit 1; }
+  _yaml_helper_config_ready || { echo "asset-scan: shared Python config reader is unavailable; pass --engine" >&2; exit 1; }
+  ROW=$(_yaml_helper_python_config project_engine .) || exit 1
+  RAW="${ROW%%"$TAB"*}"; ESRC="${ROW#*"$TAB"}"
 fi
 if [ -z "$RAW" ] || [ "$RAW" = "-" ]; then
   printf 'engine\t-\tunset\n'

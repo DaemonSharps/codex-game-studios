@@ -25,7 +25,7 @@ the override is not offered. Name each such check and what would let it run.
 After the yes, write both stage files with one command (quote a two-word stage):
 
 ```bash
-python scripts/codex/studio.py helper set-stage.sh "<new-stage>"
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper set-stage.sh "<new-stage>"
 ```
 
 It sets `project.stage` in `project.yaml`: it edits the `stage:` line, adds a

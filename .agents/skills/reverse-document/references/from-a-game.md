@@ -15,7 +15,7 @@ or read by `$prototype`'s door (One-shot 0) for a game it just brought in.
 ## 1. Read what is there
 
 ```bash
-python scripts/codex/studio.py helper game-read.sh <file or folder>
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper game-read.sh <file or folder>
 ```
 
 It writes nothing. Keep its rows: `title`; `script` (each script, with its length); `minified`;

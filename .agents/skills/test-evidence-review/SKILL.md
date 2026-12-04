@@ -5,12 +5,12 @@ description: "Quality review of test files and evidence — goes beyond existenc
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$test-evidence-review`. Treat any text following the skill name as its arguments (expected form: `[story-path | sprint | system-name]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,testing.strict`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys automation,workflow,qa.level,testing.strict`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
 every file write follows `.codex/game-studios/docs/automation-modes.md`
@@ -220,7 +220,7 @@ A walkthrough log is welcome but not required.
 ### Evidence older than its code
 
 For each story with a retained image, run
-`python scripts/codex/studio.py helper review-receipts.sh check production/qa/evidence/[story-slug]/stamp.txt`.
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper review-receipts.sh check production/qa/evidence/[story-slug]/stamp.txt`.
 List each `CHANGED:` or `GONE:` file as POTENTIALLY STALE — it changed after the
 evidence was captured. `RECEIPT: NONE`: say "no stamp" and use the date check
 below. A report line only: it never changes the story's verdict.

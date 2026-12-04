@@ -5,7 +5,7 @@ description: "Sets up and pins the engine version: web for a new project unless 
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$setup-engine`. Treat any text following the skill name as its arguments (expected form: `reference <engine> [page] | [engine] | [engine version] | refresh | upgrade [old-version] [new-version] | no args for guided selection`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
@@ -22,7 +22,7 @@ Use the lowercase engine name. Omit the page argument to list all effective file
 
 For other modes, use the same installed plugin root and set `STUDIO_SKILLS` before shell commands that reference it. Read the game's pin from `project.yaml`. Use the same resolver for engine pages. When the documented and configured versions differ, verify the cited APIs for the game's pin. Give delegated roles the selected pin and the resolved absolute paths.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Engine Setup
 
 When this skill is invoked:

@@ -77,7 +77,7 @@ whether the goal is reached.
 
 ## 3D
 
-Run `python scripts/codex/studio.py helper vendor-three.sh prototypes/<name> [add-on ...]`, naming each add-on the
+Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper vendor-three.sh prototypes/<name> [add-on ...]`, naming each add-on the
 game uses as its path under three.js's examples (`controls/OrbitControls`,
 `loaders/GLTFLoader`). Give the call a 10-minute timeout and wait for it: on a slow connection
 the fetch takes minutes. Then, by its `mode` row:

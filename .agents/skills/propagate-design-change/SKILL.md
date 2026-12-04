@@ -5,12 +5,12 @@ description: "Finds architecture decisions (ADRs) made stale by a changed GDD an
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$propagate-design-change`. Treat any text following the skill name as its arguments (expected form: `[path/to/changed-gdd.md] [--review full|lean|solo]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,automation_always_ask,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys review_mode,review_gate,automation,automation_always_ask,workflow,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
 block → defaults in `.codex/game-studios/docs/config-resolution.md`.
 
@@ -65,7 +65,7 @@ From the hunks: the `@@` headers name the section each change sits in, so the
 changed-section list comes from the diff itself. A section with no hunk is unchanged
 by construction. Read the surrounding section only when a hunk cannot be understood
 alone (a changed number whose meaning depends on the rule above it), and then only
-that section: `python scripts/codex/studio.py helper md-section.sh extract design/gdd/[file].md "[Section]"`.
+that section: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh extract design/gdd/[file].md "[Section]"`.
 
 ## Phase 3: The change summary
 
@@ -92,7 +92,7 @@ disagree. List them under "Downstream GDDs to re-check".
 
 ## Phase 4: The ADRs in scope
 
-`python scripts/codex/studio.py helper adr-status.sh` lists every ADR with its status, layer and
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper adr-status.sh` lists every ADR with its status, layer and
 missing sections.
 
 - **`full`:** every ADR.
@@ -107,7 +107,7 @@ check." Stop.
 **Which ones reference this GDD.** Without reading whole ADRs:
 
 1. each ADR's GDD Requirements Addressed section
-   (`python scripts/codex/studio.py helper md-section.sh extract <adr> "GDD Requirements Addressed"`),
+   (`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh extract <adr> "GDD Requirements Addressed"`),
    for rows naming the changed GDD;
 2. a search of the ADRs for the changed GDD's file name, which catches an ADR that
    cites it in prose without a table row.
@@ -221,7 +221,7 @@ For each ADR marked Needs Review or Likely Superseded, one at a time, ask: "ADR-
 replace only the body of its `## Status` section:
 
 ```
-python scripts/codex/studio.py helper md-section.sh replace docs/architecture/[adr-file].md "Status" <<'EOF'
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh replace docs/architecture/[adr-file].md "Status" <<'EOF'
 Superseded — replacement pending (see docs/architecture/change-impact-[date]-[system-slug].md)
 EOF
 ```

@@ -5,14 +5,14 @@ description: "Turns the GDDs and architecture into epics, one per architectural 
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$create-epics`. Treat any text following the skill name as its arguments (expected form: `[system-name | layer: foundation|core|feature|presentation | all] [--review full|lean|solo]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,engine_values,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,engine_values,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Apply `--review` to override the resolved `review_mode`.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
@@ -87,7 +87,7 @@ per group of features that ship together. Every epic names its slug, since
 
 ### `standard` and `full`: the design and the architecture
 
-1. **The system GDDs.** `python scripts/codex/studio.py helper gdd-structure-check.sh` lists every
+1. **The system GDDs.** `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper gdd-structure-check.sh` lists every
    system GDD; the game concept, systems index, pillars, cross-reviews and the other
    non-system documents are left out for you. Their count is **N**. N is 0: stop,
    "No system GDDs found in `design/gdd/` — run `$design-system` first."
@@ -100,8 +100,8 @@ per group of features that ship together. Every epic names its slug, since
    "No `docs/architecture/architecture.md` — run `$create-architecture` first." Never invent module boundaries.
 4. **For in-scope systems only**, by section, never whole:
    - each GDD's Overview and Acceptance Criteria
-     (`python scripts/codex/studio.py helper md-section.sh extract design/gdd/<file>.md "Overview"`);
-   - `python scripts/codex/studio.py helper adr-status.sh` for every ADR's status, layer and missing
+     (`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh extract design/gdd/<file>.md "Overview"`);
+   - `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper adr-status.sh` for every ADR's status, layer and missing
      sections; then the GDD Requirements Addressed, Decision and Engine
      Compatibility sections of the ADRs that cover in-scope systems;
    - `docs/architecture/tr-registry.yaml`: the entries whose `system:` is an
@@ -186,7 +186,7 @@ them, and resetting them orphans the stories already there.
 `production/epics/index.md`[, creating it]?" This is its own ask, one per epic, after
 the Phase 3 yes: that yes approved the epic, not the write. Write only on an explicit
 yes to it. Right
-before writing, run `python scripts/codex/studio.py helper write-guard.sh overwrite
+before writing, run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper write-guard.sh overwrite
 production/epics/[epic-slug]/EPIC.md`. It always prints a `checked` row; an
 `OVERWRITE` row back means the file exists after all, so write nothing and ask the
 update question instead.

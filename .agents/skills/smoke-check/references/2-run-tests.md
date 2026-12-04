@@ -161,7 +161,7 @@ Read the output, not the exit code: a failing test and a run that matched nothin
 single-file build. Run it through the helper, which runs the two halves one
 after the other and reads each apart:
 ```bash
-python scripts/codex/studio.py helper test-run.sh web
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper test-run.sh web
 ```
 Its `rule` row gives the verdict:
 - **`web:pass`** — every half that ran exited 0: PASS, with the `tests` row's count.

@@ -78,11 +78,14 @@ case "$STARTER" in
   *) usage "--starter is none, three, phaser or pixi" ;;
 esac
 
-# The scaffold's files, project-relative, in name order. A file a test runner
-# finds by its name (rules.test.ts, boot.spec.ts) is stored with .tmpl after it,
+# The build and unit test files, project-relative, in name order. Playwright
+# files belong to test-scaffold.sh, when browser tests are first requested.
+# A file a test runner finds by its name (rules.test.ts) is stored with .tmpl after it,
 # so the Jest or Vitest of a project that holds the framework does not run the scaffold's
 # tests as its own; the copy drops the .tmpl.
-list_paths() { ( cd "$SRC" && find . -type f | sed 's|^\./||; s|\.tmpl$||' | sort ); }
+list_paths() {
+  ( cd "$SRC" && find . -type f | sed 's|^\./||; s|\.tmpl$||; /^playwright\.config\.ts$/d; /^tests\/integration\/boot\.spec\.ts$/d' | sort )
+}
 # stored <path> -- the file for a project path: the starter's, else the scaffold's.
 stored() {
   if [ -n "$ST" ] && [ -f "$ST/$1" ]; then printf '%s' "$ST/$1"

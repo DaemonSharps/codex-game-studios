@@ -31,7 +31,7 @@ Only a project with neither goes on below.
 
 ### Check for existing game concept
 Read the design artifact for the resolved tier (see **Tier awareness** above), by
-section: list its headings with `python scripts/codex/studio.py helper md-section.sh list <file>` and read only
+section: list its headings with `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh list <file>` and read only
 the ones you need with `md-section.sh extract <file> "<heading>"`:
 - **`standard` / `full`**: read `design/gdd/game-concept.md` if it exists —
   extract genre, scope, platform targets, art style, team size, and the engine

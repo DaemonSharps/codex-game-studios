@@ -5,14 +5,12 @@ description: "Proposes cuts and a polish list to finish the game from its brief 
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
-
-Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$cut`. Treat any text following the skill name as its arguments (expected form: `[no arguments]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 
 # Cut
 
@@ -33,7 +31,7 @@ the person, and nothing is committed.
 
 ## Phase 1: Read what exists
 
-Run `python scripts/codex/studio.py helper cut-read.sh` and keep its rows:
+Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper cut-read.sh` and keep its rows:
 
 | Rows | Use |
 |---|---|
@@ -98,12 +96,12 @@ Any other goal gets no date, asked or shown.
 - **Target:** ask in plain words named for the goal: when to release it (`sell`), when the Early
   Access launch is (`early_access`), when the pitch or demo is (`publisher`). Turn a month or
   "next spring" into a date and show it.
-- **Freeze:** run `python scripts/codex/studio.py helper cut-read.sh --target <date>`; its `proposed freeze` row is
+- **Freeze:** run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper cut-read.sh --target <date>`; its `proposed freeze` row is
   70% of the way from today to the target. Ask "Freeze on <date>?" Options: `Freeze then` /
   `Another date`. Say what it means: from then on no new features, only the polish list and
   fixes; recorded, and nothing holds you to it yet. `target_past`: ask the target again.
 - **A goal changed on the screen** ("I want to sell it") is written at once with
-  `python scripts/codex/studio.py helper config-set.sh project.goal <value>`, and its dates are asked. A guessed
+  `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper config-set.sh project.goal <value>`, and its dates are asked. A guessed
   goal left as it is is not written. No other `project.yaml` key is touched.
 
 ## Phase 4: The screen and the pick
@@ -128,7 +126,7 @@ freeze as Phase 3 says.
 
 ## Phase 5: Write and commit
 
-Run `python scripts/codex/studio.py helper cut-apply.sh` with `--brief <path>` for each `brief` row and:
+Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper cut-apply.sh` with `--brief <path>` for each `brief` row and:
 
 - `--cut <n> "<reason>"` for each picked item: it leaves Features for the end of Out of scope as
   `- [-] <item> · cut: <reason> (<date>)`, plus ` · was built` when it was `[x]`; its story's

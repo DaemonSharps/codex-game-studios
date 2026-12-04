@@ -87,9 +87,11 @@ okdate "$TODAY" || use "--today is a date, YYYY-MM-DD: $TODAY"
 
 ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || use "no such folder: $ROOT_ARG"
 cd "$ROOT" || exit 2
+. "$HERE/../hooks/yaml-helper.sh" 2>/dev/null || use "the shared YAML helper is missing"
+_yaml_helper_config_ready || use "the shared Python config reader is unavailable"
 BRIEF=design/game-brief.md
 [ -f "$BRIEF" ] || { printf 'brief\tnone\n'; exit 1; }
-yget() { [ -f "$2" ] && YG_PATH=$1 awk -f "$HERE/yaml-get.awk" "$2"; }
+yget() { [ -f "$2" ] && _yaml_helper_python_config get_yaml_key "$2" "$1"; }
 
 # ---- Which game: a one-shot whose brief is this one, or the project -----------------------------
 GAME=project; FOLDER=""; COPY=""

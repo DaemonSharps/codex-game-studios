@@ -27,8 +27,8 @@
 #                                      file is over the threshold
 # Output of sections: <line> TAB <heading line as written>
 #
-# Settings are read with yaml-get.awk, as the other helpers read project.yaml:
-# project.local.yaml, then project.yaml, then the default (on, 40 KB).
+# Settings are read with the shared raw YAML reader: project.local.yaml, then
+# project.yaml, then the default (on, 40 KB).
 # read_guard takes on or off, and true or false, YAML's other spelling of the
 # two; another value is passed over, and when no file sets a valid one the
 # guard row names it. The bar is file size, not lines, because token cost
@@ -37,7 +37,7 @@
 # Exit codes: 0 read (what it found is rows); 1 the root cannot be read;
 # 2 usage error. Reads only; never prompts.
 #
-# bash 3.2 and BWK awk safe, no Python.
+# bash 3.2 and BWK awk safe; the shared config reader supplies YAML parsing.
 
 set -u
 LC_ALL=C
@@ -94,10 +94,11 @@ if [ "$CMD" = sections ]; then
 fi
 
 # ------------------------------------------------------------------ check
+. "$HERE/../hooks/yaml-helper.sh" 2>/dev/null || { echo "read-guard: shared YAML helper is missing" >&2; exit 1; }
+_yaml_helper_config_ready || { echo "read-guard: shared Python config reader is unavailable" >&2; exit 1; }
 GUARD=on; GSRC=default; KB=40; KSRC=default
 # rg_get FILE KEY -- the value at KEY in FILE, or nothing.
-rg_get() { [ -f "$1" ] && YG_PATH="$2" awk -f "$HERE/yaml-get.awk" "$1"; }
-if [ -f "$HERE/yaml-get.awk" ]; then
+rg_get() { [ -f "$1" ] && _yaml_helper_python_config get_yaml_key "$1" "$2"; }
   _rgbad=""
   for _rgf in project.local.yaml project.yaml; do
     _rgv=$(rg_get "$_rgf" features.read_guard)
@@ -119,9 +120,6 @@ if [ -f "$HERE/yaml-get.awk" ]; then
     esac
     break
   done
-else
-  GSRC="default (yaml-get.awk missing)"; KSRC="$GSRC"
-fi
 LIMIT=$((KB * 1024))
 
 WATCHED=no

@@ -5,14 +5,12 @@ description: "Names the one next step: make a game, change it after play, grow i
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
-
-Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$next-step`. Treat any text following the skill name as its arguments (expected form: `[optional: what you just finished, e.g. 'finished design-review' or 'stuck on ADRs']`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys project.stage,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys project.stage,workflow`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Next Step — What Do I Do Next?
 
 This skill is read-only — it reports findings but writes no files.
@@ -36,6 +34,14 @@ Use the output of the resolve-config command in the invocation instructions.
 
 ---
 
+## Select the Route
+
+Use the already-resolved `workflow` value before loading phase guidance. At
+`minimal`, skip Steps 1 and 2, read session context in Step 3, then follow
+Step 4m. The minimal route does not use phase gates, so do not read the phase
+catalog or enumerate installed skill metadata on this path. At `standard` or
+`full`, continue to Step 1.
+
 ## Step 1: Read the Catalog
 
 Read `.codex/game-studios/docs/workflow-catalog.yaml`. This is the authoritative list of all
@@ -44,28 +50,12 @@ the artifact globs that indicate completion.
 
 ---
 
-## Step 1b: Find Skills Not in the Catalog
+## Additional Skills (only on request)
 
-After reading the catalog, list `$STUDIO_SKILLS/*/SKILL.md` to get the full list
-of installed skills. For each file, extract the `name:` field from its frontmatter.
-
-Compare against the `command:` values in the catalog. Any skill whose name does
-not appear as a catalog command is an **uncataloged skill** — still usable but not
-part of the phase-gated workflow.
-
-Collect these for the output in Step 7 — show them as a footer block:
-
-```
-### Also installed (not in workflow)
-- `$skill-name` — [description from SKILL.md frontmatter]
-- `$skill-name` — [description]
-```
-
-Only show this block if at least one uncataloged skill exists. Limit to the 10
-most relevant based on the project's stage (QA skills in production, team
-skills in production/polish, etc.).
-
----
+When the user explicitly asks which other Studio skills are installed, list
+their names and descriptions from `$STUDIO_SKILLS/*/SKILL.md`, then surface at
+most the 10 most relevant to the current project stage. Do not enumerate skill
+metadata during ordinary next-step routing.
 
 ## Step 2: Determine the Current Stage
 
@@ -130,12 +120,11 @@ For each step in the current stage (from the catalog):
 **Resolve these deterministically — one call, not a glob per step:**
 
 ```
-python scripts/codex/studio.py helper artifact-check.sh --phase [current-phase]
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh --phase [current-phase]
 ```
 
-Run it exactly as written, here and below: from the project root, with the
-relative path — no absolute path, no `cd`, no `2>&1`. This skill's permission
-grant matches that form; any other asks the user to approve it.
+Run the package launcher with an absolute package path and pass the game root
+with `--project`, as shown above.
 
 It evaluates every `glob`, `pattern`, `min_count` and `any_of` in the catalog
 against the working tree and reports one line per step. Map its statuses:
@@ -182,41 +171,43 @@ Label these differently — show what's been detected, then note it may be ongoi
 
 ## Step 4m: The Minimal Path (`workflow: minimal` only)
 
-At `minimal` the route is the catalog's `paths.minimal`, not a phase: engine →
-`design/game-brief.md` → stories → `$dev-story` ↔ `$story-done`. Resolve it in
-one call:
+At `minimal`, use the package's lightweight route: engine → `design/game-brief.md`
+→ stories → `$dev-story` ↔ `$story-done`. The helper reads `resources/workflow-paths.yaml`
+from the active package. Resolve the lightweight artifacts in one call:
 
 ```
-python scripts/codex/studio.py helper artifact-check.sh --path minimal
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh --path minimal
 ```
 
 Map the statuses exactly as in Step 4. `implement` and `story-done` are
-`NO_CHECK` by design — the story status lines below are their check. The next
-step is the first of these that applies:
+`NO_CHECK` by design — the story status lines below are their check.
 
-1. `engine-setup` not PRESENT → the main path first. Look for
-   `prototypes/*/index.html`:
-   - a match → a game is made. Not played yet → `→ Next up` is to play it
-     and ask for changes in plain words ("make the jump higher"). Once
-     played (its folder has a `feel-log.md` or a `REPORT.md`, or its brief
-     an `After play:` line or a line under `## Keep`) → `→ Next up` is to
-     grow it: `$prototype` and say grow it (its
-     verdict, then one question: keep iterating, or grow it into a real web
-     project), with `$setup-engine` under "Coming up after that" for an
-     engine instead
-   - When the person asks for a change to a made game, or says they love or
-     hate it, `→ Next up` is `$prototype` with their words, whatever else this
-     list finds: it makes a change with an accept-or-undo question and a
-     checkpoint, takes a love-it as a Keep line, and on hate it it offers fix
-     (recommended), pivot or kill. Never answer it with a change or a drop of
-     your own
-   - no match, and the code root holds fewer than 10 source files → no game
+Look for `prototypes/*/index.html` before deciding that the user needs a new
+concept. If the user asks to change a prototype, or says they love it or hate
+it, recommend `$prototype` with their words. It handles the change, Keep line,
+or fix/pivot/kill decision.
+
+If the standalone prototype is the current playable build and there are no
+active stories or grown game, follow the prototype route. Recommend playing
+it first when there is no play evidence. Use the user's account, concrete
+player observations in a `feel-log.md` or `REPORT.md`, or an observation in
+its brief under `After play:` or `## Keep`. A report marked `NOT ASSESSED`,
+an empty section or automated smoke results alone leave play unverified.
+After play, recommend `$prototype` with “grow it” for a Web
+project or an unset engine. With a different engine selected, recommend
+carrying the played prototype into that engine via `$setup-engine <engine>`.
+Use the story order below when the project already has active stories.
+
+For everything else, take the first applicable step:
+
+1. `engine-setup` not PRESENT and no stories exist → the main path first:
+   - code root holds fewer than 10 source files → no game
      yet: `→ Next up` is `$prototype` (make a game you can play),
      with `$setup-engine` under "Coming up after that" as the way to start
      on an engine instead. With design documents in `design/gdd/`, it is
      built from their concept doc, as in Step 5's **A design with nothing to play**
      (its first case)
-   - no match, and 10 or more source files → `$setup-engine`, as before
+   - code root holds 10 or more source files → `$setup-engine`, as before
 2. `game-brief` not PRESENT → `$reverse-document design [code root]` when the
    code root already holds the game (10 or more source files, the test Step 2
    uses for `production`): at `minimal` it writes `design/game-brief.md` from
@@ -224,8 +215,7 @@ step is the first of these that applies:
    path first: `→ Next up` is `$prototype` (say the game in one line; on Web it
    is playable, and writes the brief, on an engine it is a quick
    throwaway build), with `$brainstorm` under "Coming up after that" for
-   someone with no idea yet. With a prototype made, `$brainstorm` (at `minimal`
-   it writes the one-page brief), which on a built game would start a new idea.
+   someone with no idea yet. Follow the records in step 4 if stories already exist.
 3. `create-stories` not PRESENT:
    - **a grown game** (a `production/qa/evidence/grow-*/replay.args` file) → `→ Next up` is one feature a sitting:
      say the next feature in your own words to `$prototype` (the brief's first
@@ -240,7 +230,7 @@ step is the first of these that applies:
      say what to add next, in your own words, and `$create-stories` adds it to
      the brief's Features (with your yes) and makes its stories. `$cut` goes
      under "Coming up after that"
-4. Stories exist → run `python scripts/codex/studio.py helper story-status.sh`. Its output has one line per unfinished story, **already in
+4. Stories exist → run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper story-status.sh`. Its output has one line per unfinished story, **already in
    the route's order** — `IN_REVIEW`, then `IN_PROGRESS`, then `TODO` (a
    `Ready` or `Not Started` story) in build order — then `BLOCKED`, `OTHER`,
    `NO_STATUS` and the `COMPLETE` count:

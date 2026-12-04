@@ -92,6 +92,11 @@ sign-off records — the completion summary lists it, so it must exist.
 
 #### Godot 4 (`Engine: Godot`)
 
+The scaffold also plans `.codex/game-studios/scripts/godot-parse-check.gd`.
+It copies this narrow project helper only when missing, so parse-check
+verification can run after a clean clone without reading the installed plugin
+cache. It is not a game test runner and does not replace GdUnit4.
+
 **Do not write a runner script.** gdUnit4 ships its own command-line runner,
 `res://addons/gdUnit4/bin/GdUnitCmdTool.gd`. The command CI, `$smoke-check`
 and `commands.test` use is:
@@ -249,17 +254,24 @@ Test name: "<Project>.[System].[Scenario]"
 the web scaffold, and the Playwright config here must be that scaffold's file:
 
 ```bash
-python scripts/codex/studio.py helper test-scaffold.sh web --dry-run   # Phase 2: the plan
-python scripts/codex/studio.py helper test-scaffold.sh web             # after the approval
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper test-scaffold.sh web --dry-run   # Phase 2: the plan
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper test-scaffold.sh web             # after the approval
 ```
 
 It creates `tests/README.md`, `production/qa/evidence/.gitkeep`,
 `tests/unit/.gitkeep`, `tests/integration/.gitkeep`, `playwright.config.ts` (the
-scaffold's own), `.github/workflows/tests.yml` (Phase 4) and
-`tests/smoke/critical-paths.md` (Phase 5), and leaves every file that exists
-(`EXISTS`): after `$setup-engine web`, the Playwright config and the example
-tests are already there. Report each `NEEDS` row: no `package.json` means
+scaffold's own), `.codex/game-studios/scripts/page-shot.sh`,
+`.github/workflows/tests.yml` (Phase 4) and
+`tests/smoke/critical-paths.md` (Phase 5), and leaves every existing file in place
+(`EXISTS`). A fresh Web starter already has its Vitest examples. The Playwright
+boot example is installed here for an unchanged starter with no browser tests.
+For a custom game, plan a smoke test for its actual startup if the helper
+reports `NEEDS browser_tests`. `page-shot.sh` is copied into the game so a clean CI
+checkout needs no plugin-cache access. Report each `NEEDS` row: no `package.json` means
 `$setup-engine web` has not run; `npm_install` means `npm ci` has not.
+When a custom test command or missing lockfile produces a `SKIPPED` workflow
+row, report that CI setup is pending and follow the approved project-specific
+plan from Phase 2.
 
 The two test tools are kept apart. Vitest runs `tests/unit/**/*.test.ts` (the
 rules in `src/game/`, in Node, no browser); Playwright runs `tests/integration/`
@@ -269,7 +281,7 @@ against `dist-single/index.html`, opened from disk, with the browser
 ```bash
 npm test              # Vitest, then Playwright
 npm run smoke         # build:single, then the @boot test
-python scripts/codex/studio.py helper test-run.sh web   # both halves, each run and read apart
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper test-run.sh web   # both halves, each run and read apart
 ```
 
 Each half exits 0 when every test passed and non-zero when one failed. A half

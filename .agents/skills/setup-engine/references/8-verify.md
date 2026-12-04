@@ -34,7 +34,7 @@ often made here, and it is still easy to make **both** of them, writing
 `Forward+` and `Jolt` for a 2D browser game. Include Section 3's observed binary version in the summary, then verify the project files:
 
 ```bash
-python scripts/codex/studio.py helper project-coherence.sh --plugin-root "$STUDIO_SKILLS/../.."
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper project-coherence.sh --plugin-root "$STUDIO_SKILLS/../.."
 ```
 
 It compares `project.yaml` against the effective VERSION.md resolved from the plugin and project,

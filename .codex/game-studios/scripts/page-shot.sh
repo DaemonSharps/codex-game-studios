@@ -117,7 +117,8 @@ if [ "$WHICH" = 0 ]; then
   [ -f "$PAGE" ] || { echo "page-shot: no such page: $PAGE" >&2; exit 1; }
   mkdir -p "$(dirname "$OUT")" || { echo "page-shot: cannot make $(dirname "$OUT")" >&2; exit 1; }
 fi
-native() { if [ "$WIN" = 1 ]; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+# Keep Windows filenames in UTF-8 even though the byte-wise URL encoder uses the C locale.
+native() { if [ "$WIN" = 1 ]; then cygpath -w -C UTF8 "$1"; else printf '%s' "$1"; fi; }
 
 _la=""; [ -n "${LOCALAPPDATA:-}" ] && [ "$WIN" = 1 ] && _la=$(cygpath -u "$LOCALAPPDATA")
 find_shell() { # a headless shell: on the PATH, else the newest in Playwright's browsers folder
@@ -174,7 +175,7 @@ if [ "$FULL" = 1 ]; then printf 'render\tfull\n'; else printf 'render\tcheap\n';
 
 # The address: file:///C:/... on Windows, file:///home/... elsewhere, with spaces and the
 # other characters an address cannot hold percent-encoded.
-if [ "$WIN" = 1 ]; then _abs="/$(cygpath -m "$PAGE")"; else _abs="$(cd "$(dirname "$PAGE")" && pwd)/$(basename "$PAGE")"; fi
+if [ "$WIN" = 1 ]; then _abs="/$(cygpath -m -C UTF8 "$PAGE")"; else _abs="$(cd "$(dirname "$PAGE")" && pwd)/$(basename "$PAGE")"; fi
 URL="file://$(printf '%s' "$_abs" | awk '
   BEGIN { for (i = 0; i < 256; i++) ord[sprintf("%c", i)] = i }
   { s = ""; for (i = 1; i <= length($0); i++) { c = substr($0, i, 1)
@@ -210,9 +211,11 @@ TO=""; command -v timeout >/dev/null 2>&1 && TO="timeout $_to"
 # ("Aborted") out of the rows. TIME is the page time budget, or for the real-time retry the
 # real-time cap (Chrome's --timeout: the picture at load, or then if the page has not loaded).
 TIME="--virtual-time-budget=$WAIT"
+browser_locale=C
+[ "$WIN" = 1 ] && browser_locale=C.UTF-8
 shoot() {
   rm -f "$OUT"
-  ( $TO "$1" --headless=new --user-data-dir="$(native "$PROFILE")" --no-first-run \
+  ( LC_ALL="$browser_locale" $TO "$1" --headless=new --user-data-dir="$(native "$PROFILE")" --no-first-run \
       --no-default-browser-check --hide-scrollbars --enable-logging=stderr --v=0 $GL \
       $FA \
       --window-size="${SIZE%x*},${SIZE#*x}" $TIME \

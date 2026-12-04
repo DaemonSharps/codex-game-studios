@@ -189,7 +189,7 @@ $project-settings --local modes.automation=autonomous  → writes to project.loc
 
 ### Schema validation on read
 
-`python scripts/codex/studio.py resolve-config` reports invalid enumerated values and ineligible personal overrides in its notes. The settings editor checks known keys, value constraints and override permissions before applying a change. A personal configuration requires a base `project.yaml`.
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config` reports invalid enumerated values and ineligible personal overrides in its notes. The settings editor checks known keys, value constraints and override permissions before applying a change. A personal configuration requires a base `project.yaml`.
 
 ### Creation and error handling
 
@@ -761,7 +761,7 @@ workflow_overrides:
 
 ## modes.automation
 
-**Values** are `collaborative`, `guided` and `autonomous`. The default is `collaborative`. Read the mode and the effective category list with `python scripts/codex/studio.py resolve-config --keys automation,automation_always_ask` from the game root.
+**Values** are `collaborative`, `guided` and `autonomous`. The default is `collaborative`. Read the mode and the effective category list with `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys automation,automation_always_ask` from the game root.
 
 | Mode | Workflow behavior |
 | --- | --- |
@@ -1788,7 +1788,7 @@ No skill or hook validates code *against* these conventions — see the note abo
 
 ## features.session_state
 
-The settings parser recognizes `on` and `off` for existing configurations. Codex project hooks provide Git context and project checks. Skills manage workflow checkpoints in `production/session-state/active.md` and read the checkpoint when resuming. Use `python scripts/codex/studio.py helper session-state.sh show` to inspect it.
+The settings parser recognizes `on` and `off` for existing configurations. Codex project hooks provide Git context and project checks. Skills manage workflow checkpoints in `production/session-state/active.md` and read the checkpoint when resuming. Use `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper session-state.sh show` to inspect it.
 
 ## features.token_budget_warn_at
 
@@ -1798,7 +1798,7 @@ The settings parser recognizes `on` and `off` for existing configurations. Codex
 
 ## features.read_guard
 
-The read helper checks document size before a workflow reads an entire file under `design/`, `docs/architecture/` or `production/session-state/`. Run `python scripts/codex/studio.py helper read-guard.sh check <path>` and inspect its observations. For a large document, use `read-guard.sh sections <path>` to locate the relevant heading and read that section. The optional Codex hooks do not intercept file reads.
+The read helper checks document size before a workflow reads an entire file under `design/`, `docs/architecture/` or `production/session-state/`. Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper read-guard.sh check <path>` and inspect its observations. For a large document, use `read-guard.sh sections <path>` to locate the relevant heading and read that section. The optional Codex hooks do not intercept file reads.
 
 The default is `on`. The helper accepts `off`, `true` and `false` and applies an eligible local override first.
 

@@ -41,7 +41,7 @@ if [[ -n "$engine" ]]; then
     engine_pages+=("$page")
   done <<< "$listing"
 fi
-python scripts/codex/studio.py helper review-receipts.sh check "[latest-report]" docs/architecture/adr-*.md design/gdd/*.md docs/architecture/tr-registry.yaml docs/architecture/architecture.md "${engine_pages[@]}" project.yaml .codex/game-studios/docs/technical-preferences.md docs/consistency-failures.md "$STUDIO_SKILLS"/architecture-review/SKILL.md "$STUDIO_SKILLS"/architecture-review/references/*.md
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper review-receipts.sh check "[latest-report]" docs/architecture/adr-*.md design/gdd/*.md docs/architecture/tr-registry.yaml docs/architecture/architecture.md "${engine_pages[@]}" project.yaml .codex/game-studios/docs/technical-preferences.md docs/consistency-failures.md "$STUDIO_SKILLS"/architecture-review/SKILL.md "$STUDIO_SKILLS"/architecture-review/references/*.md
 ```
 
 Phase 8 stamps the same list into this run's report; keep the two identical,

@@ -70,7 +70,7 @@ by section: find the headings you need with `rg -n '^#' <file>` and read only th
 - **Entity registry**: If `design/registry/entities.yaml` exists, list the
   entries this system owns and the entries that reference it, each whole:
   ```
-  python scripts/codex/studio.py helper registry.sh slice design/gdd/[system-name].md
+  python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper registry.sh slice design/gdd/[system-name].md
   ```
   `referenced_by:` is a block list (the key and its paths are on separate
   lines), so a grep for the path finds the line but not the entry that owns

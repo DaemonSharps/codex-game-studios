@@ -27,7 +27,7 @@ headings.** For each GDD discovered in Phase 1, pass its path explicitly to the
 structure-check script:
 
 ```
-python scripts/codex/studio.py helper gdd-structure-check.sh [path-to-gdd]
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper gdd-structure-check.sh [path-to-gdd]
 ```
 
 **Pass paths one at a time; do not invoke it bare.** The no-argument form sweeps

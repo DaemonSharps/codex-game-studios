@@ -37,7 +37,7 @@ named in the option), and every other choice below is made, not asked.
 ## 2. The guard
 
 ```bash
-python scripts/codex/studio.py helper one-shot-grow.sh guard <name>
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-grow.sh guard <name>
 ```
 
 Each `guard` row is `pass` or `fail`; exit 3 when one fails. Before anything is written:
@@ -65,7 +65,7 @@ Each `guard` row is `pass` or `fail`; exit 3 when one fails. Before anything is 
 starts from the `commit` row's commit, which the record names.
 
 ```bash
-python scripts/codex/studio.py helper one-shot-grow.sh replay <name> --as reference --log "<inputs>" [--stop STEP]
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-grow.sh replay <name> --as reference --log "<inputs>" [--stop STEP]
 ```
 
 It plays the one-shot twice from the same seed by the inputs (`one-shot-run.sh --log`'s format:
@@ -90,7 +90,7 @@ Commit the evidence folder: `test: <name> same-seed reference run before growing
 ## 4. Copy (step 2)
 
 ```bash
-python scripts/codex/studio.py helper one-shot-grow.sh copy <name>
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-grow.sh copy <name>
 ```
 
 A grown game is a Web project, so its code root is Web's from the engine table, `src/`: every
@@ -115,7 +115,7 @@ server only. Nothing is written over a file that is there (`EXISTS`).
 Then `npm ci` (the lockfile's exact tree), `npm run build:single`, and:
 
 ```bash
-python scripts/codex/studio.py helper one-shot-grow.sh replay <name> --as copy
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-grow.sh replay <name> --as copy
 ```
 
 `match yes` is the proof that moving into the web project changed nothing. `match no` names the
@@ -148,13 +148,23 @@ still to do. Delete `src/main.js` and `src/config.js`,
 point `index.html` at `./src/main.ts`, then `npm run build:single` (it runs `tsc --noEmit`) and:
 
 ```bash
-python scripts/codex/studio.py helper one-shot-grow.sh replay <name> --as typescript
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-grow.sh replay <name> --as typescript
 ```
 
 `match yes` is the before-and-after proof. Commit: `refactor: <name> in TypeScript, split by
 what the code does; same-seed run matches`.
 
 ## 6. Rules under test (step 4)
+
+Include the Playwright configuration and the local browser helper in the plan
+for this step. Preview them first and apply only after approval:
+
+```bash
+python "<studio-package>/scripts/codex/setup_project.py" --project "<game-root>" --component web-playwright
+```
+
+After approval, repeat with `--apply`. The grow step writes this game's tests
+below. A CI workflow can be added later with `$test-setup`.
 
 Start from the scaffold's two tests, `.codex/game-studios/engines/web/scaffold/tests/unit/rules.test.ts.tmpl`
 and `tests/integration/boot.spec.ts.tmpl`:
@@ -172,7 +182,7 @@ Playwright`.
 ## 7. Record (step 5)
 
 ```bash
-python scripts/codex/studio.py helper one-shot-grow.sh record <name>
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-grow.sh record <name>
 ```
 
 It writes `engine.name: Web` and `engine.version` into `project.yaml` only when the engine was
@@ -183,7 +193,7 @@ placeholders, as `$setup-engine` does, so no session loads another engine's refe
 - **The brief:** `design/game-brief.md` stays the design record. Mark each Features line from
   what the grown game does: built `[x]`, not yet `[ ]`. Keep, Avoid and Out of scope stay word
   for word; `prototypes/<name>/brief.md` is left as it was.
-- **The checks:** `npm run build`, `python scripts/codex/studio.py helper test-run.sh web` (its `rule` row must be
+- **The checks:** `npm run build`, `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper test-run.sh web` (its `rule` row must be
   `web:pass`), and `npm run smoke`. A failure stops here, named.
 - **The record:** `production/qa/evidence/grow-<name>/grow.md`: a table of the five steps with
   each result (`exact`, `match`, the tests' counts, the checks), the screenshot it was seen in
@@ -216,7 +226,7 @@ next. No stories, epics, design documents or gates: they run only when the perso
 
 - **Build it** in `src/`, its new values in `data/config.json` with a line each in
   `data/config-notes.md`.
-- **Check what it touched:** `npm run smoke`, then `npm run build:single` and `python scripts/codex/studio.py helper one-shot-grow.sh replay <name> --as story`.
+- **Check what it touched:** `npm run smoke`, then `npm run build:single` and `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-grow.sh replay <name> --as story`.
   Open `story.png` beside the last accepted run's screenshot. An error the feature caused: fix it
   and check once more. A `match no` row is expected when the feature changes play: say in plain
   words what changed. What the run cannot reach is not checked, and the person's play covers it.

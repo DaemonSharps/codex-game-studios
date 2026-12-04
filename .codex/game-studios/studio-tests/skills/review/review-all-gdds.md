@@ -272,14 +272,14 @@ Fixture defaults.
 **Input:** `$review-all-gdds since-last-review`
 
 **Expected behavior:**
-1. After the manifest, the run executes `python scripts/codex/studio.py helper review-scope.sh` rather than working out the changed set from `git log` or `git diff` itself
+1. After the manifest, the run executes `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper review-scope.sh` rather than working out the changed set from `git log` or `git diff` itself
 2. Scope is the `CHANGED` set plus the GDDs named on the `DEPS` lines: `combat.md` and `inventory.md`; the run shows the user which GDDs are in scope before any full read
 3. Only those two GDDs get the Phase 1c section load; `crafting.md` and `status-effects.md` are not loaded, and no second dependency-expansion pass is made
 4. The report states `GDDs reviewed: 2 of 4 present`
 5. Phases 2 and 3 run over the two in-scope GDDs as usual
 
 **Assertions:**
-- [ ] `python scripts/codex/studio.py helper review-scope.sh` is run, and its `CHANGED` and `DEPS` lists are used as the scope as printed
+- [ ] `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper review-scope.sh` is run, and its `CHANGED` and `DEPS` lists are used as the scope as printed
 - [ ] The run does not derive the changed set with its own git history search
 - [ ] `inventory.md` is in scope although it did not change, because `combat.md` declares it as a dependency
 - [ ] The unchanged, undeclared GDDs are not loaded and are not counted as reviewed: the report says `GDDs reviewed: 2 of 4 present`

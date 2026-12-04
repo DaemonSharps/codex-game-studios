@@ -2,7 +2,7 @@
 
 [Home](README.md) · [Русский](../RU/hooks.md)
 
-The `.codex/hooks.json` file defines three project hooks. When installing through the marketplace, add them with `--with-hooks`. Use `/hooks` in Codex to review the handlers and trust the ones you want to run. Codex settings govern command execution and access. [Installation and setup](installation.md) · [Codex hooks documentation](https://learn.chatgpt.com/docs/hooks)
+The `.codex/hooks.json` file defines three project hooks. Request them through `$game-studios-setup --with-hooks`, review the planned files and approve setup. Open `/hooks` in Codex to review and trust the handlers you want to run. Repeat the trust review after changes to the hook definitions. Codex settings govern command execution and access. [Installation and setup](installation.md) · [Codex hooks documentation](https://learn.chatgpt.com/docs/hooks)
 
 The handlers run locally. They require Git and Python. On Windows, `commandWindows` uses the repository root returned by Git and runs `python`. On other platforms, `command` invokes `python3`.
 
@@ -22,4 +22,6 @@ Run the unit tests from the root of a project with the hooks installed:
 python scripts/codex/hooks.py --self-test
 ```
 
-The tests cover Git status reads, selected destructive commands, pass-through of echoed text and repeated flags, patch path detection, and JSON handling for all three events. Verify execution in a specific Codex workflow separately.
+The tests cover Git status reads, selected destructive commands, pass-through of echoed text and repeated flags, patch path detection, and JSON handling for all three events. Package validation also checks that the Windows and Unix hook definitions point to the matching handlers.
+
+In a disposable Git project, start a trusted Codex chat and check the branch summary. Run a read-only shell command and apply a test patch to a temporary skill to check event delivery. Record the platform and what the client reports.

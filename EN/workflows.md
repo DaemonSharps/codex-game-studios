@@ -75,14 +75,14 @@ Draft approval, implementation, commits, publication, and release are separate d
 
 Shared settings live in `project.yaml`, with personal overrides in `project.local.yaml`. `modes.rigor` sets the amount of process. The engine determines the source and test roots. [Engine table](../.codex/game-studios/engines/engines.tsv) · [Configuration precedence and defaults](../.codex/game-studios/docs/config-resolution.md)
 
-From the game root, inspect the settings and project state:
+Use the [active package](../resources/package-context.md) and the game root to inspect settings and project state.
 
 ```sh
-python scripts/codex/studio.py resolve-config --keys engine,review_mode,workflow
-python scripts/codex/studio.py helper project-state.sh
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys engine,review_mode,workflow
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper project-state.sh
 ```
 
-The helpers require Python 3.11 or newer and Bash. Use `python3` if that is your executable name. On Windows, the launcher uses Git Bash. If Bash is unavailable, read `project.yaml` and `project.local.yaml` in configuration order and report which helper checks could not run. Browser checks require a running game and an available browser. [Codex hooks](hooks.md)
+Configuration resolution uses Python 3.11 or newer. Shell helpers use Bash, including Git Bash on Windows. Report any shell check you could not run. Browser checks require a running game and an available browser. [Codex hooks](hooks.md)
 
 ## Maintain the plugin
 

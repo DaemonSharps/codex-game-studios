@@ -53,7 +53,7 @@ if [[ -n "$engine" ]]; then
     engine_pages+=("$page")
   done <<< "$listing"
 fi
-python scripts/codex/studio.py helper review-receipts.sh hash docs/architecture/adr-*.md design/gdd/*.md docs/architecture/tr-registry.yaml docs/architecture/architecture.md "${engine_pages[@]}" project.yaml .codex/game-studios/docs/technical-preferences.md docs/consistency-failures.md "$STUDIO_SKILLS"/architecture-review/SKILL.md "$STUDIO_SKILLS"/architecture-review/references/*.md
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper review-receipts.sh hash docs/architecture/adr-*.md design/gdd/*.md docs/architecture/tr-registry.yaml docs/architecture/architecture.md "${engine_pages[@]}" project.yaml .codex/game-studios/docs/technical-preferences.md docs/consistency-failures.md "$STUDIO_SKILLS"/architecture-review/SKILL.md "$STUDIO_SKILLS"/architecture-review/references/*.md
 ```
 
 It is the same list as Phase 1a's check, with `[engine]` filled in the same way.
@@ -145,7 +145,7 @@ and keep every entry already in it. Then:
 - **Never** renumber or delete existing entries
 - Update the `last_updated` and `version` fields at the top
 
-After writing, run `python scripts/codex/studio.py helper registry.sh validate` and fix every row
+After writing, run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper registry.sh validate` and fix every row
 about an entry this write added or changed (a DUPLICATE, STATUS or LAYOUT row,
 or a PATH_MISSING row for a path it named) before you go on; name rows about
 other entries to the user rather than fixing them unasked. If the script is

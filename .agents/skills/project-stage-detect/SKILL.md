@@ -5,12 +5,12 @@ description: "Analyze project state, detect stage, identify gaps, recommend next
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$project-stage-detect`. Treat any text following the skill name as its arguments (expected form: `[optional: role filter like 'programmer' or 'designer']`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys workflow,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys workflow,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 # Project Stage Detection
 
 This skill scans your project to determine its current development stage, completeness
@@ -48,7 +48,7 @@ not flagged.
 catalogued artifact in one call:**
 
 ```
-python scripts/codex/studio.py helper artifact-check.sh
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh
 ```
 
 Run it exactly as written — from the project root, relative path, no

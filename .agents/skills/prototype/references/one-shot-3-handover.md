@@ -24,6 +24,7 @@ How to play: <controls>
 Open: prototypes/<name>/index.html
 Tune: say "let me tune it" for live sliders
 Small check: passed <rows> · failed <rows> · not assessed <rows> (why)
+Independent evidence check: <result or NOT ASSESSED with reason>
 Brief checklist: <passed> of <items> pass
   fail <id> <the item's first words>: missing | broken
   not assessed <id> <the item's first words>: <why>

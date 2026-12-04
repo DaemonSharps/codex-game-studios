@@ -69,14 +69,14 @@ python "<plugin>/scripts/codex/engine_reference.py" --project "<game>" godot mod
 
 Общие настройки находятся в `project.yaml`, личные переопределения — в `project.local.yaml`. Параметр `modes.rigor` задаёт объём процесса. Движок определяет корни кода и тестов. [Таблица движков](../.codex/game-studios/engines/engines.tsv) · [Приоритет настроек и значения по умолчанию](../.codex/game-studios/docs/config-resolution.md)
 
-Из корня игры можно проверить настройки и состояние проекта:
+Для проверки настроек и состояния игры укажите путь к [активному пакету](../resources/package-context.md) и корень игры.
 
 ```sh
-python scripts/codex/studio.py resolve-config --keys engine,review_mode,workflow
-python scripts/codex/studio.py helper project-state.sh
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys engine,review_mode,workflow
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper project-state.sh
 ```
 
-Для скриптов нужны Python 3.11 или новее и Bash. Если интерпретатор называется `python3`, замените `python` в команде. На Windows скрипт использует Git Bash. При недоступном Bash прочитайте `project.yaml` и `project.local.yaml` по правилам приоритета настроек и укажите, какие проверки скриптом остались непроведёнными. Браузерные проверки требуют запущенной игры и доступного браузера. [Хуки Codex](hooks.md)
+Для чтения настроек нужен Python 3.11 или новее. Для скриптов оболочки нужен Bash, а в Windows — Git Bash. Укажите, какие проверки скриптом не удалось запустить. Браузерные проверки требуют запущенной игры и доступного браузера. [Хуки Codex](hooks.md)
 
 ## Сопровождение плагина
 

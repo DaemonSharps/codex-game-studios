@@ -13,7 +13,7 @@ codex plugin marketplace add DaemonSharps/codex-game-studios
 codex plugin add codex-game-studios@codex-game-studios
 ```
 
-Open the game's root folder in Codex and invoke `$game-studios-setup`. Review the file list and ask Codex to apply the setup. Then open a new chat in the same folder and invoke `$next-step`. [Installation and game setup](installation.md)
+Open the game's root folder in Codex. Use `$prototype` for a browser game, `$start` to configure an engine, or `$next-step` to continue an existing game. [Installation and game setup](installation.md)
 
 ## Use a local clone as a template
 

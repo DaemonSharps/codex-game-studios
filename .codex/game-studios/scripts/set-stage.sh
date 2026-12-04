@@ -127,7 +127,7 @@ else
   STAGE="$STAGE" STATUS="$Y_STATUS" awk '
     # opens(s, n): when line s (at indent n, its leading spaces removed) opens
     # a block scalar (a value of | or >, with any indicators), the indent its
-    # text must exceed; else -1. Its text is never a key, as in yaml-get.awk.
+    # text must exceed; else -1. Its text is never a key to the shared reader.
     function opens(s, n,    r, p, v) {
       r = s
       if (r == "-" || substr(r, 1, 2) == "- ") {

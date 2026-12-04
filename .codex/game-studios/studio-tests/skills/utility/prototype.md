@@ -342,7 +342,7 @@ Fixture defaults.
    Change something; nothing is written before the answer
 4. After Build it: `design/game-brief.md` is written from the brief template, with
    the typed words and the answers under `## In your words`, every Features item
-   `[ ]` and Keep empty; `python scripts/codex/studio.py helper one-shot-new.sh` makes the folder
+   `[ ]` and Keep empty; `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-new.sh` makes the folder
 5. This session builds the game and reports the actual reasoning effort if known.
 6. Before the handover the small check has run: `evidence/self-check.tsv`,
    `evidence/play.png` and `evidence/figures.png` exist, and no `bot.js` is written
@@ -374,7 +374,7 @@ Fixture defaults.
 **Input:** `$prototype a lighthouse keeper relighting beacons in a storm`, then Build it
 
 **Expected behavior:**
-1. Before handover the skill runs `python scripts/codex/studio.py helper one-shot-check.sh prototypes/<name>
+1. Before handover the skill runs `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-check.sh prototypes/<name>
    --keys "<inputs>"` (what leaves the title, then a few seconds of the game's own keys) and
    writes no `bot.js`
 2. The `stuck` row fails; the skill fixes the screen in its one fix round and runs the check

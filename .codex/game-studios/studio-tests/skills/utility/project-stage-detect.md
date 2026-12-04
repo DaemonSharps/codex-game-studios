@@ -78,7 +78,7 @@ Fixture defaults.
 **Input:** `$project-stage-detect`
 
 **Expected behavior:**
-1. Skill runs `python scripts/codex/studio.py helper artifact-check.sh` before hand-scanning
+1. Skill runs `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh` before hand-scanning
 2. Skill reads the configured stage `Production` from `project.yaml`
 3. Skill still runs the heuristics; 24 source files (10+) indicate Production
 4. Report states the configured and observed stages agree; Stage Confidence is PASS

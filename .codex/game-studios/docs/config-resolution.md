@@ -3,7 +3,7 @@
 From the game root, request the keys the skill needs.
 
 ```sh
-python scripts/codex/studio.py resolve-config --keys engine,project.stage,workflow
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys engine,project.stage,workflow
 ```
 
 Pass a system name when the workflow calls for system overrides. Use the resulting values and their sources throughout the decision. After changing a setting, run the helper again. If it is unavailable, read the files in the precedence order below.

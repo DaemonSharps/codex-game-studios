@@ -4,7 +4,7 @@
 
 ## Implemented events
 
-[Реализованные события](../RU/hooks.md#реализованные-события) · [Implemented events](../EN/hooks.md#implemented-events)
+[События](../RU/hooks.md#события) · [Events](../EN/hooks.md#events)
 
 ## Verification
 

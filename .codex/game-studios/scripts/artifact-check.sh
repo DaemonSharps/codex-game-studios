@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# artifact-check.sh — evaluate every workflow-catalog step's artifact spec
+# artifact-check.sh — evaluate every selected workflow step's artifact spec
 # against what is actually on disk.
 #
 # Replaces the "Use Glob and Read to verify files exist and have meaningful
@@ -17,9 +17,8 @@
 # Usage: bash .codex/game-studios/scripts/artifact-check.sh [--phase <id> | --path <id>] [project-root]
 #   --phase <id>  restrict output to one phase (concept, systems-design, ...)
 #   --path <id>   report one tier path instead of the phase ladder (`minimal`).
-#                 Paths live under the catalog's top-level `paths:` key with the
-#                 same step schema. Without --path they are never reported, so
-#                 the ladder's consumers see exactly what they saw before paths.
+#                 The lightweight route has its own catalog with the same step schema.
+#                 This mode opens only that catalog.
 #   project-root  defaults to the repo root; an explicit path is taken as-is
 #                 (used by the test suite against fixtures).
 #
@@ -83,7 +82,11 @@ else
   ROOT="$(pwd -W 2>/dev/null || pwd)"
 fi
 
-CATALOG="$DOCS/workflow-catalog.yaml"
+if [ -n "$PATH_FILTER" ]; then
+  CATALOG="${STUDIO_PACKAGE_ROOT:-$DOCS/../../..}/resources/workflow-paths.yaml"
+else
+  CATALOG="$DOCS/workflow-catalog.yaml"
+fi
 if [ ! -f "$CATALOG" ]; then
   echo "artifact-check: catalog not found at $CATALOG" >&2
   exit 1

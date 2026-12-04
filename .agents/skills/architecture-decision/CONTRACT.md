@@ -18,7 +18,7 @@ nothing is indistinguishable from a check that passed.
 | `$setup-engine reference <engine> modules/[domain].md` | Domain-specific API reference (read if exists for the decision's domain) | Yes |
 | `$setup-engine reference <engine> breaking-changes.md` | Post-cutoff breaking changes in the relevant domain | Yes |
 | `$setup-engine reference <engine> deprecated-apis.md` | APIs that must not be referenced in the new ADR | Yes |
-| `docs/registry/architecture.yaml` | All existing architectural stances (state ownership, interface contracts, forbidden patterns, performance budgets) — checked for conflicts before the design begins | Yes |
+| `docs/registry/architecture.yaml` | Existing architectural stances, checked before the design begins. A fresh project creates the empty registry at first use with approval. | Yes |
 | `docs/architecture/` (existing ADRs) | Scanned to determine the next sequential ADR number | Yes |
 | `design/gdd/[system].md` (GDDs relevant to the decision) | Specific rules, formulas, performance constraints, or integration points that motivate the decision | Yes |
 | `project.yaml` | `engine.name` — derives the primary specialist (`<engine>-specialist`) to spawn for validation (Step 5.5) | Yes |

@@ -5,11 +5,15 @@ description: "Guides a first-time user through onboarding and picks the right wo
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$start`. Treat any text following the skill name as its arguments (expected form: `[no arguments]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 # Guided Onboarding
+
+Run `$start` directly in the game root: it reads state through the installed
+package helpers and initializes project settings only after the user approves.
+`$game-studios-setup` is optional and is not a prerequisite.
 
 The entry point for a new user. It assumes no game idea, no engine and no experience: it reads
 the project, asks where the user is starting from, shows what it assumes about the project, and
@@ -33,7 +37,8 @@ question is the last thing in the reply: no path, note or advice after it. A ski
 question is not an answer: ask again in plain text.
 
 The questions in Phases 2, 4 and 5 shape the project, so they are asked in every automation mode.
-The engine is not one of them: `$setup-engine` chooses it. Phase 6's last question follows a
+When this route starts with engine setup, confirm the engine in Phase 3 before offering to save settings.
+Phase 6's last question follows a
 `modes.automation` already in `project.yaml`, per `.codex/game-studios/docs/automation-modes.md`; with none
 set, ask it.
 
@@ -49,7 +54,7 @@ skill runs itself, when the person already asked for a build.
 **A game brought.** When that message brings a game the person already has (a path to an
 `.html` file or a folder, or "bring in my game"), do the same with `$prototype --from <path>`.
 
-Run `python scripts/codex/studio.py helper project-state.sh` and keep its rows. Do not show them yet; they check
+Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper project-state.sh` and keep its rows. Do not show them yet; they check
 the user's answer in Phase 2.
 
 | Row | Use |
@@ -142,6 +147,12 @@ Name the immediate next step only. The full path waits for Phase 6, after the ri
   Otherwise: `$setup-engine` when no engine is set and there is no more than a concept; else
   `$project-stage-detect`.
 
+**Engine setup is next and no engine is configured.** Confirm the engine named by the user or ask
+which engine to use (Web, Godot, Unity or Unreal) before Phase 4. Offer to decide later. Record the
+choice for this run and show `$setup-engine <engine>` as the next step. `$start` never writes the
+engine setting or scaffolds that engine. If the person defers the choice on this route, skip the
+settings writes in Phases 4 and 5 and go straight to Phase 7 with `$setup-engine` for the decision.
+
 Then, except on route A, say: "I'll lay out the full path in a moment."
 
 ## Phase 4: Show what you assume, then save it
@@ -202,6 +213,7 @@ What I'll set up
           full: studio mode; standard plus validation builds; evidence everywhere
   Goal:   [value]  ([why, in the user's words] | guessed | already set)
           jam, learn, hobby, portfolio, sell, early_access, publisher, mobile or other
+  Next:   [next skill, including the chosen engine when setup is next]
   $project-settings changes any of these any time.
 ```
 
@@ -213,9 +225,9 @@ or later with `$project-settings`.
 - **Change something:** ask what to change, starting with a *guessed* goal, then show the card
   again with the new value and "you said" as its reason, and ask the save question again. A value
   changed here is saved even when it was already set.
-- **Save them:** run `python scripts/codex/studio.py helper set-stage.sh "[stage]"`, then
-  `python scripts/codex/studio.py helper config-set.sh modes.rigor [value]` and
-  `python scripts/codex/studio.py helper config-set.sh project.goal [value]`, each only when that key was not
+- **Save them:** run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper set-stage.sh "[stage]"`, then
+  `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper config-set.sh modes.rigor [value]` and
+  `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper config-set.sh project.goal [value]`, each only when that key was not
   already set or was changed on the card. Check the read-back rows match. Say: "Saved. Rigor
   `[value]` sets six other settings; `$project-settings` shows them and changes any of them."
 - **Don't save**, or anything other than an explicit yes: write nothing, keep the values for this
@@ -235,7 +247,7 @@ If `modes.automation` is already set, say "Automation is `[value]`" and go on. O
   most tokens.
 
 Mapping: `Guided` → `guided`, `Collaborative` → `collaborative`, `Autonomous` → `autonomous`. The
-pick is the consent to write it: run `python scripts/codex/studio.py helper config-set.sh modes.automation [value]`,
+pick is the consent to write it: run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper config-set.sh modes.automation [value]`,
 unless the Phase 4 save was declined (then say it was not saved).
 
 ## Phase 6: Show the path
@@ -312,6 +324,8 @@ even after a yes. If
 they picked something else, name the skill for that instead, the same way. On route A the line
 is "Type `$prototype` to begin." and `$prototype` reads the person's answers from this
 conversation; after `Browser sketch first` it is "Type `$prototype --path html` to begin."
+When engine setup and the engine were chosen in Phase 3, use the selected
+`$setup-engine <engine>` invocation.
 
 Verdict: **COMPLETE**, the user is oriented and handed off. A game already asked for (Phase 1)
 gives no verdict: `$prototype` takes over. If the user stopped before Phase 7, say which settings

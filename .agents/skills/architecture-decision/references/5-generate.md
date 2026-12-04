@@ -254,7 +254,7 @@ Only proceed if the user selects yes. If yes: append new entries. Never modify e
 changing, set the old entry to `status: "superseded_by: ADR-[NNNN]"` and add the new entry. Keep the quotes:
 unquoted, the second colon makes the file invalid YAML.
 
-After writing, run `python scripts/codex/studio.py helper registry.sh validate` and fix every row about an entry this write added
+After writing, run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper registry.sh validate` and fix every row about an entry this write added
 or changed (a DUPLICATE, STATUS or LAYOUT row, an UNQUOTED row (quote the value it names), or a PATH_MISSING row for a path it named) before you go on; name
 rows about other entries to the user rather than fixing them unasked. If the script is missing or prints nothing,
 say the registry check did not run, then re-read the entries you wrote against the rules in the file's header.

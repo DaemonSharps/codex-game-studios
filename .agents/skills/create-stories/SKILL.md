@@ -5,14 +5,14 @@ description: "Breaks one epic into implementable stories with acceptance criteri
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$create-stories`. Treat any text following the skill name as its arguments (expected form: `[epic-slug | epic-path] [--review full|lean|solo]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,story_granularity,qa.level,system_overrides,engine_values,engine_row`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys review_mode,review_gate,automation,workflow,docs.density,story_granularity,qa.level,system_overrides,engine_values,engine_row`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Apply `--review` to override the resolved `review_mode`.
 
 **Engine and roots** come from the `engine_values` and `engine_row` lines, never from
@@ -152,12 +152,12 @@ Read no GDD, control manifest, TR registry or ADR at `minimal`. Go to Phase 3.
 1. **The epic:** `production/epics/[epic-slug]/EPIC.md` in full (its layer, GDD,
    governing ADRs, and the GDD Requirements table with TR-IDs).
 2. **The GDD:** its sections by heading, never the whole file:
-   `python scripts/codex/studio.py helper md-section.sh extract design/gdd/[file].md "Acceptance Criteria"`,
+   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh extract design/gdd/[file].md "Acceptance Criteria"`,
    and the same for `Formulas`, `Edge Cases` and `Detailed Design` (exit 3: try
    `Detailed Rules`, the design standard's name for the same section); at `full`
    the other required sections too (`list` shows the headings).
 3. **The control manifest:** the epic's layer only, and the version:
-   `python scripts/codex/studio.py helper md-section.sh extract docs/architecture/control-manifest.md "[Layer] Layer Rules"`,
+   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh extract docs/architecture/control-manifest.md "[Layer] Layer Rules"`,
    plus its `Manifest Version` line.
 4. **The TR registry:** this system's entries only: in
    `docs/architecture/tr-registry.yaml`, the lines matching `system: <slug>\s*$`,
@@ -166,7 +166,7 @@ Read no GDD, control manifest, TR registry or ADR at `minimal`. Go to Phase 3.
 5. **The ADRs**, every one the epic names (governing, or in its requirements table,
    Proposed ones included), in one call:
    ```
-   python scripts/codex/studio.py helper adr-status.sh ADR-0001 ADR-0003 ...
+   python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper adr-status.sh ADR-0001 ADR-0003 ...
    ```
    Each row gives the status, layer, `version` (the story's ADR Version stamp),
    `depends_on`, and missing sections. Then read only `Summary`, `Decision` (its

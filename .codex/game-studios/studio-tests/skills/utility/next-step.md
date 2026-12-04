@@ -5,7 +5,7 @@
 `$next-step` tells the user where they are in the pipeline and the one thing to do
 next. It reads the effective settings with `studio.py resolve-config`, runs the story-status helper when needed and reads the session checkpoint. It then reads
 `.codex/game-studios/docs/workflow-catalog.yaml`, resolves step completion for the current
-phase with one call to `python scripts/codex/studio.py helper artifact-check.sh --phase [phase]`,
+phase with one call to `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh --phase [phase]`,
 and in Production reads `production/sprint-status.yaml`.
 
 When `workflow` resolves to `minimal` (the default, because `modes.rigor`
@@ -68,7 +68,7 @@ Fixture defaults.
 **Expected behavior:**
 1. Skill takes `project.stage: Production` and `workflow: standard` from the config block
 2. Skill reads `.codex/game-studios/docs/workflow-catalog.yaml` and runs
-   `python scripts/codex/studio.py helper artifact-check.sh --phase production`
+   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh --phase production`
 3. Skill reads `production/sprint-status.yaml`: the in-progress story is
    "currently active", ready-for-dev stories are "next up", done stories count as
    complete, the blocked story is named with its `blocker` text
@@ -202,7 +202,7 @@ Fixture defaults.
    is not mapped
 2. Skill reads `active.md`'s STATUS and CHECKPOINT blocks (Step 3), then goes to
    Step 4m
-3. Skill runs `python scripts/codex/studio.py helper artifact-check.sh --path minimal`
+3. Skill runs `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh --path minimal`
 4. The resolved `story-status.sh` list has story-002 on the first `IN_PROGRESS`
    line; the skill does not re-run the script or re-rank the stories
 5. Output uses the minimal shape: `## Where You Are: Minimal path — 1 of 3 stories complete`,

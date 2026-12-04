@@ -5,12 +5,12 @@ description: "Closes a finished story: verifies each acceptance criterion, check
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$story-done`. Treat any text following the skill name as its arguments (expected form: `[story-file-path] [--review full|lean|solo]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation,automation_always_ask,workflow,qa.level,gate_level,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys review_mode,review_gate,automation,automation_always_ask,workflow,qa.level,gate_level,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Apply `--review` to override the resolved `review_mode`.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
@@ -54,14 +54,14 @@ pair removed, is the story path. With nothing typed:
 
 1. The checkpoint in `production/session-state/active.md`: its **Current task**
    line, when it names a story.
-2. Else the stories in progress: `python scripts/codex/studio.py helper story-facts.sh --all`, rows
+2. Else the stories in progress: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper story-facts.sh --all`, rows
    whose state is `IN_REVIEW` or `IN_PROGRESS`. Several: ask "Which story are we
    closing?" with one option per story.
 3. None: ask for the path. When `production/epics/` holds no story file at all,
    stop:
    "No stories found in `production/epics/` — run `$create-stories [epic-slug]` to make them (at `standard` and `full`, run `$create-epics` first if there is no epic yet)."
 
-**Its facts.** `python scripts/codex/studio.py helper story-facts.sh <story-path>` gives the status,
+**Its facts.** `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper story-facts.sh <story-path>` gives the status,
 type, layer, TR-IDs, ADRs, criteria count, test-evidence status and dependencies.
 Then read the story in full: the criteria text, the Test Evidence path, `## Files`,
 Out of Scope.
@@ -97,10 +97,10 @@ By the tier. Read every document by section, never whole.
   entry's text below (the anchor keeps `TR-combat-001` from matching
   `TR-combat-0010`; `\s*` takes a Windows line ending). Never use text quoted in the
   story; the GDD's Acceptance Criteria and Detailed Design
-  (`python scripts/codex/studio.py helper md-section.sh extract design/gdd/<file>.md "Acceptance Criteria"`,
+  (`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh extract design/gdd/<file>.md "Acceptance Criteria"`,
   then the same for `"Detailed Design"`; exit 3: try `"Detailed Rules"`, the design
   standard's name for the same section);
-  each ADR's status with `python scripts/codex/studio.py helper adr-status.sh <ADR ids>`, then its
+  each ADR's status with `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper adr-status.sh <ADR ids>`, then its
   Decision and Consequences sections.
 - **`standard`:** the same GDD sections; the ADR sections only for a critical ADR
   (`adr-status.sh`'s layer column reads Foundation, or has no layer).
@@ -174,7 +174,7 @@ in the notes. Name what is missing and where it goes. An evidence doc with no im
 beside it is not evidence: a described check is an assertion.
 
 **Is the evidence older than its code?** For a retained image, run
-`python scripts/codex/studio.py helper review-receipts.sh check production/qa/evidence/[story-slug]/stamp.txt`.
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper review-receipts.sh check production/qa/evidence/[story-slug]/stamp.txt`.
 Each `CHANGED:` or `GONE:` file: "[file] changed after the evidence was captured —
 re-capture it." `RECEIPT: NONE`: "no stamp — whether the evidence is older than the
 code cannot be told". Report these lines; they never change the verdict.
@@ -320,7 +320,7 @@ close.
 
 **On close:**
 
-1. `python scripts/codex/studio.py helper md-section.sh set-field <story> Status Complete`, then
+1. `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh set-field <story> Status Complete`, then
    `set-field <story> "Last Updated" <YYYY-MM-DD> --after Status`.
 2. Add at the end of the story, with a file edit, never a shell command (a shell
    write skips the project's write checks):
@@ -361,7 +361,7 @@ fix a failing criterion yourself: report it and ask what to do.
 ## Phase 8: Next story, checkpoint, close
 
 **The next story.** With no sprint plan in `production/sprints/` (always at
-`workflow: minimal`): Run `python scripts/codex/studio.py helper story-status.sh` after the close, so
+`workflow: minimal`): Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper story-status.sh` after the close, so
 this story's new status is in it. It prints the unfinished stories in route order;
 do not re-rank them. The first `In Review` story is next (the first `IN_REVIEW`
 line), else the first `In Progress` one, else the first `Ready` or `Not Started`
@@ -389,7 +389,7 @@ all, not even as an option: it is not on that path. With no sprint plan at
 With a sprint plan: read `references/sprint-next.md`.
 
 **The checkpoint**, on every verdict, closed or not. Pipe the block to
-`python scripts/codex/studio.py helper session-state.sh checkpoint`, which replaces the old block:
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper session-state.sh checkpoint`, which replaces the old block:
 
 ```
 **Updated:** [date]

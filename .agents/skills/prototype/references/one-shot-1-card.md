@@ -238,5 +238,5 @@ Ask with the question tool: "Build this?" Options: Build it / Change something.
 2. **Write the brief** to `design/game-brief.md` as shown, Keep empty. A brief that lives in
    `prototypes/<name>/brief.md` alone (section 1) is written there after `one-shot-new.sh` made
    the folder (One-shot 2, section 1), never before: the script refuses a folder already there.
-3. **Reference images:** For a user-supplied local file, run `python scripts/codex/studio.py helper references-save.sh --file "<path>"`, repeating `--file` for more images. For each saved or retained file, record its name and what it informs in the adjacent `notes.md`. A chat-only image can inform the brief from the visible attachment. To keep a copy, ask for a file path or a copy in `references/`. Continue the build with the available references.
+3. **Reference images:** For a user-supplied local file, run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper references-save.sh --file "<path>"`, repeating `--file` for more images. For each saved or retained file, record its name and what it informs in the adjacent `notes.md`. A chat-only image can inform the brief from the visible attachment. To keep a copy, ask for a file path or a copy in `references/`. Continue the build with the available references.
 4. Go on to One-shot 2.

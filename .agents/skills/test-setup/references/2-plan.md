@@ -7,6 +7,12 @@
 
 Based on the engine detected and the existing state, present a plan:
 
+For Web, run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper test-scaffold.sh web --dry-run` first. Use its actual `WOULD_CREATE`, `EXISTS`, `SKIPPED` and `NEEDS` rows to name the files and any separately planned changes.
+If the generated Web workflow is skipped because the lockfile or test commands
+are custom or missing, keep any existing workflow. Review which command runs
+Vitest and which runs Playwright. Present a project-specific CI plan that
+runs both from locked dependencies before creating or editing a workflow.
+
 ```
 ## Test Setup Plan — [Engine]
 
@@ -38,9 +44,7 @@ Estimated time: ~5 minutes to create all files.
 Ask: "May I create these files? I will not overwrite any test files that
 already exist at these paths."
 
-**At `collaborative` and `guided`** — do not proceed without approval. These are
-**new** files, and `automation-modes.md:81` gates new-file writes in `guided` too,
-so the answer is the same in both modes. **At `autonomous`** — create them and log
-the decision; do not block.
+Apply the approved file plan after an explicit yes. This is the setup
+approval named in `SKILL.md` and applies in every automation mode.
 
 ---

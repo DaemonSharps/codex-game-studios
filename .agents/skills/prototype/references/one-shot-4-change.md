@@ -68,7 +68,7 @@ as `one-shot-2-build.md` section 1 says.
   new choice (a threat that escalates, a chase, a new hazard or tool), then move numbers. Numbers
   alone do not answer this note.
 - **Values from the tweak panel:** a pasted block that starts `Tuned in the panel: <name>` is a
-  change to that game. Run `python scripts/codex/studio.py helper one-shot-tune.sh prototypes/<name>` with each of
+  change to that game. Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-tune.sh prototypes/<name>` with each of
   its lines as an argument in quotes, and `--why "<their words>"` when they said why. It writes
   each value into `config.js` with its feel-log line, and its rows name what it left alone:
   `moved` (config.js changed since they tuned: ask which to keep), `out_of_range`, `unknown`, and
@@ -76,7 +76,7 @@ as `one-shot-2-build.md` section 1 says.
   pinned Keep value moves its pin too, as their hand edit does: say so. Asked to keep their
   tuning with no block, say: "Press ` in the game, then Save, and paste what it copies here."
 - **The tweak panel on request:** when they ask to tune it themselves ("let me tune it", sliders),
-  and the game has no `tune.js`, run `python scripts/codex/studio.py helper one-shot-new.sh <name> --add tune.js`
+  and the game has no `tune.js`, run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-new.sh <name> --add tune.js`
   and wire it as its opening comment says. Then tell them: "Press ` in the game for live sliders;
   Save copies the values: paste them here to keep them."
 
@@ -106,14 +106,14 @@ lines the same way, with or without a change.
 A light check of what the change touched. The first build ran the small check; a change does not
 run it again. N is the iteration number section 8 counts.
 
-1. **Keep:** `python scripts/codex/studio.py helper one-shot-check.sh prototypes/<name> --keep` reads the brief's
+1. **Keep:** `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-check.sh prototypes/<name> --keep` reads the brief's
    pins against `config.js`, with no run. Its rows:
    - **`changed` or `gone`:** the change moved or removed a value a Keep line pins. Put it back, or
      ask as in section 4.
    - **`unpinned`:** read the change against that line yourself, and say that you did.
    - **`unreadable`:** a pin the script could not read: write it again as `<key> <value>`.
    - **`not_assessed keep`:** the Keep list was not checked; say why, from the row.
-2. **Play it once, always:** `python scripts/codex/studio.py helper one-shot-run.sh prototypes/<name>
+2. **Play it once, always:** `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-run.sh prototypes/<name>
    prototypes/<name>/evidence/iteration-<N>-play.png --log "<inputs>"`, the inputs a few seconds
    that leave the title and use what the change touched. Errors are any `crash`, `error`,
    `nonfinite` or `console` row, or `uncaught` above 0. An error the change caused: fix it and
@@ -137,7 +137,7 @@ run it again. N is the iteration number section 8 counts.
 
 **A game brought in by the door** (`evidence/door.md`) has no check hook. Step
 1's `not_assessed keep` row for no `config.js`: read the change against each Keep line yourself,
-and say that you did. Step 2 is `python scripts/codex/studio.py helper door-in.sh --shots <name> --check`: the
+and say that you did. Step 2 is `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper door-in.sh --shots <name> --check`: the
 door's four runs again, with `evidence/baseline/inputs.txt`. Errors are its `errors` rows above
 0, and a `not_assessed` row is "not checked: <why>". Each `differs` row is a screen that is no
 longer as it came in: look at it, since a change can move it on purpose. Step 3's shots are `one-shot-run.sh prototypes/<name>
@@ -181,7 +181,7 @@ Going back is a checkpoint too.
 
 ## Share it
 
-Asked to share or export the game, run `python scripts/codex/studio.py helper one-shot-share.sh prototypes/<name>`.
+Asked to share or export the game, run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-share.sh prototypes/<name>`.
 It makes `prototypes/<name>/dist/`, the game as a player gets it: the tweak panel (`tune.js`) and
 the working files (the brief, the feel log, the report, `evidence/`) are left out, and
 the page's `tune.js` tag is taken out.

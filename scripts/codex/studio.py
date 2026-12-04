@@ -12,10 +12,10 @@ import subprocess
 import sys
 
 
-ROOT = Path(__file__).resolve().parents[2]
+LAUNCHER = Path("scripts/codex/studio.py")
+LAUNCHER_ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = Path(".codex/game-studios")
 PLUGIN_NAME = "codex-game-studios"
-FIRST_SHARED_VERSION = (0, 2, 1)
 YAML_HELPER = Path("hooks/yaml-helper.sh")
 YAML_LOOKUPS = {
     "resolve_config",
@@ -50,29 +50,29 @@ def find_bash() -> str:
     raise RuntimeError("Install Git for Windows with Git Bash and put git.exe on PATH.")
 
 
-def runtime_root() -> Path:
-    if (ROOT / RUNTIME / YAML_HELPER).is_file():
-        try:
-            manifest = json.loads((ROOT / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            manifest = {}
-        if isinstance(manifest, dict) and manifest.get("name") == PLUGIN_NAME:
-            return (ROOT / RUNTIME).resolve()
-    profile = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-    cache = profile / "plugins" / "cache" / PLUGIN_NAME / PLUGIN_NAME
-    versions = []
-    if cache.is_dir():
-        for package in cache.iterdir():
-            match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", package.name)
-            if not match:
-                continue
-            version = tuple(map(int, match.groups()))
-            runtime = package / RUNTIME
-            if version >= FIRST_SHARED_VERSION and (runtime / YAML_HELPER).is_file():
-                versions.append((version, runtime))
-    if not versions:
-        raise RuntimeError("Install Codex Game Studios 0.2.1 or later in this Codex profile.")
-    return max(versions, key=lambda entry: entry[0])[1].resolve()
+def is_studio_package(path: Path) -> bool:
+    try:
+        manifest = json.loads((path / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return (
+        isinstance(manifest, dict)
+        and manifest.get("name") == PLUGIN_NAME
+        and (path / RUNTIME / YAML_HELPER).is_file()
+        and (path / LAUNCHER).is_file()
+    )
+
+
+def select_package(explicit: Path | None) -> Path:
+    if explicit is None and is_studio_package(LAUNCHER_ROOT):
+        return LAUNCHER_ROOT
+    configured = explicit or os.environ.get("STUDIO_PACKAGE_ROOT")
+    if configured:
+        selected = Path(configured).expanduser().resolve()
+        if is_studio_package(selected):
+            return selected
+        raise RuntimeError(f"Game Studios package not found at {selected}. Choose an installed package with --package.")
+    raise RuntimeError("Choose a Game Studios package with --package or run the launcher from the installed package.")
 
 
 def resource_path(runtime: Path, relative: Path) -> Path:
@@ -84,16 +84,23 @@ def resource_path(runtime: Path, relative: Path) -> Path:
     return path
 
 
-def run_script(runtime: Path, relative: Path, arguments: list[str]) -> int:
-    script = resource_path(runtime, relative)
+def run_script(project: Path, package: Path, relative: Path, arguments: list[str]) -> int:
+    script = resource_path((package / RUNTIME).resolve(), relative)
     if not script.is_file():
         raise RuntimeError(f"Expected a studio helper file: {relative}")
-    env = {**os.environ, "STUDIO_PYTHON": sys.executable, "STUDIO_PROJECT_ROOT": ROOT.as_posix()}
-    return subprocess.run([find_bash(), script.as_posix(), *arguments], cwd=ROOT, env=env).returncode
+    env = {
+        **os.environ,
+        "STUDIO_PYTHON": sys.executable,
+        "STUDIO_PROJECT_ROOT": project.as_posix(),
+        "STUDIO_PACKAGE_ROOT": package.as_posix(),
+    }
+    return subprocess.run([find_bash(), script.as_posix(), *arguments], cwd=project, env=env).returncode
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, help="Game project directory (defaults to the current directory)")
+    parser.add_argument("--package", type=Path, help="Explicit package for a project-local launcher")
     commands = parser.add_subparsers(dest="command", required=True)
     config = commands.add_parser("resolve-config", help="Print the effective studio configuration block")
     config.add_argument("system", nargs="?")
@@ -106,28 +113,48 @@ def main() -> int:
     options = parser.parse_args()
 
     try:
-        runtime = runtime_root()
+        project = (options.project or Path.cwd()).expanduser().resolve()
+        if not project.is_dir():
+            raise RuntimeError(f"Expected a game project directory: {project}")
+        package = select_package(options.package)
+        if package != LAUNCHER_ROOT:
+            # Run the selected package's implementation, including its Python modules.
+            args = [options.command]
+            if options.command == "path":
+                args.append(str(options.resource))
+            elif options.command == "resolve-config":
+                if options.keys:
+                    args.extend(["--keys", options.keys])
+                if options.system:
+                    args.append(options.system)
+            else:
+                args.extend([options.name, *options.arguments])
+            return subprocess.run(
+                [sys.executable, "-B", str(package / LAUNCHER), "--project", str(project), *args],
+                cwd=project,
+            ).returncode
+        runtime = (package / RUNTIME).resolve()
         if options.command == "path":
             sys.stdout.reconfigure(encoding="utf-8", newline="\n")
             print(resource_path(runtime, options.resource).as_posix())
             return 0
 
         if options.command == "resolve-config":
-            arguments = ["resolve_config"]
-            if options.keys:
-                arguments.extend(["--keys", options.keys])
-            if options.system:
-                arguments.append(options.system)
-            return run_script(runtime, YAML_HELPER, arguments)
+            from studio_config import resolve_config
+
+            keys = [key.strip() for key in options.keys.split(",") if key.strip()] if options.keys else None
+            sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+            print(resolve_config(project, keys=keys, system=options.system))
+            return 0
 
         if options.name == YAML_HELPER.name:
             if not options.arguments or options.arguments[0] not in YAML_LOOKUPS:
                 parser.error("yaml-helper.sh requires a supported configuration lookup")
-            return run_script(runtime, YAML_HELPER, options.arguments)
+            return run_script(project, package, YAML_HELPER, options.arguments)
 
         if not re.fullmatch(r"[a-z][a-z0-9-]*\.sh", options.name):
             parser.error("helper name must be an .sh filename in .codex/game-studios/scripts/")
-        return run_script(runtime, Path("scripts") / options.name, options.arguments)
+        return run_script(project, package, Path("scripts") / options.name, options.arguments)
     except (OSError, RuntimeError) as error:
         parser.exit(1, f"{error}\n")
 

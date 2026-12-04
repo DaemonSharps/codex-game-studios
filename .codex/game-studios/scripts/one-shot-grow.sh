@@ -113,9 +113,11 @@ case "$STOP" in *[!0-9]*) use "--stop is a whole number of steps" ;; esac
 
 ROOT="$(cd "${ROOT_ARG:-${STUDIO_PROJECT_ROOT:-$HERE/../../..}}" 2>/dev/null && pwd)" || { echo "one-shot-grow: no such folder: $ROOT_ARG" >&2; exit 1; }
 cd "$ROOT" || exit 1
+. "$HERE/../hooks/yaml-helper.sh" 2>/dev/null || { echo "one-shot-grow: shared YAML helper is missing" >&2; exit 1; }
+_yaml_helper_config_ready || { echo "one-shot-grow: shared Python config reader is unavailable" >&2; exit 1; }
 OS="prototypes/$NAME"
 EVD="production/qa/evidence/grow-$NAME"
-yget() { [ -f "$2" ] && YG_PATH=$1 awk -f "$HERE/yaml-get.awk" "$2"; }
+yget() { [ -f "$2" ] && _yaml_helper_python_config get_yaml_key "$2" "$1"; }
 # The grown game's code root: Web's, from the engine table, never a folder written here.
 CROOT=$(awk -F'\t' -v engine=Web -v col=code_root -f "$HERE/engine-row.awk" "$HERE/../engines/engines.tsv" 2>/dev/null | tr -d '\r')
 isgit() { git rev-parse --is-inside-work-tree >/dev/null 2>&1; }
@@ -143,7 +145,7 @@ guard() {
 
   # 2. The engine: unset or Web.
   eng=""
-  for f in project.local.yaml project.yaml; do [ -n "$eng" ] || eng=$(yget engine.name "$f" | tr -d '\r'); done
+  eng=$(yget engine.name project.yaml | tr -d '\r')
   if [ -z "$eng" ] && [ ! -f project.yaml ] && [ -f AGENTS.md ]; then
     eng=$(grep -m1 -E '^[[:space:]]*-[[:space:]]*\*\*Engine\*\*:' AGENTS.md | sed 's/.*\*\*Engine\*\*:[[:space:]]*//; s/[[:space:]].*$//' | tr -d '\r')
   fi
@@ -220,7 +222,7 @@ copy() {
   slug=$(printf '%s' "$NAME" | tr 'A-Z' 'a-z')
 
   # The scaffold's tooling, from a copy made in a temp folder: package.json (named after the
-  # game), the lockfile, the three configs and the game-state hook. Its page, its square game,
+  # game), the lockfile, the build configs and the game-state hook. Its page, its square game,
   # its values and its tests are not taken: the one-shot's take their place.
   bash "$HERE/web-scaffold.sh" --root "$t/s" --title "$title" > "$t/scaffold.tsv" 2>&1 || { cat "$t/scaffold.tsv" >&2; exit 1; }
   for f in package.json package-lock.json; do
@@ -228,7 +230,7 @@ copy() {
     awk -v s="$slug" '{ gsub(/"name": "web-game"/, "\"name\": \"" s "\""); print }' "$t/s/$f" > "$t/w/$f"
     put "$f" "$t/w/$f" || rc=1
   done
-  for f in vite.config.ts tsconfig.json playwright.config.ts "$CROOT/hook.ts"; do put "$f" "$t/s/$f" || rc=1; done
+  for f in vite.config.ts tsconfig.json "$CROOT/hook.ts"; do put "$f" "$t/s/$f" || rc=1; done
   if [ -f .gitignore ]; then
     tr -d '\r' < "$t/s/.gitignore" | while IFS= read -r l; do
       [ -n "$l" ] || continue

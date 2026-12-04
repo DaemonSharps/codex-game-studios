@@ -17,65 +17,6 @@
 # Phase gates ($gate-check): a FAIL or NOT ASSESSED never advances the stage.
 # Otherwise the verdict is advice: the user decides whether to proceed.
 
-# Tier paths: a tier whose route is not the phase ladder. At `workflow: minimal`
-# nothing on the path runs $gate-check, so project.stage never leaves Concept —
-# and walking the Concept phase names the concept doc, art bible and systems map
-# (all REQUIRED there) as blockers on a project that already has stories.
-# $next-step reads paths.minimal instead of the ladder at that tier. Same step schema
-# as phases; artifact-check.sh reports a path only when asked with --path <id>.
-
-paths:
-
-  minimal:
-    label: "Minimal path"
-    description: "Engine, one-page brief, stories, then build — the brief's build order is the plan"
-    steps:
-      - id: engine-setup
-        name: "Engine Setup"
-        command: $setup-engine
-        required: true
-        # Detect project configuration as in concept.engine-setup. Engine reference pages ship
-        # with the plugin. A project page override is optional.
-        artifact:
-          any_of:
-            - glob: "project.yaml"
-              pattern: 'name:[[:space:]]*"?(Godot|Unity|Unreal|Web)'
-            - glob: ".codex/game-studios/docs/technical-preferences.md"
-              pattern: '\*\*Engine\*\*: [^[]'
-        description: "Configure the engine and pin its version"
-
-      - id: game-brief
-        name: "Game Brief"
-        command: $brainstorm
-        required: true
-        artifact:
-          glob: "design/game-brief.md"
-        description: "One page: pitch, features, build order. Replaces the concept doc, art bible, systems map and GDDs at this tier"
-
-      - id: create-stories
-        name: "Stories"
-        command: $create-stories
-        required: true
-        artifact:
-          glob: "production/epics/*/story-*.md"
-        description: "One story per feature not built yet, in build order. No $create-epics or $sprint-plan at this tier"
-
-      - id: implement
-        name: "Build the Next Story"
-        command: $dev-story
-        required: true
-        repeatable: true
-        artifact:
-          note: "Each story's Status line (Ready / In Progress / Complete) is the record — story files are numbered in build order"
-        description: "Implement the next story in build order: $dev-story [story-path]"
-
-      - id: story-done
-        name: "Close the Story"
-        command: $story-done
-        required: true
-        repeatable: true
-        description: "Verify the acceptance criteria and mark the story Complete, then build the next one"
-
 phases:
 
   concept:

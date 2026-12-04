@@ -7,7 +7,7 @@
 
 Before running anything, understand the environment:
 
-0. **Config coherence**: run `python scripts/codex/studio.py helper project-coherence.sh --plugin-root "$STUDIO_SKILLS/../.."`.
+0. **Config coherence**: run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper project-coherence.sh --plugin-root "$STUDIO_SKILLS/../.."`.
 
    It compares what `project.yaml` declares against the real project file, the
    installed engine binary, and the files `commands.*` name. This runs first

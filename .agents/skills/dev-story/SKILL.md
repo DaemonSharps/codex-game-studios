@@ -5,14 +5,14 @@ description: "Implements one story in code with tests, following its ADRs. Use w
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$dev-story`. Treat any text following the skill name as its arguments (expected form: `[story-path]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation,workflow,qa.level,gate_level,engine_values,specialists,perf_budgets,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys automation,workflow,qa.level,gate_level,engine_values,specialists,perf_budgets,system_overrides`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 
 Ask with the question tool. Without one, list the options numbered and end your turn
 to wait. A skipped or dismissed question is not an answer: ask again in plain text.
@@ -52,11 +52,11 @@ Checklist (copy it and tick as you go):
 The text typed after the skill name is the story path. With nothing typed, take the
 story the checkpoint in `production/session-state/active.md` names and confirm it:
 "Continuing work on [title] — is that correct?" None there: ask "Which story are we
-implementing?" with the `TODO` rows of `python scripts/codex/studio.py helper story-facts.sh --all`
+implementing?" with the `TODO` rows of `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper story-facts.sh --all`
 as options. No story file under `production/epics/` at all: stop with
 "No stories found in `production/epics/` — run `$create-stories [epic-slug]` to make them (at `standard` and `full`, run `$create-epics` first if there is no epic yet)."
 
-`python scripts/codex/studio.py helper story-facts.sh <story-path>` gives its type, layer, TR-IDs,
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper story-facts.sh <story-path>` gives its type, layer, TR-IDs,
 ADRs and dependencies. Then read the story in full.
 
 **Tier.** `workflow` for the story's system, keyed on the GDD filename stem of its
@@ -75,7 +75,7 @@ project value. Say it in your first reply: `Tier: workflow [value]`. That value,
 
 A story whose ADR field reads `N/A — [reason]` names none.
 
-**The ADR.** `python scripts/codex/studio.py helper adr-status.sh <ADR id>` gives its status and
+**The ADR.** `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper adr-status.sh <ADR id>` gives its status and
 `version`. Stop messages: `Proposed` — "ADR-NNNN is still Proposed. Accept it with
 `$architecture-decision accept ADR-NNNN` before implementing." `Deprecated` or
 `Superseded` — "ADR-NNNN is [status]; point the story at [successor] (edit its ADR
@@ -100,7 +100,7 @@ Never treat an absent stamp as a stale one: unknown falls back to the story, and
 story's. They differ: read `references/version-mismatch.md`.
 
 **Dependencies.** For each path on the story's Depends on line,
-`python scripts/codex/studio.py helper story-facts.sh <path>`. Not `COMPLETE`: ask "[this story]
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper story-facts.sh <path>`. Not `COMPLETE`: ask "[this story]
 depends on [dependency], which is [status], not Complete. How do you want to go
 on?" Options: Proceed anyway — I accept the risk / Stop — I'll finish the
 dependency first / It is done, the status was never updated — mark it Complete.
@@ -118,7 +118,7 @@ and at the end lists the files changed under its `## Files`." Leave the sprint f
 out of the question when it does not exist. Put what you will do next before the
 question: the question is the last thing in the reply. On yes:
 
-- `python scripts/codex/studio.py helper md-section.sh set-field <story> Status "In Progress"`, then
+- `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh set-field <story> Status "In Progress"`, then
   `set-field <story> "Last Updated" <YYYY-MM-DD> --after Status`. At `minimal` the
   story file is the only record of progress.
 - `production/sprint-status.yaml`: this story's entry gets `status: in-progress` and
@@ -229,7 +229,11 @@ nothing to check: tests are waived.
 **Does it parse?** Run the check whose exit code answers it, and report the
 command, the exit code and any error lines:
 
-- **Godot:** `godot --headless --path . --import` once, then
+- **Godot:** before the first parse check, look for the local checker. If it is
+  missing, preview it with `python "<studio-package>/scripts/codex/setup_project.py"
+  --project "<game-root>" --component godot-parse-check`. After approval, repeat
+  with `--apply`. If setup is declined or fails, report `parse NOT VERIFIED`
+  with the reason. With the local checker available, run `godot --headless --path . --import` once, then
   `godot --headless --path . -s res://.codex/game-studios/scripts/godot-parse-check.gd -- res://<each changed .gd>`.
   Exit 1 means a script did not load; its `PARSE FAIL:` line names it. Never use
   `--check-only`, and `--import` alone is no parse check. The executable is the one
@@ -247,6 +251,9 @@ command, the exit code and any error lines:
   `node_modules/`: `parse NOT VERIFIED — npm ci has not run`. No `smoke` script (an
   existing project, `$setup-engine web`): its `commands.smoke`, else its build,
   which shows the code compiles and nothing about the page starting.
+  A Studio scaffold with browser tests still pending needs `$test-setup` before
+  its smoke command can verify startup. Report that check as `NOT VERIFIED`
+  until the project has its Playwright configuration and boot test.
 - **No engine executable:** `parse NOT VERIFIED — engine binary not available`.
   Never infer from reading the code that it parses.
 
@@ -255,7 +262,7 @@ can see (every Visual/Feel and UI story, and any other with a surface): launch
 straight into the scene the story touched, capture a screenshot straight into
 `production/qa/evidence/[story-slug]/` (`[story-slug]` is the story file's name
 without `.md`; `mkdir -p` the folder first), stamp it with
-`python scripts/codex/studio.py helper review-receipts.sh hash <each changed file> > production/qa/evidence/[story-slug]/stamp.txt`,
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper review-receipts.sh hash <each changed file> > production/qa/evidence/[story-slug]/stamp.txt`,
 then open the image and compare it with the criteria. Not waived at `qa.level:
 minimal`. Report exactly one line, plain text starting `Run result:` (no bold:
 `$story-done` reads it as written):
@@ -273,7 +280,7 @@ Only the feel half of a Visual/Feel criterion (timing, weight) is DEFERRED to
 `production/qa/evidence/grow-<name>/` with a `replay.args` file in it: the grow step played
 the game from one seed with the same inputs and kept that run. After every story, whatever
 its type and after the parse check's `npm run smoke`, play it again: `npm run build:single`, then
-`python scripts/codex/studio.py helper one-shot-grow.sh replay <name> --as story`. It plays the built game
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-grow.sh replay <name> --as story`. It plays the built game
 the same way, takes a screenshot (`story.png` in that folder) and compares the run with the
 last one the person accepted (its `against` row: `accepted`, else the grow step's
 `reference`). Open `story.png` beside that run's screenshot (`accepted.png` or
@@ -285,7 +292,7 @@ last one the person accepted (its `against` row: `accepted`, else the grow step'
   under it say (a scene, a value, the screen), with both screenshots, and ask: "This story
   changed the same-seed run: [what changed]. Is that what the story meant?" Options: Yes, it
   is meant — later stories are compared with this run / No — something broke, leave the
-  story open. Yes: `python scripts/codex/studio.py helper one-shot-grow.sh accept <name>`, then
+  story open. Yes: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-grow.sh accept <name>`, then
   `Same-seed run: CHANGED, accepted — [what changed]`. No: `Same-seed run: CHANGED, not
   accepted — [what changed]`, and the story is INCOMPLETE until it is fixed.
 - **An `errors` row above 0** that the compared run did not have is a change too: ask the
@@ -326,13 +333,13 @@ Visual/Feel, the sign-off in `production/qa/evidence/[story-slug]-evidence.md`).
 
 **`## Files`.** Replace the section's body with the list of changed code and test
 files, one per line, as the Phase 3 ask said:
-`python scripts/codex/studio.py helper md-section.sh replace <story> "Files"` with the list on stdin.
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh replace <story> "Files"` with the list on stdin.
 A story with no such section: add `## Files` and the list at its end, with a file
 edit, never a shell command (a shell write skips the project's write checks). Skip
 this when the Phase 3 ask was declined.
 
 **The checkpoint**, on every outcome. Pipe the block to
-`python scripts/codex/studio.py helper session-state.sh checkpoint`, which replaces the old one:
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper session-state.sh checkpoint`, which replaces the old one:
 
 ```
 **Updated:** [date]

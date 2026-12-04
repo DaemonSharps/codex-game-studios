@@ -3,8 +3,8 @@
 Use the resolved code root when reading, counting, scanning or writing game source. From the game root, run:
 
 ```bash
-python scripts/codex/studio.py helper project-state.sh
-python scripts/codex/studio.py resolve-config --keys engine_row
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper project-state.sh
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys engine_row
 ```
 
 The `code_root` row of the first command names the effective folder and its source. The second command reports the engine defaults. The studio reads those defaults from `.codex/game-studios/engines/engines.tsv`.

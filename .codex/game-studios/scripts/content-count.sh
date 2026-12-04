@@ -79,7 +79,7 @@
 #              source <gdd> <n> per source GDD of the planned entries, then
 #              PLANNED <section> <name> <source> and
 #              SKIPPED <section> <name> <source> deprecated, in registry order
-#   found:     engine <name> <source: project.yaml, project.local.yaml, flag...>,
+#   found:     engine <name> <source: project.yaml, legacy preferences, flag...>,
 #              root <dir> <present|absent>, found <type> <n> (six types), by
 #              <type> <folder | extension> <n>, and with --files
 #              FILE <type> <path>
@@ -272,21 +272,10 @@ fi
 if [ -n "$ENGINE_ARG" ]; then
   RAW="$ENGINE_ARG"; ESRC="flag"
 else
-  # engine.name from project.local.yaml, then project.yaml, read by the shared
-  # yaml-get.awk as project-state.sh reads it (and much faster than running it);
-  # only when neither names one, project-state.sh's legacy fallback decides.
-  RAW=""; ESRC=""
-  [ -f "$HERE/yaml-get.awk" ] || { echo "content-count: $HERE/yaml-get.awk is missing; pass --engine" >&2; exit 1; }
-  for yf in project.local.yaml project.yaml; do
-    if [ -z "$RAW" ] && [ -f "$yf" ]; then
-      RAW=$(YG_PATH=engine.name awk -f "$HERE/yaml-get.awk" "$yf")
-      [ -z "$RAW" ] || ESRC="$yf"
-    fi
-  done
-  if [ -z "$RAW" ] && [ -f "$HERE/project-state.sh" ]; then
-    ROW=$(bash "$HERE/project-state.sh" --root . | awk -F'\t' '$1 == "engine" { print $2 "\t" $3 }')
-    RAW="${ROW%%"$TAB"*}"; ESRC="${ROW#*"$TAB"}"
-  fi
+  . "$HERE/../hooks/yaml-helper.sh" 2>/dev/null || { echo "content-count: shared YAML helper is missing; pass --engine" >&2; exit 1; }
+  _yaml_helper_config_ready || { echo "content-count: shared Python config reader is unavailable; pass --engine" >&2; exit 1; }
+  ROW=$(_yaml_helper_python_config project_engine .) || exit 1
+  RAW="${ROW%%"$TAB"*}"; ESRC="${ROW#*"$TAB"}"
 fi
 if [ -z "$RAW" ] || [ "$RAW" = "-" ]; then
   printf 'engine\t-\tunset\n'

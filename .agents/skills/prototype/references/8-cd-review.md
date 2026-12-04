@@ -11,11 +11,20 @@
 **Review mode check:**
 - `solo` → skip. Note: "CD-PLAYTEST skipped — Solo mode."
 - `lean` → skip. Note: "CD-PLAYTEST skipped — Lean mode."
-- `full` → hand the review to the `creative-director` agent, using gate **CD-PLAYTEST**, if
-  `design/gdd/game-concept.md` exists with game pillars defined, or
-  `design/game-brief.md` exists (the `rigor: minimal` brief has no pillars — its
-  pitch and "what they feel" line stand in). If neither is available, note:
-  "CD-PLAYTEST skipped — game pillars not yet defined at concept prototype stage."
+- `full` → run gate **CD-PLAYTEST** if `design/gdd/game-concept.md` exists with
+  game pillars defined, or `design/game-brief.md` exists (the `rigor: minimal`
+  brief has no pillars — its pitch and "what they feel" line stand in). If
+  neither is available, note: "CD-PLAYTEST skipped — game pillars not yet
+  defined at concept prototype stage."
+
+When a project-configured `creative-director` role is available, use it. When
+the game has no configured Studio roles, use Codex's built-in `explorer` agent
+for this independent review. Pass that agent the CD-PLAYTEST gate definition,
+the full report, the original hypothesis and the source of game pillars / core
+fantasy described below. Ask for the gate's listed verdict vocabulary. If the
+required review cannot run in the current session, report
+"CD-PLAYTEST — NOT ASSESSED: no reviewer available" and let the user decide
+whether to accept the recommendation without review.
 
 Pass: the full REPORT.md content, the original hypothesis, and game pillars /
 core fantasy from `design/gdd/game-concept.md` (or the brief's pitch and "what

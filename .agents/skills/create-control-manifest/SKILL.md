@@ -5,14 +5,14 @@ description: "Builds a short list of must-do and never-do coding rules per syste
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Invoke this workflow as `$create-control-manifest`. Treat any text following the skill name as its arguments (expected form: `[update — regenerate from current ADRs] [--review full|lean|solo]`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
 For engine checks, read the configured engine and version from `project.yaml`. Use the read-only `$setup-engine reference <engine> [page]` lookup: read the returned absolute file, or select the needed pages from its listing. Verify claims for the project pin if a page covers another version. Pass the pin and resolved page paths to any delegated reviewer.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys review_mode,review_gate,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys review_mode,review_gate,automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
 block → defaults in `.codex/game-studios/docs/config-resolution.md`.
 
@@ -38,7 +38,7 @@ categories always ask).
 
 ### ADRs
 
-`python scripts/codex/studio.py helper adr-status.sh` reads every `docs/architecture/adr-*.md` in one
+`python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper adr-status.sh` reads every `docs/architecture/adr-*.md` in one
 pass: the counts first (`adrs`, then `accepted`, `proposed`, `deprecated`,
 `superseded`, `unfilled`, `other`, `no_status`), then one row per ADR with its
 status and layer. Establish the denominator first: decide from the counts, before
@@ -80,7 +80,7 @@ Report: "Loaded [A] Accepted ADRs of [N], engine: [name + version]."
 For each ADR in **A**, read only four sections, never the whole file:
 
 ```
-python scripts/codex/studio.py helper md-section.sh extract docs/architecture/[adr-file].md "Decision"
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper md-section.sh extract docs/architecture/[adr-file].md "Decision"
 ```
 
 and the same for `Alternatives Considered`, `Performance Implications` and `Engine

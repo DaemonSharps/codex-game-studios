@@ -5,9 +5,7 @@ description: "Validate skill files for structural compliance and behavioral corr
 
 ## Codex invocation and environment
 
-Resolve shared `.codex/game-studios/` paths in this skill and its references under the installed plugin root, three directories above this skill's directory. Pass absolute paths to shared inputs in commands and handoffs.
-
-Resolve `STUDIO_SKILLS` to the absolute parent of this installed skill’s directory (the directory containing all studio skills). Substitute that path in file reads and set the shell variable to that path when running a command that uses it. Resolve game files and `scripts/codex/studio.py` from the active game project.
+Use the [Studio package context](../../../resources/package-context.md) for shared resources and commands.
 
 Find agent definitions under `.codex/agents/` in both the plugin root and the game. A game TOML with the same filename takes precedence. Use that combined list for every mode and count each role once.
 
@@ -16,7 +14,7 @@ The catalog at `.codex/game-studios/studio-tests/catalog.yaml` and the results d
 Invoke this workflow as `$skill-test`. Treat any text following the skill name as its arguments (expected form: `static [skill-name | all] | spec [skill-or-agent-name] | category [skill-or-agent-name | all] | audit`).
 Ask the user when a workflow decision is required. Delegate work through the named Studio subagent available in the Codex session, honoring game-local overrides. Report required reviews that could not run.
 
-Resolve these settings using the repository helper: `python scripts/codex/studio.py resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
+Resolve these settings using the repository helper: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" resolve-config --keys automation`. Pass each key as data; do not build or execute shell text from user arguments or configuration. If the helper is unavailable, read `project.local.yaml` then `project.yaml` and follow `.codex/game-studios/docs/config-resolution.md` manually.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Every `ask the user` call and
 every file write follows `.codex/game-studios/docs/automation-modes.md`
@@ -37,6 +35,21 @@ runs entirely within the existing skill/hook/template architecture.
 | `spec` | `$skill-test spec [name]` | Behavioral verifier — evaluates assertions in a skill's or agent's test spec | Medium (~5k each) |
 | `category` | `$skill-test category [name\|all]` | Category rubric — checks a skill or agent against its category-specific metrics | Low (~2k each) |
 | `audit` | `$skill-test audit` | Coverage report — skills, agent specs, last test dates | Low (~3k total) |
+
+Before `spec`, `category` or `audit`, check for the game-local
+`.codex/game-studios/studio-tests/catalog.yaml`. If it is absent, preview the
+narrow project component from the installed package:
+
+```text
+python "<studio-package>/scripts/codex/setup_project.py" --project "<game-root>" --component studio-tests
+```
+
+Show the single planned catalog file and get approval under the resolved
+automation mode, then repeat with `--apply`. This copies only the catalog;
+specifications and rubrics continue to resolve game-first, then plugin. If the
+user declines, stop these catalog-dependent modes and report that `static`
+remains available. Never initialize or overwrite the catalog as a side effect
+of `static`.
 
 **What a pass proves.** Every mode reads files; none runs the skill. `static`:
 the file has the structure a skill needs, not that it behaves. `spec`: read
@@ -90,9 +103,9 @@ For an agent, parse its TOML and read its `name`, `description` and `developer_i
 From the game root run the diagnostics with the plugin root as an explicit argument. Replace the placeholder with the resolved path.
 
 ```bash
-python scripts/codex/studio.py helper skill-lint.sh [name] --root "<plugin root>"
-python scripts/codex/studio.py helper agent-check.sh --root "<plugin root>" --skill [name]
-python scripts/codex/studio.py helper compat-inventory.sh --root "<plugin root>" --skill [name]
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper skill-lint.sh [name] --root "<plugin root>"
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper agent-check.sh --root "<plugin root>" --skill [name]
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper compat-inventory.sh --root "<plugin root>" --skill [name]
 ```
 
 For a packaged role, run the last two helpers with `--agent [name]`. For all definitions, pass `all` to skill-lint.sh and omit the filter for the other helpers. Those diagnostics cover package definitions. For each game-local role in scope, use the direct TOML and instructions review above and report its observations separately. Report missing files, parse errors, and unavailable commands by name.

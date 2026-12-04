@@ -60,7 +60,7 @@ Fixture defaults.
 **Expected behavior:**
 1. Freshness check (`review-receipts.sh check …`) finds no receipt → full review
 2. Skill reads the target document in full and reads AGENTS.md
-3. Skill runs `python scripts/codex/studio.py helper gdd-structure-check.sh design/gdd/light-manipulation.md`
+3. Skill runs `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper gdd-structure-check.sh design/gdd/light-manipulation.md`
 4. Skill Globs `design/gdd/` for each declared dependency
 5. Skill checks internal consistency, implementability and cross-system fit
 6. No agents are spawned (lean)

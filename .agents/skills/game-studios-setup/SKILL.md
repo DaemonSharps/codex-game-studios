@@ -1,16 +1,35 @@
 ---
 name: game-studios-setup
-description: Initialize a game project and register Game Studios subagent roles in the Codex profile after marketplace installation.
+description: Initialize a game project and install selected Game Studios subagent roles after marketplace installation.
 ---
 
 # Set up Codex Game Studios in a game project
 
-Use the active game repository root, or the existing folder the user explicitly names. Find `scripts/codex/setup_project.py` relative to **this skill's installed path**. Starting from the folder containing this `SKILL.md`, go up three directories to the plugin package root. Run that installed script with Python 3.11 or newer:
+Use the active game repository root, or the existing folder the user explicitly names. Resolve the installed plugin package from this skill's path: the plugin root is three directories above the folder containing this `SKILL.md`. Use Python 3.11 or newer.
+
+First preview the project-specific starter files:
 
 ```text
-python "<absolute path to the installed script>" --project "<absolute game project path>"
+python "<plugin root>/scripts/codex/setup_project.py" --project "<absolute game project path>"
 ```
 
-The default run previews new project files and the profile role link. Use `--apply` when the user approves setup. Add `--with-hooks` when the user chooses project hooks.
+The preview creates nothing. After the user approves the listed files, repeat with `--apply`. Add `--with-hooks` only when the user chooses the optional project hooks. Setup creates missing project configuration, editable templates and session-state placeholders; it does not install shared runtime files or role definitions.
 
-Setup creates missing project files, including the launcher, configuration, and editable templates. It links the Codex profile to the packaged role directory once for all games using that profile. Existing files and the existing profile role path are kept. Shared skills, roles, documentation, and helpers are read from the installed plugin. Start a new chat after applying setup, then invoke `$next-step` or `$start`.
+List the packaged Studio roles, then ask which should be available to this game:
+
+```text
+python "<plugin root>/scripts/codex/project_roles.py" list
+```
+
+Preview only the selected names:
+
+```text
+python "<plugin root>/scripts/codex/project_roles.py" install --project "<absolute game project path>" --roles qa-lead,game-designer
+```
+
+Show the create/keep/conflict plan. After approval, repeat the same command with `--apply`; it creates missing project-local role TOMLs and preserves identical existing ones. A conflicting project role stops the apply without overwriting it. Do not link or copy the whole role directory into the Codex profile.
+
+Project initialization is optional before `$start`, `$prototype` or
+`$next-step`; those skills use the installed package directly. After installing
+new project role TOMLs, start a new chat only if Codex does not yet list the
+selected roles.

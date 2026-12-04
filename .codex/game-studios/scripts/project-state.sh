@@ -23,7 +23,7 @@
 #   stage_yaml, stage_txt, stage, phase, phase_inferred
 # `-` means no value. Every row is always printed, so a missing row is a bug,
 # never "nothing found".
-#   engine          engine.name: project.local.yaml, then project.yaml, then
+#   engine          engine.name: project.yaml, then
 #                   the legacy `Engine:` line of .codex/game-studios/docs/technical-preferences.md
 #   code_root       the same answer and source label as resolve_code_root in
 #                   .codex/game-studios/hooks/yaml-helper.sh; never defaults to src. A bad
@@ -66,12 +66,13 @@ if [ -n "$ROOT_ARG" ]; then
 else
   cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "project-state: cannot reach the repo root" >&2; exit 1; }
 fi
-[ -f "$HERE/yaml-get.awk" ] || { echo "project-state: $HERE/yaml-get.awk is missing" >&2; exit 1; }
+. "$HERE/../hooks/yaml-helper.sh" 2>/dev/null || { echo "project-state: the shared YAML helper is missing" >&2; exit 1; }
+_yaml_helper_config_ready || { echo "project-state: the shared Python config reader is unavailable" >&2; exit 1; }
 # `pwd -W` (Git Bash) prints C:/..., the form the other helpers report.
 ROOT="$(pwd -W 2>/dev/null || pwd)"
 
 # The seven stage names, in order. The same list as project.stage in
-# yaml-helper.sh's _yaml_helper_enums; a value outside it is not a stage.
+# the shared configuration schema; a value outside it is not a stage.
 STAGES="Concept|Systems Design|Technical Setup|Pre-Production|Production|Polish|Release"
 
 row() { printf '%s\t%s\t%s\n' "$1" "${2:--}" "${3:--}"; }
@@ -86,11 +87,10 @@ is_stage() {
   return 1
 }
 
-# yaml_get FILE DOTTED.PATH — print the scalar at the path, or nothing, with
-# yaml-get.awk, the reader the bash/awk helpers share (its header has the rules).
+# yaml_get FILE DOTTED.PATH — print the scalar at the raw YAML path, or nothing.
 yaml_get() {
   [ -f "$1" ] || return 0
-  YG_PATH="$2" awk -f "$HERE/yaml-get.awk" "$1"
+  _yaml_helper_python_config get_yaml_key "$1" "$2"
 }
 
 # First non-blank line of a plain-text mirror, CR and outer spaces removed,
@@ -136,106 +136,16 @@ count() {
   find "$d" "$@" 2>/dev/null | wc -l | tr -d ' '
 }
 
-# --- engine and code root: resolve_code_root's three steps -----------------
-ENGINE=""; ESRC=""; CODE_ROOT=""; CSRC=""
-if [ -f project.local.yaml ]; then
-  ENGINE=$(yaml_get project.local.yaml engine.name)
-  [ -n "$ENGINE" ] && { ESRC="project.local.yaml"; CSRC="project.local.yaml"; }
-fi
-if [ -z "$ENGINE" ] && [ -f project.yaml ]; then
-  ENGINE=$(yaml_get project.yaml engine.name)
-  [ -n "$ENGINE" ] && { ESRC="project.yaml"; CSRC="engine.name"; }
-fi
-LEGACY=".codex/game-studios/docs/technical-preferences.md"
-if [ -z "$ENGINE" ] && [ -f "$LEGACY" ]; then
-  # The legacy `Engine:` line, bold or bulleted; `[TO BE CONFIGURED]` and any
-  # other bracketed placeholder mean unset. The same pipeline as resolve_code_root.
-  ENGINE=$(grep -iE '^[[:space:]]*[-*]?[[:space:]]*\*{0,2}Engine\*{0,2}[[:space:]]*:' "$LEGACY" 2>/dev/null \
-           | head -1 | sed 's/.*://' | tr -d '\r' \
-           | sed 's/^[[:space:]]*//; s/[[:space:]].*$//; s/\*//g')
-  case "$ENGINE" in
-    *"[TO BE CONFIGURED]"*|"["*) ENGINE="" ;;
-  esac
-  [ -n "$ENGINE" ] && { ESRC="$LEGACY"; CSRC="$LEGACY"; }
-fi
-# The code root each engine's own toolchain builds from, from the engine table
-# (Godot src/, Unity Assets/, Unreal Source/, Web src/): the one reader,
-# engine-row.awk, which resolve_code_root uses too.
-if [ -n "$ENGINE" ] && [ -f "$HERE/engine-row.awk" ] && [ -f "$HERE/../engines/engines.tsv" ]; then
-  CODE_ROOT=$(awk -F'\t' -v engine="$ENGINE" -v col=code_root -f "$HERE/engine-row.awk" "$HERE/../engines/engines.tsv")
-fi
-if [ -z "$CODE_ROOT" ]; then
-  # No usable engine: believe the tree only when exactly one root is present.
-  # Names are compared exactly against the listing, never with `[ -d Assets ]`,
-  # which is also true for Godot's assets/ on a case-insensitive filesystem.
-  n=0; found=""
-  for d in */; do
-    d="${d%/}"
-    case "$d" in src|Assets|Source) found="$d"; n=$((n + 1)) ;; esac
-  done
-  if [ "$n" = 1 ]; then CODE_ROOT="$found"; CSRC="detected"; else CSRC=""; fi
-fi
-
-# resolve_code_root's step 0, applied last here so the engine row is unchanged:
-# engine.code_root in project.yaml (never project.local.yaml) beats the engine's
-# folder, and a bad value leaves the root unset with its reason, never the
-# engine's folder. code_root_check is _yh_code_root_check in yaml-helper.sh,
-# copied: keep the two the same.
-CODE_ROOT_SKIP=".codex .agents .game-studios .git production design docs tests studio-tests prototypes tools node_modules dist"
-CODE_ROOT_DENY=".codex .agents .game-studios .git production design docs tests studio-tests prototypes"
+# The engine and code root use the same resolver as the config report.
 TAB=$(printf '\t')
-code_root_check() {
-  local base="$1" v="$2" rest seg parent out first lo d actual
-  v=$(printf '%s' "$v" | tr -d '\r')
-  case "$v" in ""|"["*|"~"|null|Null|NULL) return 0 ;; esac
-  case "$v" in *\\*) printf "\tengine.code_root: use / not \\\\ in '%s'" "$v"; return 0 ;; esac
-  case "$v" in /*|"~"*|[A-Za-z]:*) printf "\tengine.code_root: absolute path '%s'" "$v"; return 0 ;; esac
-  while :; do case "$v" in */) v="${v%/}" ;; ./*) v="${v#./}" ;; *) break ;; esac; done
-  [ -z "$v" ] && v="."
-  [ "$v" = "." ] && { printf '.'; return 0; }
-  case "/$v/" in */../*) printf "\tengine.code_root: '..' not allowed in '%s'" "$v"; return 0 ;; esac
-  case "/$v/" in */./*|*//*) printf "\tengine.code_root: '%s' is not a plain folder path" "$v"; return 0 ;; esac
-  first="${v%%/*}"; lo=$(printf '%s' "$first" | tr '[:upper:]' '[:lower:]')
-  for d in $CODE_ROOT_DENY; do
-    [ "$lo" = "$d" ] && { printf "\tengine.code_root: framework folder '%s'" "$first"; return 0; }
-  done
-  parent="$base"; rest="$v"; out=""
-  while [ -n "$rest" ]; do
-    seg="${rest%%/*}"
-    if [ "$seg" = "$rest" ]; then rest=""; else rest="${rest#*/}"; fi
-    if [ ! -d "$parent/$seg" ]; then
-      # A case-sensitive disk (Linux, some macOS) has no "$seg" spelled with other capitals:
-      # name the spelling on disk, as a case-insensitive disk does below.
-      actual=$(ls -1A "$parent" 2>/dev/null | LC_ALL=C grep -Fxi -- "$seg" | head -1)
-      if [ -n "$actual" ] && [ -d "$parent/$actual" ]; then
-        printf "\tengine.code_root: spelled '%s' on disk, not '%s'" "${out:+$out/}$actual" "${out:+$out/}$seg"; return 0
-      fi
-      printf "\tengine.code_root: no folder '%s'" "${out:+$out/}$seg"; return 0
-    fi
-    if ! ls -1A "$parent" 2>/dev/null | LC_ALL=C grep -Fxq -- "$seg"; then
-      actual=$(ls -1A "$parent" 2>/dev/null | LC_ALL=C grep -Fxi -- "$seg" | head -1)
-      printf "\tengine.code_root: spelled '%s' on disk, not '%s'" "${out:+$out/}$actual" "${out:+$out/}$seg"; return 0
-    fi
-    out="${out:+$out/}$seg"; parent="$parent/$seg"
-  done
-  printf '%s' "$out"
-}
-CRERR=""
-if [ -f project.yaml ]; then
-  ov=""
-  # Bash only until the key is seen: most projects never set it.
-  while IFS= read -r line || [ -n "$line" ]; do
-    case "$line" in *code_root*:*) ov=1; break ;; esac
-  done < project.yaml
-  if [ -n "$ov" ]; then
-    chk=$(code_root_check . "$(yaml_get project.yaml engine.code_root)")
-    case "$chk" in
-      "") ;;
-      "$TAB"*) CODE_ROOT=""; CSRC="invalid"; CRERR="${chk#"$TAB"}" ;;
-      *) CODE_ROOT="$chk"; CSRC="engine.code_root" ;;
-    esac
-  fi
-fi
+ENGINE_LAYOUT=$(_yaml_helper_python_config project_engine .) || exit 1
+ENGINE="${ENGINE_LAYOUT%%"$TAB"*}"
+ESRC="${ENGINE_LAYOUT#*"$TAB"}"
+ROOT_LAYOUT=$(_yaml_helper_python_config resolve_code_root .) || exit 1
+CODE_ROOT="${ROOT_LAYOUT%%"$TAB"*}"
+ROOT_DETAILS="${ROOT_LAYOUT#*"$TAB"}"
+CSRC="${ROOT_DETAILS%%"$TAB"*}"
+CRERR="${ROOT_DETAILS#*"$TAB"}"
 
 if [ -n "$CODE_ROOT" ]; then
   # The source extensions detect-gaps.sh check 1 counts. A root of `.` (a flat

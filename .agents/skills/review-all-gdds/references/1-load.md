@@ -40,7 +40,7 @@ For `since-last-review` mode, compute the scope deterministically instead of
 reasoning through git history:
 
 ```
-python scripts/codex/studio.py helper review-scope.sh
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper review-scope.sh
 ```
 
 It prints `PRIOR_REVIEW:`, a `CHANGED:` list, and a `DEPS ...:` list of each

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import io
+import ntpath
+import posixpath
 import shlex
 import re
 import subprocess
@@ -11,8 +13,15 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
+
+
+HOOK_ACTIONS = {
+    "SessionStart": "session-start",
+    "PreToolUse": "pre-tool-use",
+    "PostToolUse": "post-tool-use",
+}
 
 
 def session_start_context(event: dict[str, Any]) -> str:
@@ -184,13 +193,24 @@ def post_tool_use_reminder(event: dict[str, Any]) -> str | None:
     patch = tool_input.get("command") if isinstance(tool_input, dict) else None
     if not isinstance(patch, str):
         return None
-    paths = re.findall(r"(?m)^\*\*\*\s+(?:Add|Update|Delete|Move to):\s+(.+?)\s*$", patch)
-    paths.extend(re.findall(r"(?m)^\*\*\*\s+(?:Add|Update|Delete) File:\s+(.+?)\s*$", patch))
-    normalized = [path.strip().replace("\\", "/") for path in paths]
-    normalized = [path[2:] if path.startswith("./") else path for path in normalized]
-    if any(path.startswith(".agents/skills/") for path in normalized):
+    paths = re.findall(r"(?m)^\*\*\*\s+(?:(?:Add|Update|Delete)(?: File)?|Move to):\s+(.+?)\s*$", patch)
+    cwd = event.get("cwd")
+    directory = cwd if isinstance(cwd, str) else ""
+    windows = bool(ntpath.splitdrive(directory)[0])
+    path_type = PureWindowsPath if windows else PurePosixPath
+    normalize = ntpath.normpath if windows else posixpath.normpath
+    base = path_type(normalize(directory))
+    changed = []
+    for path in paths:
+        candidate = path_type(normalize(path.strip().replace("\\", "/")))
+        if candidate.anchor:
+            if not base.is_absolute() or not candidate.is_relative_to(base):
+                continue
+            candidate = candidate.relative_to(base)
+        changed.append(candidate)
+    if any(path.is_relative_to(path_type(".agents/skills")) for path in changed):
         return "A project skill changed. Review its instructions and run the available skill validation before relying on it."
-    if any(path.startswith(".codex/agents/") for path in normalized):
+    if any(path.is_relative_to(path_type(".codex/agents")) for path in changed):
         return "A Codex role changed. Review the instructions and validate the TOML before relying on it."
     return None
 
@@ -201,7 +221,9 @@ def _emit(value: dict[str, Any]) -> None:
 
 def dispatch(action: str, event: dict[str, Any]) -> int:
     event_name = event.get("hook_event_name")
-    if action == "session-start" and event_name == "SessionStart":
+    if not isinstance(event_name, str) or HOOK_ACTIONS.get(event_name) != action:
+        return 0
+    if event_name == "SessionStart":
         _emit({
             "hookSpecificOutput": {
                 "hookEventName": "SessionStart",
@@ -209,7 +231,7 @@ def dispatch(action: str, event: dict[str, Any]) -> int:
             }
         })
         return 0
-    if action == "pre-tool-use" and event_name == "PreToolUse":
+    if event_name == "PreToolUse":
         reason = pre_tool_use_decision(event)
         if reason:
             _emit({
@@ -220,7 +242,7 @@ def dispatch(action: str, event: dict[str, Any]) -> int:
                 }
             })
         return 0
-    if action == "post-tool-use" and event_name == "PostToolUse":
+    if event_name == "PostToolUse":
         reminder = post_tool_use_reminder(event)
         if reminder:
             _emit({"systemMessage": reminder})
@@ -294,6 +316,34 @@ class HookFixtures(unittest.TestCase):
             "tool_input": {"command": "*** Begin Patch\n*** Update File: src/app.py\n*** End Patch"},
         }))
 
+    def test_move_reports_destination_with_windows_path_separators(self) -> None:
+        event = {
+            "hook_event_name": "PostToolUse",
+            "tool_name": "apply_patch",
+            "tool_input": {"command": "*** Update File: scratch.txt\n*** Move to: .codex\\agents\\new.toml"},
+        }
+        self.assertIn("A Codex role changed.", post_tool_use_reminder(event))
+
+    def test_patch_paths_are_checked_relative_to_the_event_directory(self) -> None:
+        cases = (
+            (r"C:\Games\My Game", r"c:\games\My Game\.agents\skills\example\SKILL.md", "A project skill changed."),
+            ("/games/my game", "/games/my game/.codex/agents/example.toml", "A Codex role changed."),
+            ("/games/my game", "/games/another/.agents/skills/example/SKILL.md", None),
+            ("/games/my game", ".agents/skills/../../notes.md", None),
+        )
+        for directory, path, expected in cases:
+            with self.subTest(path=path):
+                result = post_tool_use_reminder({
+                    "hook_event_name": "PostToolUse",
+                    "tool_name": "apply_patch",
+                    "cwd": directory,
+                    "tool_input": {"command": f"*** Update File: {path}\n"},
+                })
+                if expected:
+                    self.assertTrue((result or "").startswith(expected))
+                else:
+                    self.assertIsNone(result)
+
     def test_stdin_stdout_post_tool_use_fixture(self) -> None:
         event = {
             "hook_event_name": "PostToolUse",
@@ -342,7 +392,7 @@ def main(argv: list[str]) -> int:
     if argv == ["--self-test"]:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(HookFixtures)
         return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
-    if len(argv) != 1 or argv[0] not in {"session-start", "pre-tool-use", "post-tool-use"}:
+    if len(argv) != 1 or argv[0] not in HOOK_ACTIONS.values():
         return 2
     try:
         event = json.load(sys.stdin)

@@ -28,7 +28,7 @@ TAB `<the shot that shows it>`, or `<word>` TAB `miss: <why>`.
 ## 2. Run it
 
 ```bash
-python scripts/codex/studio.py helper one-shot-check.sh prototypes/<name> --keys "<inputs>"
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-check.sh prototypes/<name> --keys "<inputs>"
 ```
 
 `--keys` is a short run in `one-shot-run.sh --log`'s format: what leaves the title (`Enter`,
@@ -38,7 +38,7 @@ text on that screen, and plays the keys again against no input to see the game r
 writes `evidence/self-check.tsv`. Then shoot the figures:
 
 ```bash
-python scripts/codex/studio.py helper page-shot.sh prototypes/<name>/index.html prototypes/<name>/evidence/figures.png --query scene=figures
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper page-shot.sh prototypes/<name>/index.html prototypes/<name>/evidence/figures.png --query scene=figures
 ```
 
 `not_assessed` rows say what could not run and why: no browser, a browser that stopped, a served
@@ -85,8 +85,19 @@ is `not_assessed` with its why, never a pass.
 
 ## 5. Record the results
 
+Before recording the handover, delegate a read-only evidence check to the
+matching configured QA reviewer or Codex's built-in `explorer` when there is
+no configured Studio role. Give it the game brief, the prototype folder,
+`evidence/self-check.tsv` and `evidence/checklist.tsv`. Ask it to flag any
+claimed pass that lacks evidence and return the affected row, file and reason.
+It should read only those files and references needed to check the claim.
+Resolve supported findings before recording the result. If the independent
+check cannot run, say `Independent evidence check — NOT ASSESSED` and give the
+reason. Retain the actual smoke results. This check is separate from the
+studio CD-PLAYTEST gate.
+
 ```bash
-python scripts/codex/studio.py helper one-shot-check.sh prototypes/<name> --record boots=pass shot=pass outlines=pass
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-check.sh prototypes/<name> --record boots=pass shot=pass outlines=pass
 ```
 
 Each of the three is `pass`, `fail`, or `not_run:not-assessed:<why>`. The script reads brief

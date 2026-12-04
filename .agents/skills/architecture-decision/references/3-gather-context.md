@@ -7,6 +7,20 @@
 
 ### 3a: Architecture Registry Check (BLOCKING gate) — do this FIRST
 
+When `docs/registry/architecture.yaml` is missing in a fresh project with no
+prior ADRs, preview the registry template as its first-use file:
+
+```bash
+python "<studio-package>/scripts/codex/setup_project.py" --project "<game-root>" --component architecture-registry
+```
+
+After the user approves creating it, repeat with `--apply`. This approval
+covers the empty registry template only. The later approval still governs
+writing stances. If the registry is missing and prior ADRs exist, report the
+registry check as `NOT ASSESSED` and restore or reconstruct the existing
+stances with the user before drafting the next ADR. If the fresh registry
+cannot be created, report the blocker and stop before Step 4.
+
 Read `docs/registry/architecture.yaml`. Extract entries relevant to this ADR's
 domain and decision (grep by system name, domain keyword, or state being touched).
 Run this before reading any existing ADR — the registry exists specifically so a

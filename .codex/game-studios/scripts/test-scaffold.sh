@@ -34,7 +34,8 @@
 #   unity    Assets/Tests/EditMode/EditModeTests.asmdef,
 #            Assets/Tests/PlayMode/PlayModeTests.asmdef
 #   unreal   Source/<Module>/Private/Tests/README.md
-#   web      tests/unit/.gitkeep, tests/integration/.gitkeep, playwright.config.ts
+#   web      tests/unit/.gitkeep, tests/integration/.gitkeep, playwright.config.ts,
+#            a project-local page-shot helper, and a boot test for an unchanged starter
 #            (the web scaffold's own, .codex/game-studios/engines/web/scaffold/)
 #   all      .github/workflows/tests.yml, tests/smoke/critical-paths.md
 # The skill asks Godot's two test folders to hold a .gdignore_placeholder file;
@@ -43,7 +44,7 @@
 # folder in git. Unity and Unreal tests live in the engine's test root because
 # neither compiles code under tests/.
 # The README carries the setup date and the engine version (engine.version of
-# project.local.yaml, then project.yaml). The CI workflow carries the full
+# project.yaml). The CI workflow carries the full
 # Godot version where engine.version has three numbers; a value that is not
 # known stays as the skill writes it in square brackets and is listed as an
 # input still needed. Local and CI commands are the skill's, and they differ
@@ -64,7 +65,7 @@
 # 2 usage error; 3 a path was skipped (its reason is in the row); 4 a file or
 # folder could not be created (FAILED). Never prompts.
 #
-# bash 3.2 and BWK awk safe, no Python.
+# bash 3.2 and BWK awk safe; uses the package's Python configuration reader.
 
 set -u
 # Byte semantics for sed and the YAML reader.
@@ -132,12 +133,10 @@ MOD_NAME="${MODULE_ARG:-${UPROJ:-$PROJECT_ARG}}"
 
 # The engine version, as project-state.sh reads project.yaml: the shared reader.
 VER=""
-if [ -f "$HERE/yaml-get.awk" ]; then
-  for _yf in project.local.yaml project.yaml; do
-    if [ -z "$VER" ] && [ -f "$_yf" ]; then
-      VER=$(YG_PATH=engine.version awk -f "$HERE/yaml-get.awk" "$_yf")
-    fi
-  done
+if [ "$MODE" != list ]; then
+  . "$HERE/../hooks/yaml-helper.sh" 2>/dev/null || { echo "test-scaffold: shared YAML helper is missing" >&2; exit 1; }
+  _yaml_helper_config_ready || { echo "test-scaffold: shared Python config reader is unavailable" >&2; exit 1; }
+  VER=$(_yaml_helper_python_config get_yaml_key project.yaml engine.version)
 fi
 # A version goes into file text: keep it to the characters a version has.
 case "$VER" in ''|-|*[!A-Za-z0-9._+-]*) VER="" ;; esac
@@ -166,15 +165,50 @@ README=tests/README.md
 EVID=production/qa/evidence/.gitkeep
 CI=.github/workflows/tests.yml
 SMOKE=tests/smoke/critical-paths.md
+WEB="$HERE/../engines/web"
+BOOT=tests/integration/boot.spec.ts
+WEB_CONFIG=playwright.config.ts
+if [ "$ENG" = web ]; then
+  for _config in playwright.config.ts playwright.config.js playwright.config.mts playwright.config.mjs playwright.config.cts playwright.config.cjs; do
+    if [ -e "$_config" ] || [ -L "$_config" ]; then WEB_CONFIG="$_config"; break; fi
+  done
+fi
+
+uses_stock_browser_config() {
+  if [ -e "$WEB_CONFIG" ] || [ -L "$WEB_CONFIG" ]; then
+    cmp -s "$WEB_CONFIG" "$WEB/scaffold/playwright.config.ts"
+  else
+    return 0
+  fi
+}
+
+has_browser_tests() {
+  [ -n "$(find tests/integration -type f \( -name '*.spec.*' -o -name '*.test.*' \) 2>/dev/null | head -1)" ]
+}
+
+uses_web_starter() {
+  [ -f src/main.ts ] || return 1
+  local starter
+  for starter in "$WEB/scaffold" "$WEB"/starters/*; do
+    cmp -s src/main.ts "$starter/src/main.ts" && return 0
+  done
+  return 1
+}
 UNREAL_README="Source/$MODTXT/Private/Tests/README.md"
 list_paths() {
   echo "$README"
   echo "$EVID"
   case "$ENG" in
-    godot) echo tests/unit/.gitkeep; echo tests/integration/.gitkeep ;;
+    godot) echo tests/unit/.gitkeep; echo tests/integration/.gitkeep; echo .codex/game-studios/scripts/godot-parse-check.gd ;;
     unity) echo Assets/Tests/EditMode/EditModeTests.asmdef; echo Assets/Tests/PlayMode/PlayModeTests.asmdef ;;
     unreal) echo "$UNREAL_README" ;;
-    web) echo tests/unit/.gitkeep; echo tests/integration/.gitkeep; echo playwright.config.ts ;;
+    web)
+      echo tests/unit/.gitkeep; echo tests/integration/.gitkeep
+      echo "$WEB_CONFIG"
+      if [ "$MODE" = list ] || uses_stock_browser_config || grep -Fq 'scripts/page-shot.sh' "$WEB_CONFIG"; then
+        echo .codex/game-studios/scripts/page-shot.sh
+      fi
+      if [ "$MODE" = list ] || { ! has_browser_tests && uses_stock_browser_config && uses_web_starter; }; then echo "$BOOT"; fi ;;
   esac
   echo "$CI"
   echo "$SMOKE"
@@ -765,6 +799,29 @@ render() {
   sed -e "s|@ENGINE@|$ENGTXT|g" -e "s|@DATE@|$DATE|g" -e "s|@GODOTVER@|$GODOTVER|g" \
       -e "s|@MODULE@|$MODTXT|g" -e "s|@DOCPROJECT@|$DOCPROJ|g" -e "s|@CIPROJECT@|$CIPROJ|g"
 }
+
+web_ci_problem() {
+  "$_yaml_helper_python" - "$WEB/scaffold/package.json" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+try:
+    project = json.loads(Path("package.json").read_text(encoding="utf-8-sig"))
+    lock = json.loads(Path("package-lock.json").read_text(encoding="utf-8-sig"))
+    scaffold = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig"))
+    scripts = project.get("scripts", {})
+    if not isinstance(lock, dict) or not lock.get("lockfileVersion"):
+        print("npm ci requires a valid package-lock.json")
+    elif any(scripts.get(name) != scaffold["scripts"][name] for name in ("test", "test:unit", "test:e2e", "build:single")):
+        print("verify the existing npm test commands and plan a workflow that runs both test suites")
+except FileNotFoundError as error:
+    print(f"CI requires {Path(error.filename).name}")
+except (AttributeError, KeyError, OSError, ValueError):
+    print("cannot verify the package.json test commands and package-lock.json")
+PY
+}
+
 # content_of <path> -- the file's text, ready to write.
 content_of() {
   case "$1" in
@@ -776,42 +833,82 @@ content_of() {
     Assets/Tests/EditMode/EditModeTests.asmdef) tpl_asmdef_edit ;;
     Assets/Tests/PlayMode/PlayModeTests.asmdef) tpl_asmdef_play ;;
     Source/*/Private/Tests/README.md) tpl_unreal_tests_readme | render ;;
-    # The web scaffold's own file, so $setup-engine web and $test-setup write the same one.
-    playwright.config.ts) cat "$HERE/../engines/web/scaffold/playwright.config.ts" ;;
+    playwright.config.ts) cat "$WEB/scaffold/playwright.config.ts" ;;
+    "$BOOT") cat "$WEB/scaffold/$BOOT.tmpl" ;;
+    .codex/game-studios/scripts/godot-parse-check.gd) cat "$HERE/godot-parse-check.gd" ;;
+    .codex/game-studios/scripts/page-shot.sh) cat "$HERE/page-shot.sh" ;;
     *) : ;;
   esac
 }
-# write_new <path> -- stdin becomes the file; fails (and writes nothing) if it exists.
-write_new() {
-  mkdir -p "$(dirname "$1")" 2>/dev/null || return 1
-  ( set -C; cat > "$1" ) 2>/dev/null
-}
+# Render completely before publishing a file with the shared no-replace writer.
+write_new() (
+  local staged
+  staged=$(mktemp) || return 1
+  trap 'rm -f -- "$staged"' EXIT
+  content_of "$1" > "$staged" || return 1
+  "$_yaml_helper_python" -B -c '
+from pathlib import Path
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from setup_project import create_project_file
+
+target = Path(sys.argv[2])
+if not target.parent.resolve().is_relative_to(Path.cwd().resolve()):
+    raise SystemExit("test-scaffold: the destination resolves outside the game")
+raise SystemExit(0 if create_project_file(target, Path(sys.argv[3]).read_bytes()) else 1)
+' "$HERE/../../../scripts/codex" "$1" "$staged"
+)
 
 # ----------------------------------------------------------------------- run
 printf 'engine\t%s\n' "$ENG"
 printf 'mode\t%s\n' "$MODE"
 NCREATE=0; NEXIST=0; NSKIP=0; NFAIL=0
 CREATED_LIST=""
+made() { case "$CREATED_LIST" in *"|$1|"*) return 0 ;; esac; return 1; }
 while IFS= read -r p; do
   if [ -e "$p" ] || [ -L "$p" ]; then
     printf 'EXISTS\t%s\n' "$p"; NEXIST=$((NEXIST + 1)); continue
   fi
   case "$p" in
+    "$CI")
+      if [ "$ENG" = web ]; then
+        problem=$(web_ci_problem) || problem="could not verify the Web test commands"
+        if [ -z "$problem" ]; then
+          if ! uses_stock_browser_config; then
+            problem="verify the existing Playwright configuration and plan a workflow for its test directory"
+          elif [ -z "$(find tests/unit -type f -name '*.test.ts' 2>/dev/null | head -1)" ]; then
+            problem="add a runnable Vitest test before creating the CI workflow"
+          elif ! has_browser_tests && ! made "$BOOT"; then
+            problem="add a runnable Playwright test before creating the CI workflow"
+          fi
+        fi
+        if [ -n "$problem" ]; then
+          printf 'SKIPPED\t%s\t%s\n' "$p" "$problem"
+          NSKIP=$((NSKIP + 1)); continue
+        fi
+      fi ;;
     Source/*/Private/Tests/README.md)
       if [ -z "$MOD_NAME" ]; then
         printf 'SKIPPED\t%s\tno module name: pass --module or keep one .uproject in the root\n' "$p"
         NSKIP=$((NSKIP + 1)); continue
       fi ;;
-    playwright.config.ts)
-      if [ ! -f "$HERE/../engines/web/scaffold/playwright.config.ts" ]; then
+    playwright.config.ts|"$BOOT")
+      _template="$p"; [ "$p" != "$BOOT" ] || _template="$p.tmpl"
+      if [ ! -f "$WEB/scaffold/$_template" ]; then
         printf 'SKIPPED\t%s\tthe web scaffold is missing (.codex/game-studios/engines/web/scaffold/)\n' "$p"
+        NSKIP=$((NSKIP + 1)); continue
+      fi ;;
+    .codex/game-studios/scripts/godot-parse-check.gd|.codex/game-studios/scripts/page-shot.sh)
+      if [ ! -f "$HERE/$(basename "$p")" ]; then
+        printf 'SKIPPED\t%s\tthe packaged engine helper is missing\n' "$p"
         NSKIP=$((NSKIP + 1)); continue
       fi ;;
   esac
   if [ "$MODE" = dry-run ]; then
     printf 'WOULD_CREATE\t%s\n' "$p"; NCREATE=$((NCREATE + 1)); CREATED_LIST="$CREATED_LIST|$p|"; continue
   fi
-  if content_of "$p" | write_new "$p"; then
+  if write_new "$p"; then
     printf 'CREATED\t%s\n' "$p"; NCREATE=$((NCREATE + 1)); CREATED_LIST="$CREATED_LIST|$p|"
   else
     printf 'FAILED\t%s\tcould not create the folder or the file\n' "$p"; NFAIL=$((NFAIL + 1))
@@ -826,7 +923,6 @@ printf 'exists\t%d\nskipped\t%d\n' "$NEXIST" "$NSKIP"
 # --------------------------------------------------------------------- needs
 # A need belongs to a file this run creates (its placeholders are in it), or
 # is a check of the project that no file of ours can satisfy.
-made() { case "$CREATED_LIST" in *"|$1|"*) return 0 ;; esac; return 1; }
 need() { printf 'NEEDS\t%s\t%s\t%s\n' "$1" "$2" "$3"; }
 if made "$README" && [ -z "$VER" ]; then
   need engine_version "$README" "set the engine version on the Engine line (project.yaml has no engine.version)"
@@ -863,6 +959,9 @@ case "$ENG" in
       need ue_root "$CI" "set UE_ROOT on the self-hosted Windows runner"
     fi ;;
   web)
+    if ! has_browser_tests && ! made "$BOOT"; then
+      need browser_tests tests/integration "add a Playwright smoke test for this game's actual startup"
+    fi
     if [ ! -f package.json ]; then
       need package_json package.json "no package.json: \$setup-engine web makes the project first"
     else

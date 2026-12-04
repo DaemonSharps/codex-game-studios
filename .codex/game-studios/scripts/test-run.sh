@@ -167,8 +167,9 @@ if [ -n "$ROOT_ARG" ]; then
 else
   cd "${STUDIO_PROJECT_ROOT:-$HERE/../../..}" 2>/dev/null || { echo "test-run: cannot reach the repo root" >&2; exit 1; }
 fi
-[ -f "$HERE/yaml-get.awk" ] || { echo "test-run: $HERE/yaml-get.awk is missing" >&2; exit 1; }
-yget() { [ -f project.yaml ] && YG_PATH="$1" awk -f "$HERE/yaml-get.awk" project.yaml; }
+. "$HERE/../hooks/yaml-helper.sh" 2>/dev/null || { echo "test-run: shared YAML helper is missing" >&2; exit 1; }
+_yaml_helper_config_ready || { echo "test-run: shared Python config reader is unavailable" >&2; exit 1; }
+yget() { [ -f project.yaml ] && _yaml_helper_python_config get_yaml_key project.yaml "$1"; }
 
 printf 'engine\t%s\n' "$ENAME"
 

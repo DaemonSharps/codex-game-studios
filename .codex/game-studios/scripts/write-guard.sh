@@ -157,10 +157,13 @@ tsv() { printf '%s' "$1" | tr '\t\n' '  '; }
 
 # The engine name project.yaml holds, and its code root from the engine table
 # (directory-structure.md, "The code root is engine-specific").
+YH="$HERE/../hooks/yaml-helper.sh"
+_CONFIG_HELPER_LOADED=0
+if [ -f "$YH" ]; then . "$YH"; _CONFIG_HELPER_LOADED=1; fi
 engine_name() {
   [ -f project.yaml ] || return 0
-  [ -f "$HERE/yaml-get.awk" ] || return 0
-  YG_PATH=engine.name awk -f "$HERE/yaml-get.awk" project.yaml
+  [ "$_CONFIG_HELPER_LOADED" = 1 ] && _yaml_helper_config_ready || return 0
+  _yaml_helper_python_config get_yaml_key project.yaml engine.name
 }
 ENGINE=$(engine_name | tr 'A-Z' 'a-z')
 ROOTS=""
@@ -191,7 +194,10 @@ rule_overwrite() {
   _w=$(overwrite_why "$1")
   # Where $test-setup writes: the test roots of the four engines, CI, the QA
   # evidence folder and the web Playwright config. Other paths never ask test-scaffold.sh.
-  case "$1" in tests/*|.github/*|production/qa/*|Assets/Tests/*|Source/*|playwright.config.ts) ;; *) _w="${_w:--}" ;; esac
+  case "$1" in
+    tests/*|.github/*|production/qa/*|Assets/Tests/*|Source/*|playwright.config.ts|.codex/game-studios/scripts/page-shot.sh|.codex/game-studios/scripts/godot-parse-check.gd) ;;
+    *) _w="${_w:--}" ;;
+  esac
   [ "$_w" = "-" ] && return 0
   if [ -z "$_w" ]; then
     # The files $test-setup creates, as test-scaffold.sh lists them per engine.
@@ -211,55 +217,17 @@ rule_overwrite() {
 }
 
 # --------------------------------------------------------------------- config
-YH="$HERE/../hooks/yaml-helper.sh"
-# yh_const NAME — the lines of the shell string NAME="\ ... " in yaml-helper.sh
-# (config-set.sh reads the same constants the same way).
-yh_const() {
-  awk -v n="$1" '
-    $0 == n "=\"\\" { on = 1; next }
-    on { l = $0; end = (l ~ /"$/); if (end) sub(/"$/, "", l); print l; if (end) exit }
-  ' "$YH"
-}
-# The scalar leaves of a YAML file, read by yaml-get.awk's rules: dotted path,
-# value, line. List items are skipped; a key with no value opens a mapping; the
-# text of a block scalar (a value of | or >, with any indicators) is never keys.
-yaml_leaves() {
-  awk '
-    # opens(s, n): the indent the text of a block scalar opened by line s (at
-    # indent n) must exceed, as in yaml-get.awk; else -1.
-    function opens(s, n,    r, p, v) {
-      r = s
-      if (r == "-" || substr(r, 1, 2) == "- ") {
-        r = substr(r, 2); sub(/^ +/, "", r)
-        if (r ~ /^[|>][-+0-9]*[ \t]*(#.*)?$/) return n
-        n = n + length(s) - length(r)
-      }
-      if (r == "" || r ~ /^[:# \t]/) return -1
-      p = index(r, ":"); if (p == 0) return -1
-      v = substr(r, p + 1); sub(/^[ \t]+/, "", v); sub(/[ \t]+$/, "", v)
-      return (v ~ /^[|>][-+0-9]*[ \t]*(#.*)?$/) ? n : -1
-    }
-    BEGIN { BINMODE = 3; d = 0; blk = -1 }
-    {
-      l = $0; sub(/\r$/, "", l)
-      if (NR == 1 && substr(l, 1, 3) == "\357\273\277") l = substr(l, 4)
-      n = 0; while (substr(l, n + 1, 1) == " ") n++
-      s = substr(l, n + 1); c = substr(s, 1, 1)
-      t = s; sub(/^[ \t]+/, "", t)
-      if (t == "" || substr(t, 1, 1) == "#") next
-      if (blk >= 0) { if (n > blk) next; blk = -1 }
-      blk = opens(s, n)
-      if (c == "-" || c == "\t") next
-      p = index(s, ":"); if (p <= 1) next
-      k = substr(s, 1, p - 1); v = substr(s, p + 1); sub(/^[ \t]+/, "", v)
-      while (d > 0 && ind[d] >= n) d--
-      full = ""; for (i = 1; i <= d; i++) full = full keys[i] "."; full = full k
-      if (v == "" || substr(v, 1, 1) == "#") { d++; ind[d] = n; keys[d] = k; next }
-      q = substr(v, 1, 1)
-      if (q == "\"" || q == "'"'"'") { v = substr(v, 2); e = index(v, q); if (e) v = substr(v, 1, e - 1) }
-      else { e = index(v, " #"); if (e) v = substr(v, 1, e - 1); sub(/[ \t]+$/, "", v) }
-      printf "%s\t%s\t%d\n", full, v, NR
-    }' "$1"
+_yaml_config_write_guard() {
+  _path="$1"; _new="${2:-$1}"
+  [ -f "$YH" ] || { printf 'SKIPPED\tconfig\tyaml-helper.sh is missing; the shared config schema reader lives there\n'; return 0; }
+  [ "$_CONFIG_HELPER_LOADED" = 1 ] || { . "$YH"; _CONFIG_HELPER_LOADED=1; }
+  _yaml_helper_config_ready || { printf 'SKIPPED\tconfig\tpackaged Python schema reader is unavailable\n'; return 0; }
+  local rows
+  rows=$(STUDIO_PROJECT_ROOT="$PWD" _yaml_helper_python_config config_write_guard "$_path" "$_new") || {
+    printf 'SKIPPED\tconfig\tpackaged Python schema reader failed\n'; return 0;
+  }
+  applied config
+  [ -z "$rows" ] || printf '%s\n' "$rows"
 }
 rule_config() {
   _path="$1"; _new="${2:-$1}"
@@ -271,38 +239,11 @@ rule_config() {
       printf 'REVIEW_MODE\t%s\t%s\t%s\n' "$_path" "${_v%%	*}" "${_v##*	}"
       [ -n "$_v" ] || printf 'REVIEW_MODE\t%s\t-\t-\n' "$_path"
       return 0 ;;
-    project.yaml|project.local.yaml) applied config ;;
+    project.yaml|project.local.yaml) ;;
     *) return 0 ;;
   esac
   [ -f "$_new" ] || return 0
-  if [ ! -f "$YH" ]; then
-    printf 'SKIPPED\tconfig\tyaml-helper.sh is missing; the allowed values and the local whitelist live there\n'
-    return 0
-  fi
-  _old=""
-  [ "$_new" != "$_path" ] && [ -f "$_path" ] && _old=$(yaml_leaves "$_path")
-  { printf 'E\t%s\n' "$(yh_const _yaml_helper_enums)" | sed '1!s/^/E	/'
-    printf 'W\t%s\n' "$(yh_const _yaml_helper_locally_overridable)" | sed '1!s/^/W	/'
-    printf '%s\n' "$_old" | sed '/^$/d; s/^/O	/'
-    yaml_leaves "$_new" | sed 's/^/N	/'
-  } | P="$_path" awk -F '\t' '
-    $1 == "E" { i = index($2, "::"); if (i) AL[substr($2, 1, i - 1)] = substr($2, i + 2); next }
-    $1 == "W" { if ($2 != "") WL[$2] = 1; next }
-    $1 == "O" { OV[$2] = $3; HAD[$2] = 1; next }
-    $1 == "N" {
-      k = $2; v = $3; ln = $4; p = ENVIRON["P"]
-      changed = !(k in HAD) || OV[k] != v
-      # testing.strict as one scalar is the back-compat boolean (yaml-helper.sh).
-      al = (k in AL) ? AL[k] : (k == "testing.strict" ? "true|false" : "")
-      if (al != "" && changed && index("|" al "|", "|" v "|") == 0)
-        printf "ENUM\t%s\t%s\t%s\t%s\t%d\n", p, k, v, al, ln
-      # schema_version and framework.* are file metadata, not settings, so the
-      # local file may carry them (validate_local_scope exempts the same two).
-      if (p == "project.local.yaml" && !(k in WL) && k != "schema_version" && k !~ /^framework\./ && !(k in HAD))
-        printf "NOT_LOCAL\t%s\t%s\t%d\n", p, k, ln
-      if (k == "modes.review_mode" && changed)
-        printf "REVIEW_MODE\t%s\t%s\t%d\n", p, v, ln
-    }'
+  _yaml_config_write_guard "$_path" "$_new"
 }
 
 # ------------------------------------------------------------------ prototype

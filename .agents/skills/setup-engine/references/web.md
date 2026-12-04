@@ -23,7 +23,7 @@ as it is and **change no file of the game**. Nothing is converted: its bundler,
 language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
 8 and 12, still apply); the scaffold is for a project with no web code yet.
 
-1. **Read it:** `python scripts/codex/studio.py helper web-detect.sh`. It reads files only.
+1. **Read it:** `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper web-detect.sh`. It reads files only.
 2. **`workspaces yes`:** stop, writing nothing: "This is a monorepo (<where>).
    Codex Game Studios does not cover workspaces yet: open one game's own folder as the project
    and run `$setup-engine web` there."
@@ -73,12 +73,12 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
    never fall back to `npm install`, which rewrites the lockfile. `install -`
    (no lockfile): an install would write one, so do not run it; say "install
    the dependencies your usual way, then run `$smoke-check`". Then run the
-   `build` command and `python scripts/codex/studio.py helper test-run.sh web`, and report each:
+   `build` command and `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper test-run.sh web`, and report each:
    command, exit code, the `runner` and `rule` rows. `web:no-test-script` is
    `NOT ASSESSED — no tests`. A build writes only to the project's own output
    folder.
 9. **Look:** shoot the build's own `index.html` from disk:
-   `python scripts/codex/studio.py helper page-shot.sh <build folder>/index.html
+   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper page-shot.sh <build folder>/index.html
    production/qa/evidence/setup-engine-web/01-first-screen.png --software
    --file-access`. `--file-access` lets the page load its module scripts and
    its own images and data, as it does from a server. Read the image and say
@@ -210,7 +210,7 @@ differs. Use the lockfile for the installed project versions. Report differences
 ## W5. The scaffold (Section 7.5)
 
 1. Show what would be made:
-   `python scripts/codex/studio.py helper web-scaffold.sh --dry-run --title "<the game's name>" --starter <starter>`
+   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper web-scaffold.sh --dry-run --title "<the game's name>" --starter <starter>`
    — the brief's working title, else the project folder's name; the starter from
    W2 (its `starter` row names the library and version). Each
    `WOULD_CREATE` row is a file; each `gitignore … missing` row is a line the
@@ -225,24 +225,22 @@ differs. Use the lockfile for the installed project versions. Report differences
    Declined or offline: say what still works (`$prototype`, `page-shot.sh`), and
    that the build and the tests wait for `npm ci`.
 
-## W6. Build, test and look
+## W6. Build, run the unit tests and look
 
 After `npm ci`, run each and report its command, exit code and result:
 
 1. `npm run build`: the type check (`tsc --noEmit`), then `dist/`.
-2. `python scripts/codex/studio.py helper test-run.sh web`: Vitest, then Playwright on the
-   single-file build, each read apart (`rule` row).
-   - **No browser** (`browser -` or `rule web:no-browser`): Playwright uses the
-     browser `page-shot.sh --which` finds. Ask before
-     `npx playwright install chromium-headless-shell` (a download of about
-     100 MB to your home folder), then run the tests again. Declined: the
-     browser tests are `NOT ASSESSED — no browser`, by name.
-3. Keep one screenshot: `python scripts/codex/studio.py helper page-shot.sh dist-single/index.html
+2. `npm run test:unit` runs Vitest. `npm run build:single` prepares the single-file
+   build for the screenshot. In a new scaffold, Playwright runs after `$test-setup`
+   has added the browser configuration and boot test. Report browser tests as
+   `NOT ASSESSED — Playwright setup pending` until then.
+3. Keep one screenshot: `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper page-shot.sh dist-single/index.html
    production/qa/evidence/setup-engine-web/01-title.png`. Read the image and say
    what is on screen; the title screen shows the game's name and its controls.
    This is the project's first retained evidence.
 
-`$test-setup` then adds the CI workflow and the tests README.
+`$test-setup` previews the browser tests, project browser helper, CI workflow and
+the tests README. It creates the approved missing files.
 
 ## W7. No engine specialist agent (Section 9)
 

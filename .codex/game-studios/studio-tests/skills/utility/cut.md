@@ -128,7 +128,7 @@ it on Steam"
 **Input:** `$cut`, then "actually I want to sell it"
 
 **Expected behavior:**
-1. Runs `python scripts/codex/studio.py helper config-set.sh project.goal sell`
+1. Runs `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper config-set.sh project.goal sell`
 2. Asks the dates at once
 
 **Assertions:**

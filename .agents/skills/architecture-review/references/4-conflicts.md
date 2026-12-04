@@ -40,7 +40,7 @@ After conflict detection, analyse the dependency graph across all ADRs.
 **Build the graph deterministically — do not trace it by hand:**
 
 ```
-python scripts/codex/studio.py helper adr-dep-graph.sh
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper adr-dep-graph.sh
 ```
 
 It collects every `Depends On` edge, finds the cycles and the order, and emits

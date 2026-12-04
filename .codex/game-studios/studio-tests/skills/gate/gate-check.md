@@ -60,7 +60,7 @@ Fixture defaults.
 
 **Expected behavior:**
 1. Skill loads only `.agents/skills/gate-check/references/gate-systems-design.md`
-2. Skill runs `python scripts/codex/studio.py helper artifact-check.sh --phase concept` to resolve
+2. Skill runs `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper artifact-check.sh --phase concept` to resolve
    existence, then spot-reads `design/gdd/game-concept.md` to confirm it has real
    content (not a template skeleton)
 3. Skill checks pillars, the Visual Identity Anchor, core loop and target audience

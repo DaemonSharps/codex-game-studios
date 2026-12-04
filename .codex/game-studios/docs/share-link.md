@@ -12,7 +12,7 @@ public, picking a price or entering a jam is the person's own step, outside this
 
 | Game | Make the build | It runs when |
 |---|---|---|
-| One-shot | `bash .codex/game-studios/scripts/one-shot-share.sh prototypes/<name>` makes `prototypes/<name>/dist/` (no tweak panel, no working files) | its last check passed (the build's self-check, or the light check after a change) and no `found` row came back |
+| One-shot | `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper one-shot-share.sh prototypes/<name>` makes `prototypes/<name>/dist/` (no tweak panel, no working files) | its last check passed (the build's self-check, or the light check after a change) and no `found` row came back |
 | Grown web project | `npm run build` makes `dist/` | `npm run smoke` passed after the last change |
 
 If the check failed or was not run, say so and fix or run it first. Never share a build that has
@@ -29,7 +29,7 @@ Ask which, in one plain question. With no answer, offer the itch.io page.
 
 ## 3. A hidden itch.io page
 
-**Make the zip.** `bash .codex/game-studios/scripts/itch-zip.sh --dist <the build folder> --out <name>-web.zip`
+**Make the zip.** `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper itch-zip.sh --dist <the build folder> --out <name>-web.zip`
 (the build folder is `prototypes/<name>/dist` or `dist`). It puts `index.html` at the top of
 the zip and checks itch.io's limits: at most 1,000 files, 500 MB in all, 200 MB for one file.
 An `over` row or `not_assessed` stops here: say what it found.

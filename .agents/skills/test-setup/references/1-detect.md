@@ -20,10 +20,14 @@
    - Glob `.github/workflows/` — does a CI workflow file exist?
    - Glob `addons/gdUnit4/bin/GdUnitCmdTool.gd` (Godot — note the capital U) or
      `Assets/Tests/EditMode/` (Unity) or `Source/*/Private/Tests/` (Unreal) or
-     `package.json` and `playwright.config.ts` (Web) for
+     `package.json` and the existing `playwright.config.*` (Web) for
      engine-specific artifacts. These are the **test roots** in
      `.codex/game-studios/docs/directory-structure.md`; tests anywhere else are never compiled
      on Unity or Unreal.
+   - In Godot, include `.codex/game-studios/scripts/godot-parse-check.gd` in the
+     existing-file check. If it is missing, continue to the plan even when the
+     test runner and CI already exist. In Web, preserve an existing Playwright
+     config under any supported extension and check its actual test directory.
 
 3. **Report findings**:
    - "Engine: [engine]. Test directory: [found / not found]. CI workflow: [found / not found]."

@@ -427,7 +427,7 @@ RG_CMD="$CMD" RG_REG="$RG_REG" RG_SYS="$RG_SYS" RG_ARG="$RG_ARG" RG_NAMES="$RG_N
   # opens(s, n): when line s (at indent n, its leading spaces removed) opens a
   # block scalar (a value of | or >, with any indicators), the indent its text
   # must exceed; else -1. The text is never a section, an entry, a field or a
-  # tab in the indent: yaml-get.awk reads by the same rule.
+  # tab in the indent: the shared Python YAML reader rejects it the same way.
   function opens(s, n,    r, p, v) {
     r = s
     if (r == "-" || substr(r, 1, 2) == "- ") {
