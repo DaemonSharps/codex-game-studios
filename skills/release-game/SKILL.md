@@ -38,7 +38,6 @@ Before delegating or writing release artifacts, resolve `project.stage` with `st
 - If the value is unset, report `NOT ASSESSED — project stage is unset` and stop the release workflow. Ask the owner to run `$check-stage-readiness release` and confirm the transition before retrying.
 - If the value is invalid, report the configured value and allowed stages (`Concept`, `Pre-production`, `Production`, `Polish`, `Release`) and stop. Never infer `Concept` or use a legacy file.
 - Proceed only when the resolved value is `Release`. Require the most recent stage-gate record to show PASS, or CONCERNS explicitly accepted by the user. If it is absent or not successful, report `NOT ASSESSED` or the recorded failure and stop. Preserve this gate evidence in the release plan and go/no-go record.
-- If `production/stage.txt` exists, state that it was ignored and did not affect the decision.
 ## Workstreams
 
 - Release planning, quality, security, localization, deployment, and post-release checks.

@@ -22,4 +22,4 @@ If the target phase or required evidence is unavailable, ask for the missing cho
 - If the user declines that estimate, stop without writing a stage.
 - On PASS, ask for explicit advancement confirmation; on accepted CONCERNS, record each accepted risk and require explicit consent. Then invoke `set-stage.sh` and verify its `stage_yaml` readback.
 - On FAIL or NOT ASSESSED, never invoke the stage writer.
-- When writing a confirmed transition, `production/stage.txt` must remain byte-for-byte unchanged (and must not be created when absent).
+- A confirmed transition writes only `project.stage` in `project.yaml`.

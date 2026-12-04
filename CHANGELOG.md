@@ -1,5 +1,10 @@
 # Codex Game Studios changelog
 
+## 0.4.0
+
+- Prepare the plugin listing for the public catalog with publisher, category, descriptions, capabilities, starter prompts, and brand colors; publication remains separate.
+- Use only `project.yaml` for the shared project stage. An unset stage stays unset, invalid values are reported, and existing `production/stage.txt` files are ignored.
+
 ## 0.3.0 (unreleased)
 
 - Publish 76 distinct skills directly under `skills/`; rename 17 unclear commands and remove three aliases.
