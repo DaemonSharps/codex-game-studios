@@ -4,10 +4,10 @@ The plugin provides game development workflows. Keep game-specific output in the
 
 ## Where to make changes
 
-- Edit a skill in `.agents/skills/<name>/SKILL.md`. Its YAML front matter declares its name and description. Put skill-local references beside it. In a marketplace install the skill directory belongs to the plugin, while the working directory belongs to the game.
-- Edit role instructions in `.codex/agents/<name>.toml`. Describe the role's domain, deliverables and collaboration protocol. Named roles run with the capabilities available in the Codex session.
-- Place shared rules, templates and Bash helpers under `.codex/game-studios/`. Resolve game files from the game root. Keep the matching reference index up to date.
-- Project hooks are optional. Their events are configured in `.codex/hooks.json` and handled by `scripts/codex/hooks.py`. Document event or dependency changes in both language guides.
+- Edit a skill in `skills/<name>/SKILL.md`. Its YAML front matter declares its name and description. Put skill-local references beside it. In a marketplace install the skill directory belongs to the plugin, while the working directory belongs to the game.
+- Describe delegation inside each workflow skill: state the subagent's task, inputs, file boundaries and expected result. Use built-in Codex subagents for specialized work and independent review.
+- Place shared rules, templates and Bash helpers under `resources/studio/`. Resolve game files from the game root. Keep the matching reference index up to date.
+- Project hooks are optional. The package template is `resources/project-templates/codex-hooks.json`; setup installs it as the game's `.codex/hooks.json` and installs `scripts/codex/hooks.py` beside the game launcher. Document event or dependency changes in both language guides.
 
 ## Verify the change
 
@@ -21,4 +21,4 @@ python scripts/codex/hooks.py --self-test
 
 For changes affecting setup, preview and apply it in an empty temporary game folder. Repeat setup to check that existing paths are kept. For a workflow change, invoke the skill in Codex and report the scenario and outcome. Verify Bash helper changes on the platforms affected.
 
-Respect the game's approval gates for drafts, implementation, commits and release. Keep changes within the task's agreed file boundaries.
+Follow the [collaboration protocol](docs/COLLABORATIVE-DESIGN-PRINCIPLE.md). An approved design plus an implementation request covers edits and checks within that scope; obtain a new decision for material creative changes and authorization for publication or release. Keep changes within the task's agreed file boundaries.

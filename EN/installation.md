@@ -36,25 +36,23 @@ To run a helper in a terminal, choose the package and game directory explicitly.
 python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" path
 ```
 
-Use the packaged invocation above for games with an older copied launcher. A current project-local copy can select a package with `--package` or `STUDIO_PACKAGE_ROOT`. Ask Codex for the package path if you need it. [How skills select the package](../resources/package-context.md)
+Use the packaged invocation above for direct helper calls. Ask Codex for the installed package path if you need it. [How skills select the package](../resources/package-context.md)
 
 After installation and verification in the game, you can remove the separate `codex-game-studios` working clone. Codex manages the plugin cache.
 
 ## Subagent models
 
-Lightweight workflows use Codex's built-in subagents. For Studio workflows, use `$game-studios-setup` to preview and install selected roles under the game's `.codex/agents/`. Codex reads a shared model setting from `[agents].default_subagent_model` in the game's `.codex/config.toml` when configured. Start a new chat in the trusted project after editing the TOML file.
+Studio workflows use built-in Codex subagents for bounded implementation and independent review. Each assignment names its inputs, file boundaries and expected result. The plugin does not install role definitions in the game. Codex reads local settings from the game's `.codex/config.toml` when present.
 
-To select models for individual roles, add them to `project.yaml`:
+Configure model overrides for supported built-in subagents in the game's Codex settings when needed:
 
-```yaml
-subagents:
-  models:
-    qa-tester: gpt-6-sol
-    technical-director: gpt-6.2-astra
+```toml
+[agents]
+default_subagent_model = "gpt-6-luna"
 ```
 
-The Studio coordinator passes the selected model to Codex when spawning the role. A model set in the role definition takes precedence. To locate legacy profile and project definitions before migrating, run `project_roles.py inspect` with the game path and selected roles as shown in the model guide. [Model selection and migration](../.codex/game-studios/docs/model-tiers.md)
+Use the model IDs supported by the current Codex session. [Codex subagents](https://developers.openai.com/codex/subagents)
 
 ## Use a local clone as a project template
 
-Open a clone of `codex-game-studios` as a project in Codex Desktop, or start Codex CLI in the clone's root. Codex reads skills from `.agents/skills/` and roles from `.codex/agents/`. Pick a starting workflow that fits your task. [Studio workflows](workflows.md)
+Open a clone of `codex-game-studios` as a project in Codex Desktop, or start Codex CLI in the clone's root. Codex reads the published skills from `skills/`. Pick a starting workflow that fits your task. [Studio workflows](workflows.md)

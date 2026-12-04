@@ -14,7 +14,7 @@ import sys
 
 LAUNCHER = Path("scripts/codex/studio.py")
 LAUNCHER_ROOT = Path(__file__).resolve().parents[2]
-RUNTIME = Path(".codex/game-studios")
+RUNTIME = Path("resources/studio")
 PLUGIN_NAME = "codex-game-studios"
 YAML_HELPER = Path("hooks/yaml-helper.sh")
 YAML_LOOKUPS = {
@@ -153,7 +153,7 @@ def main() -> int:
             return run_script(project, package, YAML_HELPER, options.arguments)
 
         if not re.fullmatch(r"[a-z][a-z0-9-]*\.sh", options.name):
-            parser.error("helper name must be an .sh filename in .codex/game-studios/scripts/")
+            parser.error("helper name must be an .sh filename in resources/studio/scripts/")
         return run_script(project, package, Path("scripts") / options.name, options.arguments)
     except (OSError, RuntimeError) as error:
         parser.exit(1, f"{error}\n")

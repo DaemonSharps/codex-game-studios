@@ -1,0 +1,5 @@
+interface:
+  display_name: "Project Settings"
+  short_description: "Inspect and update project configuration."
+policy:
+  allow_implicit_invocation: false

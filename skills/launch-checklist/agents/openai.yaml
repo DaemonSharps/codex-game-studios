@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prepare a launch checklist"
+  short_description: "Assess launch readiness and identify unresolved checks."

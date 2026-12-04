@@ -1,0 +1,5 @@
+interface:
+  display_name: "Test Skills"
+  short_description: "Validate skill structure and behavior."
+policy:
+  allow_implicit_invocation: false

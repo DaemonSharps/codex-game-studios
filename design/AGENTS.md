@@ -18,9 +18,9 @@ The 8 GDD sections, in order:
 `standard` (Overview, Detailed Rules, Edge Cases, Dependencies, Acceptance
 Criteria, plus Formulas when the system has math); none at `minimal`, where
 `design/game-brief.md` is the design record instead of a GDD. Resolve the tier
-before flagging a section as missing — see `.codex/game-studios/docs/workflow-modes.md`.
+before flagging a section as missing — see `resources/studio/docs/workflow-modes.md`.
 
-**Section-name alias:** the GDD template and `$design-system` author section 3
+**Section-name alias:** the GDD template and `$design-game-system` author section 3
 as `## Detailed Design`; the standard calls it **Detailed Rules**. Same required
 section — accept either heading, never rewrite one into the other.
 
@@ -31,7 +31,7 @@ section — accept either heading, never rewrite one into the other.
 **Design order:** Foundation → Core → Feature → Presentation → Polish
 
 **Validation:** Run `$design-review [path]` after authoring any GDD.
-Run `$review-all-gdds` after completing a set of related GDDs.
+Run `$review-game-design` after completing a set of related GDDs.
 
 ## Quick Specs (`design/quick-specs/`)
 
@@ -45,11 +45,11 @@ Use `$quick-design` to author.
 - Interaction pattern library: `design/ux/interaction-patterns.md`
 - Accessibility requirements: `design/accessibility-requirements.md`
 
-Use `$ux-design` to author. Validate with `$ux-review` before passing to `$team-ui`.
+Use `$ux-design` to author. Validate with `$ux-review` before passing to `$develop-ui`.
 
 > **Accessibility requirements sit OUTSIDE `design/ux/` on purpose.** They are a
 > project-wide standard the per-screen specs consult, not a spec for one screen.
-> `.codex/game-studios/docs/workflow-catalog.yaml`, the Pre-Production, Production and Polish
+> `resources/studio/docs/workflow-catalog.yaml`, the Pre-Production, Production and Polish
 > gates, and `$architecture-review` all check `design/accessibility-requirements.md`
 > at that exact path. Do not "tidy" it under `design/ux/` — every one of those
 > checks would stop matching, and the Technical Setup → Pre-Production gate would

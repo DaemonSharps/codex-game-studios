@@ -1,5 +1,12 @@
 # Codex Game Studios changelog
 
+## 0.3.0 (unreleased)
+
+- Publish 76 distinct skills directly under `skills/`; rename 17 unclear commands and remove three aliases.
+- Keep shared Studio data under `resources/studio/`; create game-owned helpers under `.game-studios/` only when needed.
+- Use built-in Codex subagents for bounded work and independent review. Remove packaged TOML roles and the game role installer.
+- Remove the technical-preferences fallback and keep optional project hooks in the game.
+
 ## 0.2.1
 
 - Game projects read shared rules, templates, workflow specs and helpers from the installed Codex plugin. Setup creates missing project files.

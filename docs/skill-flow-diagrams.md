@@ -16,7 +16,7 @@ rigor changes what is required, not what is allowed. `$next-step` follows this r
 `minimal`.
 
 ```
-MINIMAL PATH (modes.rigor: minimal — the default; no $gate-check, stage stays Concept)
+MINIMAL PATH (modes.rigor: minimal — the default; no $check-stage-readiness, stage stays Concept)
   $prototype ("make me a game") ───────────────────────────────► design/game-brief.md (one page)
         │                                                          + prototypes/[name]/ (playable browser game)
         ▼
@@ -29,10 +29,10 @@ MINIMAL PATH (modes.rigor: minimal — the default; no $gate-check, stage stays 
   say the next feature to $prototype ──────────────────────────► built, its touched parts checked,
         │                                                        kept as a commit or undone
         │
-        └── again for the next feature; $cut when it is close to finished
+        └── again for the next feature; $reduce-scope when it is close to finished
 
   Stories only when you ask for them, or in studio mode:
-  $create-stories → $dev-story ↔ $story-done (the brief's build order is the plan)
+  $create-stories → $implement-story ↔ $complete-story (the brief's build order is the plan)
 
   Side roads: $setup-engine for an engine other than web, or later · $prototype --spike
   for a quick test of one mechanic · $brainstorm when there is no idea yet
@@ -55,19 +55,19 @@ PHASE 1: CONCEPT
   $design-review [game-concept.md] ────────────────────────────► concept validated
   $art-bible ──────────────────────────────────────────────────► design/art/art-bible.md
   $map-systems ────────────────────────────────────────────────► design/gdd/systems-index.md
-  $gate-check ─────────────────────────────────────────────────► PASS → advance to systems-design
+  $check-stage-readiness ─────────────────────────────────────────────────► PASS → advance to systems-design
         │
         ▼
 PHASE 2: SYSTEMS DESIGN
   $map-systems next ───────────────────────────────────────────► picks the next system to design
         │
         ▼ (for each system, in dependency order)
-  $design-system [name] ──────────────────────────────────────► design/gdd/[system].md
+  $design-game-system [name] ──────────────────────────────────────► design/gdd/[system].md
   $design-review [system].md ─────────────────────────────────► per-GDD review comments
         │
         ▼ (after all MVP GDDs done)
-  $review-all-gdds ────────────────────────────────────────────► design/gdd/gdd-cross-review-[date].md
-  $gate-check ─────────────────────────────────────────────────► PASS → advance to technical-setup
+  $review-game-design ────────────────────────────────────────────► design/gdd/gdd-cross-review-[date].md
+  $check-stage-readiness ─────────────────────────────────────────────────► PASS → advance to technical-setup
         │
         ▼
 PHASE 3: TECHNICAL SETUP
@@ -79,13 +79,13 @@ PHASE 3: TECHNICAL SETUP
   $test-helpers ───────────────────────────────────────────────► tests/helpers/ (engine-specific library)
   $ux-design accessibility ─────────────────────────────────────► design/accessibility-requirements.md
   $ux-design patterns ──────────────────────────────────────────► design/ux/interaction-patterns.md
-  $gate-check ─────────────────────────────────────────────────► PASS → advance to pre-production
+  $check-stage-readiness ─────────────────────────────────────────────────► PASS → advance to pre-production
         │
         ▼
 PHASE 4: PRE-PRODUCTION
   [UX — before epics, so specs exist when stories are written]
   $ux-design [screen/hud] ──────────────────────────────────────► design/ux/*.md
-  $ux-review ──────────────────────────────────────────────────► UX specs approved (HARD gate for $team-ui)
+  $ux-review ──────────────────────────────────────────────────► UX specs approved (HARD gate for $develop-ui)
 
   [Vertical slice — before epics, validate full game loop]
   $vertical-slice ─────────────────────────────────────────────► prototypes/[name]-vertical-slice/REPORT.md
@@ -95,7 +95,7 @@ PHASE 4: PRE-PRODUCTION
   $create-epics [layer] ───────────────────────────────────────► production/epics/*/EPIC.md
   $create-stories [epic-slug] ─────────────────────────────────► production/epics/*/story-*.md
   $sprint-plan new ────────────────────────────────────────────► production/sprints/sprint-001.md
-  $gate-check ─────────────────────────────────────────────────► PASS → advance to production
+  $check-stage-readiness ─────────────────────────────────────────────────► PASS → advance to production
         │
         ▼
 PHASE 5: PRODUCTION (repeating sprint loop)
@@ -103,7 +103,7 @@ PHASE 5: PRODUCTION (repeating sprint loop)
   $story-readiness [story] ────────────────────────────────────► story validated READY
         │
         ▼ (pick up and implement)
-  $dev-story [story] ──────────────────────────────────────────► routes to correct programmer agent
+  $implement-story [story] ──────────────────────────────────────────► routes to correct programmer agent
         │
         ▼ (during implementation, as needed)
   $code-review ────────────────────────────────────────────────► code review report
@@ -113,7 +113,7 @@ PHASE 5: PRODUCTION (repeating sprint loop)
   $bug-triage ─────────────────────────────────────────────────► bugs re-prioritized + assigned
 
   [Team skills for feature areas — spawn when working a full feature]
-  $team-combat / $team-narrative / $team-ui / $team-level / $team-audio
+  $develop-combat / $develop-narrative / $develop-ui / $develop-level / $develop-audio
 
   [QA cycle per sprint]
   $qa-plan ────────────────────────────────────────────────────► production/qa/qa-plan-[sprint-slug]-[date].md
@@ -123,12 +123,12 @@ PHASE 5: PRODUCTION (repeating sprint loop)
   $test-flakiness ─────────────────────────────────────────────► flaky test report
         │
         ▼
-  $story-done [story] ─────────────────────────────────────────► story closed + next surfaced
+  $complete-story [story] ─────────────────────────────────────────► story closed + next surfaced
   $sprint-plan [next] ─────────────────────────────────────────► next sprint
         │
         ▼ (after Production milestone)
   $milestone-review ───────────────────────────────────────────► milestone report
-  $gate-check ─────────────────────────────────────────────────► PASS → advance to polish
+  $check-stage-readiness ─────────────────────────────────────────────────► PASS → advance to polish
         │
         ▼
 PHASE 6: POLISH
@@ -137,28 +137,28 @@ PHASE 6: POLISH
   $asset-audit ────────────────────────────────────────────────► asset compliance report
   $tech-debt ──────────────────────────────────────────────────► docs/tech-debt-register.md
   $soak-test ──────────────────────────────────────────────────► soak test protocol + results
-  $team-polish ────────────────────────────────────────────────► polish sprint orchestrated
-  $team-qa ────────────────────────────────────────────────────► full QA cycle sign-off
+  $polish-game ────────────────────────────────────────────────► polish sprint orchestrated
+  $run-qa-cycle ────────────────────────────────────────────────────► full QA cycle sign-off
   $security-audit ─────────────────────────────────────────────► production/security/security-audit-[date]-[scope].md
   $localize qa ────────────────────────────────────────────────► production/localization/loc-qa-[locale]-[date].md
   $release-checklist ──────────────────────────────────────────► production/releases/release-checklist-[version].md
   $write-changelog ──────────────────────────────────────────────────► docs/CHANGELOG.md
   $patch-notes ────────────────────────────────────────────────► docs/patch-notes/[version].md (draft)
-  $gate-check ─────────────────────────────────────────────────► PASS → advance to release
+  $check-stage-readiness ─────────────────────────────────────────────────► PASS → advance to release
         │
         ▼
 PHASE 7: RELEASE
   $launch-checklist ───────────────────────────────────────────► launch readiness report
-  $team-release ───────────────────────────────────────────────► release pipeline orchestrated
+  $release-game ───────────────────────────────────────────────► release pipeline orchestrated
         │
         ▼ (post-launch, ongoing)
   $hotfix ─────────────────────────────────────────────────────► emergency fix with audit trail
-  $team-live-ops ──────────────────────────────────────────────► live-ops content plan
+  $run-live-ops ──────────────────────────────────────────────► live-ops content plan
 ```
 
 ---
 
-## Skill Chain: $design-system in Detail
+## Skill Chain: $design-game-system in Detail
 
 How a single GDD gets authored, reviewed, and handed to architecture:
 
@@ -168,13 +168,12 @@ game-concept.md (input)
 upstream GDDs (input, if any)
         │
         ▼
-$design-system [name]
+$design-game-system [name]
         │
         ├── Pre-check: feasibility table + engine risk flags
         │
-        ├── Section cycle × 8:
-        │     question → options → decision → draft → approval → WRITE
-        │     [each section written to file immediately after approval]
+        ├── Clarify creative choices and agree on the design
+        ├── Build the approved sections within the requested scope
         │
         └── Output: design/gdd/[system].md (complete, all 8 sections)
                 │
@@ -186,7 +185,7 @@ $design-system [name]
                 └── MAJOR REVISION → significant redesign needed before next system
                         │
                         ▼ (after all MVP GDDs + cross-review)
-                $review-all-gdds
+                $review-game-design
                         │
                         └── Output: gdd-cross-review-[date].md
 ```
@@ -218,7 +217,7 @@ $ux-review design/ux/
         └── MAJOR REVISION → fundamental UX problems → redesign before epics
                 │
                 ▼ (after APPROVED — in Phase 5 when implementing UI features)
-        $team-ui
+        $develop-ui
                 │
                 ├── Phase 1: $ux-design (if any specs still missing) + $ux-review
                 ├── Phase 2: visual design (art-director)
@@ -228,7 +227,7 @@ $ux-review design/ux/
 
 Note: $ux-design accessibility and $ux-design patterns belong in Phase 3
       (Technical Setup); $ux-design screen/hud and $ux-review belong in Phase 4
-      (Pre-Production). $team-ui belongs in Phase 5 (Production) when a UI
+      (Pre-Production). $develop-ui belongs in Phase 5 (Production) when a UI
       feature is being built.
 ```
 
@@ -246,7 +245,7 @@ $story-readiness [story]
         └── BLOCKED → ADR still Proposed, or upstream story incomplete
                 │
                 ▼ (after READY)
-        $dev-story [story]
+        $implement-story [story]
                 │
                 ├── Reads: story file, linked GDD requirement, ADR decisions, control manifest
                 ├── Routes to: gameplay-programmer / engine-programmer / ui-programmer / etc.
@@ -259,7 +258,7 @@ $story-readiness [story]
                 $test-evidence-review → validate test files and manual evidence quality
                         │
                         ▼
-                $story-done [story]
+                $complete-story [story]
                         │
                         ├── COMPLETE → Status: Complete, sprint-status.yaml updated, next story surfaced
                         ├── COMPLETE WITH NOTES → complete but some criteria deferred (logged)
@@ -286,7 +285,7 @@ $create-epics [layer]
                 ▼
         $story-readiness [story]
                 │
-                ├── READY → $dev-story → implement → $story-done
+                ├── READY → $implement-story → implement → $complete-story
                 ├── NEEDS WORK → resolve gaps → re-run
                 └── BLOCKED → fix upstream dependency first
 ```
@@ -336,7 +335,7 @@ $qa-plan [sprint or feature]
 
 [Phase 6 — extended stability testing]
 $soak-test ─────────────────────────────────────────────────────► soak test protocol + observed results
-$team-qa ───────────────────────────────────────────────────────► full QA cycle sign-off for release gate
+$run-qa-cycle ───────────────────────────────────────────────────────► full QA cycle sign-off for release gate
 
 [Ongoing — bug management]
 $bug-report ────────────────────────────────────────────────────► production/qa/bugs/BUG-NNNN.md
@@ -353,10 +352,10 @@ $skill-test [static|spec|category|audit] ─────────────
 For projects with existing work (use `$start` option D or run directly):
 
 ```
-$project-stage-detect    → stage detection report
+$assess-project-stage    → stage detection report
         │
         ▼
-$adopt
+$audit-existing-game
         │
         ├── Phase 1: detect what exists
         ├── Phase 2: FORMAT audit (not just existence)
@@ -366,9 +365,9 @@ $adopt
         └── Phase 6: fix most urgent gap inline (optional)
                 │
                 ▼
-        $design-system retrofit [path]    → fills missing GDD sections
+        $design-game-system retrofit [path]    → fills missing GDD sections
         $architecture-decision retrofit [path] → fills missing ADR sections
-        $gate-check                       → where are you in the pipeline?
+        $check-stage-readiness                       → where are you in the pipeline?
 ```
 
 ---
@@ -394,15 +393,15 @@ $adopt
 | Brand new, no idea | `$start` → `$brainstorm` |
 | Have a concept, no engine | `$setup-engine` |
 | Have concept + engine | `$map-systems` |
-| Mid-systems design | `$design-system [next system]` or `$map-systems next` |
-| All GDDs done | `$review-all-gdds` → `$gate-check` |
+| Mid-systems design | `$design-game-system [next system]` or `$map-systems next` |
+| All GDDs done | `$review-game-design` → `$check-stage-readiness` |
 | In technical setup | `$create-architecture` → `$architecture-decision` |
 | Starting UX design | `$ux-design screen [name]` or `$ux-design hud` |
 | Scaffolding tests | `$test-setup` → `$test-helpers` |
-| Have stories, ready to code | `$story-readiness [story]` → `$dev-story [story]` |
-| Story done | `$story-done [story]` |
+| Have stories, ready to code | `$story-readiness [story]` → `$implement-story [story]` |
+| Story done | `$complete-story [story]` |
 | Running QA for a sprint | `$qa-plan` → `$smoke-check` → `$regression-suite` |
 | Bug backlog needs sorting | `$bug-triage` |
 | Extended stability testing | `$soak-test` |
 | Not sure | `$next-step` |
-| Existing project | `$adopt` |
+| Existing project | `$audit-existing-game` |

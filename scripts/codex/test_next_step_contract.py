@@ -3,8 +3,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-NEXT_STEP = ROOT / ".agents/skills/next-step/SKILL.md"
-HELP_ALIAS = ROOT / ".agents/skills/help/SKILL.md"
+NEXT_STEP = ROOT / "skills/next-step/SKILL.md"
+HELP_ALIAS = ROOT / "skills/help"
 
 
 class NextStepRoutingContractTests(unittest.TestCase):
@@ -34,10 +34,8 @@ class NextStepRoutingContractTests(unittest.TestCase):
         self.assertIn("Do not enumerate skill", inventory)
         self.assertNotIn("## Step 1b:", self.skill)
 
-    def test_legacy_help_name_still_forwards_to_next_step(self):
-        alias = HELP_ALIAS.read_text(encoding="utf-8")
-        self.assertIn("name: help", alias)
-        self.assertIn("forwards to `$next-step`", alias)
+    def test_duplicate_help_entry_point_is_removed(self):
+        self.assertFalse(HELP_ALIAS.exists())
 
 
 if __name__ == "__main__":

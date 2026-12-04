@@ -1,0 +1,171 @@
+---
+name: skill-improve
+description: "Improve a skill via a test-fix-retest loop — static checks, targeted fixes, keep or revert on score change."
+---
+
+## Invocation and shared behavior
+
+Use [shared skill guidance](../../resources/studio/docs/skill-operating-guidance.md) when resolving package paths, configuration, approvals, or delegation.
+
+Invoke as `skill-improve`; arguments: `[skill-name]`.
+
+
+Resolve `automation` with `studio.py resolve-config`; use [shared skill guidance](../../resources/studio/docs/skill-operating-guidance.md) for precedence and fallback.
+# Skill Improve
+
+Runs an improvement loop on a single skill:
+test → fix → retest → keep or revert.
+
+Its score comes from `$skill-test` static and category checks, which read the
+skill rather than run it: a better score means a better-written skill, not proof
+that it behaves better. To check behaviour, run the skill on a real request
+before and after the change.
+
+---
+
+## Phase 1: Parse Argument
+
+Read the skill name from the first argument. If missing, output usage and stop:
+
+```
+Usage: $skill-improve [skill-name]
+Example: $skill-improve tech-debt
+```
+
+Work in a writable studio source checkout identified by its `.codex-plugin/plugin.json` and `skills/` directories. If invoked in a game project, identify the intended source checkout with the user before editing. Installed marketplace caches are not editable sources. Verify `skills/[name]/SKILL.md` exists in that checkout. Run all tests against the same checkout.
+
+---
+
+## Phase 2: Baseline Test
+
+Run `$skill-test static [name]` and record the baseline score:
+- Count of FAILs
+- Count of WARNs
+- Which specific checks failed (Check 1–7)
+
+Display to the user:
+```
+Static baseline:   [N] failures, [M] warnings
+Failing: Check 4 (no ask-before-write), Check 5 (no handoff)
+```
+
+If the static result is **NOT ASSESSED** (the skill file could not be read or
+parsed), stop and report it with its reason: there is no score to improve, and
+0 FAILs from a file nobody could read is not a clean result.
+
+If baseline is 0 FAILs and 0 WARNs, note it and proceed to Phase 2b.
+
+### Phase 2b: Category Baseline
+
+Look up the skill's `category:` field in the source checkout's
+`<studio-package>/resources/studio/studio-tests/catalog.yaml`.
+
+If no `category:` field is found, display:
+"Category: not yet assigned — skipping category checks."
+and skip to Phase 3.
+
+If category is found, run `$skill-test category [name]` and record the category baseline:
+- Count of FAILs
+- Count of WARNs
+- Which specific category rubric metrics failed
+
+Display to the user:
+```
+Category baseline: [N] failures, [M] warnings  ([category] rubric)
+```
+
+A category result of **NOT ASSESSED** (a rubric section the skill-test could not
+find or apply) is reported with its reason and is not a zero: the category
+dimension is then excluded from "already passes" below.
+
+If BOTH static and category baselines are 0 FAILs and 0 WARNs — and neither is
+NOT ASSESSED — stop:
+"This skill already passes all static and category checks. No improvements needed."
+
+---
+
+## Phase 3: Diagnose
+
+Read the full skill: `skills/[name]/SKILL.md` and every file in its `references/` folder,
+if it has one — the longest skills keep each phase there. Name the file each
+gap is in.
+
+For each failing or warning **static** check, identify the exact gap:
+
+- **Check 1 fail** → which frontmatter field is missing
+- **Checks 2–7** → identify the missing workflow step, deliverable, decision, handoff, dependency or argument. Record the exact file and the failed assertion from the baseline.
+
+For each failing or warning **category** check (if category was assigned in Phase 2b),
+identify the exact gap in the skill's text. For example:
+- If G2 fails (gate mode, director panel width): skill body does not size the
+  PHASE-GATE panel from `modes.workflow` (PR at `minimal`, TD + PR at `standard`,
+  all 4 at `full`)
+- If A2 fails (authoring flow): skill lacks the required review or writing step
+- If T3 fails (team, BLOCKED not surfaced): skill doesn't halt dependent work on blocked agent
+
+Show the full combined diagnosis to the user before proposing any changes.
+
+---
+
+## Phase 4: Propose Fix
+
+Write a targeted fix for each failure and warning. Show the proposed changes
+as clearly marked before/after blocks. Only change what is failing — do not
+rewrite sections that are passing. In a skill with a `references/` folder, a
+fix to a phase's steps goes in that phase's `references/` file, not back into
+`SKILL.md`; the question below then names each file the fix changes.
+
+Write the proposed improvement to `skills/[name]/SKILL.md` within the approved scope.
+
+---
+
+## Phase 5: Write and Retest
+
+Record the current content of each file the fix changes — the exact text, kept
+in this conversation — so Phase 6 can restore it.
+
+Write the improved skill to `skills/[name]/SKILL.md`, and to each
+`references/` file the fix changes.
+
+Re-run `$skill-test static [name]` and record the new static score — measured by that run, never stated from the edit.
+If a category was assigned, also re-run `$skill-test category [name]` and record the new category score.
+
+Display the comparison:
+```
+Static:   Before [N] failures, [M] warnings  →  After [N'] failures, [M'] warnings
+Category: Before [N] failures, [M] warnings  →  After [N'] failures, [M'] warnings  (if applicable)
+Combined: [before] → [after] (improved / no change / worse)
+```
+
+`[before]` and `[after]` are the Phase 6 combined counts — failures plus
+warnings, both dimensions — e.g. `Combined: 3 → 0 (improved)`.
+
+---
+
+## Phase 6: Verdict
+
+Count the combined failure total: static FAILs + category FAILs + static WARNs + category WARNs.
+**A re-test that comes back NOT ASSESSED** (for example, the edit broke the
+frontmatter so the file no longer parses) is never an improvement, whatever its
+counts: take the "did not improve" branch below.
+
+**If combined score improved (combined failure count is lower than baseline):**
+Report: "Score improved. Changes kept."
+Show a summary of what was fixed in each dimension.
+
+**If combined score is the same or worse:**
+Report: "Combined score did not improve."
+Show what changed and why it may not have helped.
+Ask: "May I restore `skills/[name]/SKILL.md` to the content it had before this run?"
+— naming every file Phase 5 wrote.
+If yes: write the content recorded in Phase 5 back to each file with Write; if no, leave the files as written. Never
+`git checkout` it — that returns the last *committed* version and discards any edits
+made before this run that were not yet committed.
+
+---
+
+## Phase 7: Next Steps
+
+- Run `$skill-test static all` to find the next skill with failures.
+- Run `$skill-improve [next-name]` to continue the loop on another skill.
+- Run `$skill-test audit` to see overall coverage progress.

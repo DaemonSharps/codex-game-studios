@@ -250,30 +250,25 @@ class ResolveConfigTests(unittest.TestCase):
                 self.assertEqual(0, studio_config.helper_main(["get_effective_yaml_key", "engine.name"]))
             self.assertEqual("Web", value.getvalue())
 
-    def test_invalid_engine_uses_the_legacy_technical_preferences(self) -> None:
-        legacy = self.project / ".codex/game-studios/docs/technical-preferences.md"
+    def test_invalid_engine_does_not_read_technical_preferences(self) -> None:
+        legacy = self.project / ".game-studios/docs/technical-preferences.md"
         legacy.parent.mkdir(parents=True)
         legacy.write_text("- **Engine**: Godot 4.7\n- **Language**: GDScript\n", encoding="utf-8")
         self.write("project.yaml", "engine:\n  name: Gdoot\n")
 
         result = studio_config.resolve_config(self.project, keys=["engine", "engine_values", "engine_row"])
 
-        source = legacy.relative_to(self.project).as_posix()
-        self.assertIn(f"engine: Godot 4.7 ({source})", result)
-        self.assertIn(f"engine_values: name=Godot({source}) version=4.7({source}) language=GDScript({source})", result)
-        self.assertIn(f"engine_row: engine=Godot({source}) code_root=src({source})", result)
+        self.assertIn("engine: unset (set engine.name in project.yaml)", result)
+        self.assertIn("engine_values: name=unset version=unset language=unset", result)
+        self.assertIn("engine_row: engine=unset code_root=unset", result)
         self.assertIn("engine.name: 'Gdoot' is not a valid value", result)
 
-    def test_explicit_engine_version_and_language_win_with_a_legacy_engine_name(self) -> None:
-        legacy = self.project / ".codex/game-studios/docs/technical-preferences.md"
-        legacy.parent.mkdir(parents=True)
-        legacy.write_text("- **Engine**: Godot 4.7\n- **Language**: GDScript\n", encoding="utf-8")
+    def test_engine_version_and_language_come_from_project_yaml(self) -> None:
         self.write("project.yaml", "engine:\n  version: 4.8\n  language: C# .NET\n")
 
         result = studio_config.resolve_config(self.project, keys=["engine_values"])
 
-        source = legacy.relative_to(self.project).as_posix()
-        self.assertIn(f"engine_values: name=Godot({source}) version=4.8(project.yaml) language=C# .NET(project.yaml)", result)
+        self.assertIn("engine_values: name=unset version=4.8(project.yaml) language=C# .NET(project.yaml)", result)
 
     def test_code_root_validation_matches_the_project_layout_contract(self) -> None:
         (self.project / "src").mkdir()

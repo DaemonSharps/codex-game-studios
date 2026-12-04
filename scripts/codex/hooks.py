@@ -210,8 +210,6 @@ def post_tool_use_reminder(event: dict[str, Any]) -> str | None:
         changed.append(candidate)
     if any(path.is_relative_to(path_type(".agents/skills")) for path in changed):
         return "A project skill changed. Review its instructions and run the available skill validation before relying on it."
-    if any(path.is_relative_to(path_type(".codex/agents")) for path in changed):
-        return "A Codex role changed. Review the instructions and validate the TOML before relying on it."
     return None
 
 
@@ -299,10 +297,7 @@ class HookFixtures(unittest.TestCase):
                 }))
 
     def test_post_tool_use_reminds_after_skill_or_agent_patch(self) -> None:
-        for path, expected in (
-            (".agents/skills/example/SKILL.md", "A project skill changed."),
-            (".codex/agents/example.toml", "A Codex role changed."),
-        ):
+        for path, expected in ((".agents/skills/example/SKILL.md", "A project skill changed."),):
             with self.subTest(path=path):
                 event = {
                     "hook_event_name": "PostToolUse",
@@ -316,18 +311,9 @@ class HookFixtures(unittest.TestCase):
             "tool_input": {"command": "*** Begin Patch\n*** Update File: src/app.py\n*** End Patch"},
         }))
 
-    def test_move_reports_destination_with_windows_path_separators(self) -> None:
-        event = {
-            "hook_event_name": "PostToolUse",
-            "tool_name": "apply_patch",
-            "tool_input": {"command": "*** Update File: scratch.txt\n*** Move to: .codex\\agents\\new.toml"},
-        }
-        self.assertIn("A Codex role changed.", post_tool_use_reminder(event))
-
     def test_patch_paths_are_checked_relative_to_the_event_directory(self) -> None:
         cases = (
             (r"C:\Games\My Game", r"c:\games\My Game\.agents\skills\example\SKILL.md", "A project skill changed."),
-            ("/games/my game", "/games/my game/.codex/agents/example.toml", "A Codex role changed."),
             ("/games/my game", "/games/another/.agents/skills/example/SKILL.md", None),
             ("/games/my game", ".agents/skills/../../notes.md", None),
         )

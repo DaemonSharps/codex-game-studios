@@ -16,10 +16,10 @@ game actually uses is read from its `package.json`, never from a setting.
 ## Pinned versions
 
 Exact versions, each published at least two weeks before the pin date. The
-web template's `package.json` (`.codex/game-studios/engines/web/scaffold/`) pins exactly
+web template's `package.json` (`resources/studio/engines/web/scaffold/`) pins exactly
 these, with its lockfile committed; when one changes here, it changes there.
 The template has no library, so it pins the first five; the starters
-(`.codex/game-studios/engines/web/starters/`) pin their library from this table, each with
+(`resources/studio/engines/web/starters/`) pin their library from this table, each with
 its own lockfile.
 
 | Package | Pinned | Published | First release of this major | Node |
@@ -41,7 +41,7 @@ its own lockfile.
 - **three.js types:** `three` ships no type declarations; `@types/three` does,
   versioned to match the three.js release.
 - **The one-shot uses the same three.js.** `$prototype` without an engine
-  bundles three.js 0.186.1 into one plain script (`.codex/game-studios/scripts/vendor-three.sh`,
+  bundles three.js 0.186.1 into one plain script (`resources/studio/scripts/vendor-three.sh`,
   `references/one-shot-files.md` in the installed `$prototype` skill), so a one-shot that
   grows into a web project keeps its three.js version. Change both together.
 

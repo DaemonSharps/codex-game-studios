@@ -33,7 +33,7 @@ class StudioCommandTests(unittest.TestCase):
         launcher.parent.mkdir(parents=True)
         shutil.copyfile(STUDIO, launcher)
         shutil.copyfile(STUDIO.with_name("studio_config.py"), launcher.with_name("studio_config.py"))
-        helper = package / ".codex" / "game-studios" / "hooks" / "yaml-helper.sh"
+        helper = package / "resources" / "studio" / "hooks" / "yaml-helper.sh"
         helper.parent.mkdir(parents=True)
         helper.touch()
         return package
@@ -61,7 +61,7 @@ class StudioCommandTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
             result.stdout.strip(),
-            (self.active / ".codex/game-studios/hooks/yaml-helper.sh").as_posix(),
+            (self.active / "resources/studio/hooks/yaml-helper.sh").as_posix(),
         )
 
     def test_project_launcher_requires_package_selection(self):
@@ -74,7 +74,7 @@ class StudioCommandTests(unittest.TestCase):
 
         explicit = self.invoke(copied, "--package", str(self.active), "path")
         self.assertEqual(explicit.returncode, 0, explicit.stderr)
-        self.assertEqual(explicit.stdout.strip(), (self.active / ".codex/game-studios").as_posix())
+        self.assertEqual(explicit.stdout.strip(), (self.active / "resources/studio").as_posix())
 
     def test_config_uses_explicit_game_directory_and_does_not_run_empty_bash_helper(self):
         (self.project / "project.yaml").write_text("engine:\n  name: Web\n", encoding="utf-8")
@@ -125,7 +125,7 @@ class StudioRuntimeTests(unittest.TestCase):
     def test_playwright_files_appear_only_after_test_setup_and_keep_user_files(self):
         config = self.project / "playwright.config.ts"
         test = self.project / "tests/integration/boot.spec.ts"
-        helper = self.project / ".codex/game-studios/scripts/page-shot.sh"
+        helper = self.project / ".game-studios/scripts/page-shot.sh"
         workflow = self.project / ".github/workflows/tests.yml"
         self.run_studio("helper", "web-scaffold.sh")
 
@@ -201,8 +201,8 @@ class StudioRuntimeTests(unittest.TestCase):
 
     def test_write_guard_reports_when_the_configuration_reader_is_missing(self):
         package = self.project.parent / "partial package"
-        runtime = package / ".codex/game-studios"
-        source = STUDIO.parents[2] / ".codex/game-studios"
+        runtime = package / "resources/studio"
+        source = STUDIO.parents[2] / "resources/studio"
         for path in ("hooks/yaml-helper.sh", "scripts/write-guard.sh"):
             target = runtime / path
             target.parent.mkdir(parents=True, exist_ok=True)

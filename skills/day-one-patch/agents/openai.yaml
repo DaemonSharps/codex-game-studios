@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prepare a day one patch"
+  short_description: "Plan a focused launch patch and verify its fixes."

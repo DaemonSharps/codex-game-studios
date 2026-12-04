@@ -1,7 +1,7 @@
 # Lightweight workflow paths. See the studio phase catalog for the shared artifact schema.
 
 # Tier paths: a tier whose route is not the phase ladder. At `workflow: minimal`
-# nothing on the path runs $gate-check, so project.stage never leaves Concept —
+# nothing on the path runs $check-stage-readiness, so project.stage never leaves Concept —
 # and walking the Concept phase names the concept doc, art bible and systems map
 # (all REQUIRED there) as blockers on a project that already has stories.
 # $next-step reads paths.minimal instead of the ladder at that tier. Same step schema
@@ -20,11 +20,8 @@ paths:
         # Detect project configuration as in concept.engine-setup. Engine reference pages ship
         # with the plugin. A project page override is optional.
         artifact:
-          any_of:
-            - glob: "project.yaml"
-              pattern: 'name:[[:space:]]*"?(Godot|Unity|Unreal|Web)'
-            - glob: ".codex/game-studios/docs/technical-preferences.md"
-              pattern: '\*\*Engine\*\*: [^[]'
+          glob: "project.yaml"
+          pattern: 'name:[[:space:]]*"?(Godot|Unity|Unreal|Web)'
         description: "Configure the engine and pin its version"
 
       - id: game-brief
@@ -45,16 +42,16 @@ paths:
 
       - id: implement
         name: "Build the Next Story"
-        command: $dev-story
+        command: $implement-story
         required: true
         repeatable: true
         artifact:
           note: "Each story's Status line (Ready / In Progress / Complete) is the record — story files are numbered in build order"
-        description: "Implement the next story in build order: $dev-story [story-path]"
+        description: "Implement the next story in build order: $implement-story [story-path]"
 
-      - id: story-done
+      - id: complete-story
         name: "Close the Story"
-        command: $story-done
+        command: $complete-story
         required: true
         repeatable: true
         description: "Verify the acceptance criteria and mark the story Complete, then build the next one"

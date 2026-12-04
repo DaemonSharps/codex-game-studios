@@ -6,19 +6,18 @@
 
 | Файл или задача | Справочник |
 | --- | --- |
-| Игровая логика, темп, управление, бой и прогресс | [Игровой код](../.codex/game-studios/rules/gameplay-code.md) |
-| Основные системы, интеграция движка и кадровый цикл | [Код движка](../.codex/game-studios/rules/engine-code.md) |
-| Поведение NPC и игровой ИИ | [Код ИИ](../.codex/game-studios/rules/ai-code.md) |
-| Сетевая игра и синхронизация состояния | [Сетевой код](../.codex/game-studios/rules/network-code.md) |
-| Интерфейс игрока и фокус ввода | [Код интерфейса](../.codex/game-studios/rules/ui-code.md) |
-| Игровые данные в JSON | [Файлы данных](../.codex/game-studios/rules/data-files.md) |
-| Шейдеры | [Правила для шейдеров](../.codex/game-studios/rules/shader-code.md) |
-| Сцены, префабы и ресурсы движка | [Файлы сцен](../.codex/game-studios/rules/scene-files.md) |
-| Браузерные прототипы и прототипы в движке | [Код прототипов](../.codex/game-studios/rules/prototype-code.md) |
-| Дизайн-документы и критерии приёмки | [Дизайн-документация](../.codex/game-studios/rules/design-docs.md) |
-| Сюжет, диалоги и мир игры | [Нарратив](../.codex/game-studios/rules/narrative.md) |
-| Модульные, интеграционные, браузерные и движковые тесты | [Правила тестирования](../.codex/game-studios/rules/test-standards.md) |
-| Скиллы, роли и проверки на этапах | [Разработка скиллов](../.codex/game-studios/rules/skill-authoring.md) |
-| Контрольные точки сценариев и рабочие заметки | [Правила памяти агента](../.codex/game-studios/rules/agent-memory.md) |
+| Игровая логика, темп, управление, бой и прогресс | [Игровой код](../resources/studio/rules/gameplay-code.md) |
+| Основные системы, интеграция движка и кадровый цикл | [Код движка](../resources/studio/rules/engine-code.md) |
+| Поведение NPC и игровой ИИ | [Код ИИ](../resources/studio/rules/ai-code.md) |
+| Сетевая игра и синхронизация состояния | [Сетевой код](../resources/studio/rules/network-code.md) |
+| Интерфейс игрока и фокус ввода | [Код интерфейса](../resources/studio/rules/ui-code.md) |
+| Игровые данные в JSON | [Файлы данных](../resources/studio/rules/data-files.md) |
+| Шейдеры | [Правила для шейдеров](../resources/studio/rules/shader-code.md) |
+| Сцены, префабы и ресурсы движка | [Файлы сцен](../resources/studio/rules/scene-files.md) |
+| Браузерные прототипы и прототипы в движке | [Код прототипов](../resources/studio/rules/prototype-code.md) |
+| Дизайн-документы и критерии приёмки | [Дизайн-документация](../resources/studio/rules/design-docs.md) |
+| Сюжет, диалоги и мир игры | [Нарратив](../resources/studio/rules/narrative.md) |
+| Модульные, интеграционные, браузерные и движковые тесты | [Правила тестирования](../resources/studio/rules/test-standards.md) |
+| Скиллы и проверки на этапах | [Разработка скиллов](../resources/studio/rules/skill-authoring.md) |
 
 Порядок согласования и вызова инструментов задаёт `AGENTS.md`. Справочники студии описывают предметные правила, а руководство по сценариям объясняет, как применять их в Codex. [Инструкции репозитория для Codex](../AGENTS.md) · [Сценарии работы](workflows.md)

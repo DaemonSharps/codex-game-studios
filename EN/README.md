@@ -2,7 +2,7 @@
 
 [Русский](../README.md)
 
-Codex Game Studios is a game development plugin for Codex. It includes 75 studio skills, three aliases, a project setup skill, and 49 subagent roles. The studio covers the path from an idea and a browser prototype to development, playtesting, and release.
+Codex Game Studios is a game development plugin for Codex. It includes 76 focused skills covering the path from an idea and a browser prototype to development, playtesting, and release. Workflows delegate bounded tasks to built-in Codex subagents when useful.
 
 ## Install from GitHub
 

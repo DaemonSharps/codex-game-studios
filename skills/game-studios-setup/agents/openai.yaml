@@ -1,0 +1,5 @@
+interface:
+  display_name: "Set up Codex Game Studios"
+  short_description: "Initialize project files and optional local hooks."
+policy:
+  allow_implicit_invocation: false

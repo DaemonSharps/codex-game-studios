@@ -104,8 +104,7 @@ TEST_KINDS = ("logic", "integration", "visual", "ui", "config")
 ALWAYS_ASK_KEY = "modes.automation_always_ask"
 ALWAYS_ASK_DEFAULT = ["scope_changes", "file_deletions", "schema_changes"]
 TESTING_LABEL = "testing.strict:"
-DERIVED_KEYS = {"gate_level", "engine_values", "specialists", "review_gate", "input_methods", "perf_budgets", "engine_row"}
-TECHNICAL_PREFERENCES = ".codex/game-studios/docs/technical-preferences.md"
+DERIVED_KEYS = {"gate_level", "engine_values", "review_gate", "input_methods", "perf_budgets", "engine_row"}
 RESERVED_ROOTS = {".codex", ".agents", ".game-studios", ".git", "production", "design", "docs", "studio-tests", "prototypes"}
 
 
@@ -577,20 +576,6 @@ def _flatten_config_scalars(node: Any, prefix: str = "") -> dict[str, str]:
     return result
 
 
-def _technical_preference(project: Path, label: str) -> str:
-    path = project / TECHNICAL_PREFERENCES
-    escaped = re.escape(label)
-    field = re.compile(rf"\s*(?:[-*]\s+)?(?:\*\*{escaped}\*\*\s*:|\*\*{escaped}\s*:\*\*|{escaped}\s*:)\s*(.*)", re.IGNORECASE)
-    try:
-        for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
-            match = field.fullmatch(line)
-            if match and "TO BE CONFIGURED" not in match[1]:
-                return match[1].strip()
-    except OSError:
-        pass
-    return ""
-
-
 def _array_text(values: list[Any]) -> str:
     rendered = []
     for item in values:
@@ -686,7 +671,7 @@ def _format_resolved(project: Path, project_data: dict[str, Any], local_data: di
         if name:
             output.append(f"engine: {name}{' ' + version if version else ''} ({source})")
         else:
-            output.append("engine: unset (fall back to .codex/game-studios/docs/technical-preferences.md)")
+            output.append("engine: unset (set engine.name in project.yaml)")
 
     if wants("testing.strict"):
         yaml_strict = _get_path(project_data, "testing.strict")
@@ -750,43 +735,15 @@ def _format_resolved(project: Path, project_data: dict[str, Any], local_data: di
                     gate_values.append(f"{kind}=blocking(default)")
             output.append("gate_level:" + " ".join(gate_values))
 
-        technical = project / ".codex/game-studios/docs/technical-preferences.md"
-        if wants("engine_values") or wants("specialists"):
+        if wants("engine_values"):
             engine_name, name_source = _project_engine(project, project_data)
             engine_version, version_source = _project_engine_version(project, project_data, engine_name)
             engine_language = _text(_get_path(project_data, "engine.language"))
-            language_source = "project.yaml"
-            if not engine_language:
-                engine_language = _technical_preference(project, "Language")
-                language_source = TECHNICAL_PREFERENCES
+            language_source = "project.yaml" if engine_language else "unset"
             if wants("engine_values"):
                 def tag(value: str, source: str) -> str:
                     return f"{value}({source})" if value else "unset"
                 output.append(f"engine_values: name={tag(engine_name, name_source)} version={tag(engine_version, version_source)} language={tag(engine_language, language_source)}")
-            if wants("specialists"):
-                primary = {"godot": "godot-specialist", "unity": "unity-specialist", "unreal": "unreal-specialist", "web": "lead-programmer"}.get(engine_name.lower(), "")
-                primary_source = "engine.name"
-                if not primary:
-                    primary = _technical_preference(project, "Primary")
-                    primary_source = str(technical.relative_to(project))
-                specialists = _get_path(project_data, "specialists")
-                if isinstance(specialists, dict):
-                    specialist_source = "project.yaml"
-                    code = _text(specialists.get("code"))
-                    shader = _text(specialists.get("shader"))
-                    ui = _text(specialists.get("ui"))
-                    additional = specialists.get("additional", [])
-                    additional = _array_text(additional) if isinstance(additional, list) else ""
-                else:
-                    specialist_source = str(technical.relative_to(project))
-                    code = _technical_preference(project, "Language/Code Specialist")
-                    shader = _technical_preference(project, "Shader Specialist")
-                    ui = _technical_preference(project, "UI Specialist")
-                    additional = _technical_preference(project, "Additional Specialists")
-                    if not (code or shader or ui or additional):
-                        specialist_source = "no specialists block"
-                output.append(f"specialists: primary={primary + '(' + primary_source + ')' if primary else 'unset'} code={code or 'unset'} shader={shader or 'unset'} ui={ui or 'unset'} additional={additional or 'none'} ({specialist_source}; unset = skip that specialist)")
-
         if wants("review_gate"):
             review, source = _effective_value(project, project_data, local_data, "modes.review_mode")
             skill_gates, phase_gates = ("run", "run") if review == "full" else (("skip", "run") if review == "lean" else ("skip", "skip"))
@@ -848,22 +805,10 @@ def _format_resolved(project: Path, project_data: dict[str, Any], local_data: di
     return "\n".join(output)
 
 
-def _legacy_engine_pin(project: Path) -> tuple[str, str]:
-    parts = _technical_preference(project, "Engine").split()
-    if not parts:
-        return "", ""
-    name = next((name for name in ENUMS["engine.name"].split("|") if name.casefold() == parts[0].casefold()), "")
-    version = parts[-1] if len(parts) > 1 and parts[-1][:1].isdigit() else ""
-    return name, version
-
-
 def _project_engine(project: Path, project_data: dict[str, Any]) -> tuple[str, str]:
     configured = _text(_get_path(project_data, "engine.name")).strip()
     if configured in ENUMS["engine.name"].split("|"):
         return configured, "project.yaml"
-    legacy, _ = _legacy_engine_pin(project)
-    if legacy:
-        return legacy, TECHNICAL_PREFERENCES
     return "", "unset"
 
 
@@ -871,9 +816,6 @@ def _project_engine_version(project: Path, project_data: dict[str, Any], name: s
     version = _text(_get_path(project_data, "engine.version"))
     if version:
         return version, "project.yaml"
-    legacy_name, legacy_version = _legacy_engine_pin(project)
-    if legacy_name == name and legacy_version:
-        return legacy_version, TECHNICAL_PREFERENCES
     return "", "unset"
 
 
@@ -883,7 +825,7 @@ def _engine_table_row(engine_name: str) -> dict[str, str]:
         return {}
     if name.startswith("unreal"):
         name = "unreal"
-    table_path = Path(__file__).resolve().parents[2] / ".codex/game-studios/engines/engines.tsv"
+    table_path = Path(__file__).resolve().parents[2] / "resources/studio/engines/engines.tsv"
     try:
         with table_path.open(encoding="utf-8-sig", newline="") as stream:
             return next((row for row in csv.DictReader(stream, delimiter="\t") if row["engine"].casefold() == name), {})
@@ -964,7 +906,7 @@ def _engine_row(project: Path, project_data: dict[str, Any]) -> str:
     for key in ("run", "build", "test", "smoke"):
         value = row.get(key) or "-"
         commands.append(f'{key}={value if value == "-" else json.dumps(value, ensure_ascii=False)}')
-    return f"engine_row: engine={engine_label} code_root={code} test_root={tests} asset_root={asset} {' '.join(commands)} (.codex/game-studios/engines/engines.tsv; - = not in the table)"
+    return f"engine_row: engine={engine_label} code_root={code} test_root={tests} asset_root={asset} {' '.join(commands)} (resources/studio/engines/engines.tsv; - = not in the table)"
 
 
 def resolve_config(project: Path, keys: list[str] | None = None, system: str | None = None) -> str:

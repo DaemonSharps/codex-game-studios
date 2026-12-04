@@ -1,12 +1,14 @@
-"""Validate the marketplace entry, native skill packages and Codex role definitions."""
+"""Validate the marketplace entry, Codex skills and project hook template."""
 
 import json
 from pathlib import Path
 import re
 import sys
-import tomllib
 
-from hooks import HOOK_ACTIONS
+try:
+    from .hooks import HOOK_ACTIONS
+except ImportError:  # Running the validator as a script from the package root.
+    from hooks import HOOK_ACTIONS
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,15 +18,72 @@ def validate_skills(directory: Path) -> int:
     entries = sorted(directory.glob("*/SKILL.md"))
     if not entries:
         raise ValueError(f"No skills found in {directory}")
+    nested = [entry for entry in directory.rglob("SKILL.md") if entry.parent.parent != directory]
+    if nested:
+        raise ValueError(f"Skills must be direct children of {directory}: {nested[0]}")
     for entry in entries:
         text = entry.read_text(encoding="utf-8")
         header = re.match(r"\A---\n(.*?)\n---\n(.*)\Z", text, re.DOTALL)
         if not header or not header[2].strip():
             raise ValueError(f"Missing skill header or instructions in {entry}")
         fields = dict(re.findall(r"^([\w-]+):[ \t]+(.+)$", header[1], re.MULTILINE))
-        if fields.get("name") != entry.parent.name or not fields.get("description", "").strip():
+        name = fields.get("name", "").strip().strip("\"'")
+        description = fields.get("description", "").strip().strip("\"'")
+        if name != entry.parent.name or not description:
             raise ValueError(f"Invalid skill name or description in {entry}")
+        validate_skill_links(entry)
+        metadata = entry.parent / "agents/openai.yaml"
+        if metadata.is_file():
+            validate_skill_metadata(metadata)
     return len(entries)
+
+
+def validate_skill_links(path: Path) -> None:
+    """Ensure local Markdown links in a skill resolve from its directory."""
+    text = path.read_text(encoding="utf-8")
+    for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", text):
+        target = target.strip().split("#", 1)[0]
+        if not target or re.match(r"^[a-z][a-z0-9+.-]*:", target, re.IGNORECASE):
+            continue
+        if target.startswith(("/", "\\")):
+            continue
+        destination = (path.parent / target).resolve()
+        try:
+            destination.relative_to(ROOT.resolve())
+        except ValueError as error:
+            raise ValueError(f"Skill link escapes the package in {path}: {target}") from error
+        if not destination.exists():
+            raise ValueError(f"Broken local skill link in {path}: {target}")
+
+
+def validate_skill_metadata(path: Path) -> None:
+    """Check supported Codex skill metadata without requiring a YAML package."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    top_level = {match.group(1) for line in lines if (match := re.match(r"^([a-z][a-z0-9_-]*):\s*", line))}
+    if not top_level <= {"interface", "policy"} or "interface" not in top_level:
+        raise ValueError(f"Invalid Codex skill metadata sections in {path}")
+    sections: dict[str, dict[str, str]] = {section: {} for section in top_level}
+    current: str | None = None
+    for line in lines:
+        if match := re.match(r"^([a-z][a-z0-9_-]*):\s*$", line):
+            current = match.group(1)
+            continue
+        if match := re.match(r"^  ([a-z][a-z0-9_-]*):\s*(.*?)\s*$", line):
+            if current is None:
+                raise ValueError(f"Metadata field is outside a section in {path}")
+            key, value = match.groups()
+            if key in sections[current]:
+                raise ValueError(f"Duplicate {current}.{key} in {path}")
+            sections[current][key] = value.strip().strip("\"'")
+    interface = sections["interface"]
+    if not {"display_name", "short_description"} <= interface.keys():
+        raise ValueError(f"Missing interface.display_name or interface.short_description in {path}")
+    if not {"display_name", "short_description"} >= interface.keys():
+        raise ValueError(f"Unsupported interface field in {path}")
+    if "policy" in sections:
+        policy = sections["policy"]
+        if set(policy) != {"allow_implicit_invocation"} or policy["allow_implicit_invocation"] not in {"true", "false"}:
+            raise ValueError(f"policy must contain only allow_implicit_invocation: true|false in {path}")
 
 
 def validate_package_commands(skills: Path) -> None:
@@ -33,28 +92,13 @@ def validate_package_commands(skills: Path) -> None:
         raise ValueError(f"Missing package context: {context}")
     launcher = '"<studio-package>/scripts/codex/studio.py" --project "<game-root>"'
     copied_launcher = re.compile(r"\bpython(?:3)?\s+['\"]?scripts/codex/studio\.py\b")
-    for folder, pattern in ((skills, "*.md"), (ROOT / ".codex/game-studios", "*.md"), (ROOT / ".codex/agents", "*.toml")):
+    for folder, pattern in ((skills, "*.md"), (ROOT / "resources/studio", "*.md")):
         for document in sorted(folder.rglob(pattern)):
             for number, line in enumerate(document.read_text(encoding="utf-8").splitlines(), start=1):
                 if copied_launcher.search(line) or (
                     "<studio-package>/scripts/codex/studio.py" in line and launcher not in line
                 ):
                     raise ValueError(f"Use the active package and pass the game root in {document}:{number}")
-
-
-def validate_roles(directory: Path) -> int:
-    entries = sorted(directory.glob("*.toml"))
-    if not entries:
-        raise ValueError(f"No custom agents found in {directory}")
-    for entry in entries:
-        with entry.open("rb") as stream:
-            role = tomllib.load(stream)
-        if role.get("name") != entry.stem:
-            raise ValueError(f"Role name must match the filename in {entry}")
-        for key in ("description", "developer_instructions"):
-            if not isinstance(role.get(key), str) or not role[key].strip():
-                raise ValueError(f"Missing {key} in {entry}")
-    return len(entries)
 
 
 def validate_hooks(path: Path) -> int:
@@ -73,6 +117,11 @@ def validate_hooks(path: Path) -> int:
     return len(HOOK_ACTIONS)
 
 
+def validate_skill_locations(root: Path) -> None:
+    if (root / ".agents/skills").exists():
+        raise ValueError("Plugin skills must be packaged under skills/, not .agents/skills/")
+
+
 def main() -> None:
     marketplace = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text(encoding="utf-8"))
     plugin = json.loads((ROOT / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
@@ -85,9 +134,11 @@ def main() -> None:
         raise ValueError(f"Invalid onboarding skill path: {onboarding}")
     skill_count = validate_skills(skills)
     validate_package_commands(skills)
-    role_count = validate_roles(ROOT / ".codex/agents")
-    hook_count = validate_hooks(ROOT / ".codex/hooks.json")
-    print(f"Verified {plugin['name']} {plugin['version']}: {skill_count} skills, {role_count} roles, {hook_count} hook events.")
+    hook_count = validate_hooks(ROOT / "resources/project-templates/codex-hooks.json")
+    if (ROOT / ".codex").exists():
+        raise ValueError("The plugin package must not contain a root .codex directory")
+    validate_skill_locations(ROOT)
+    print(f"Verified {plugin['name']} {plugin['version']}: {skill_count} skills, {hook_count} hook events.")
 
 
 if __name__ == "__main__":

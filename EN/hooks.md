@@ -12,7 +12,7 @@ The handlers run locally. They require Git and Python. On Windows, `commandWindo
 | --- | --- |
 | `SessionStart` | Reports the Git branch, number of changed paths and presence of the project configuration. |
 | `PreToolUse` | Checks supported shell commands before execution, including selected forced Git operations and recursive removals. |
-| `PostToolUse` | Reminds the developer to review skill and role definitions changed through `apply_patch`. |
+| `PostToolUse` | Reminds the developer to review skill definitions changed through `apply_patch`. |
 
 ## Verification
 

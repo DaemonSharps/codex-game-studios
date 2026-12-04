@@ -16,12 +16,12 @@
 #
 # WRITTEN BY: $architecture-review (appends new entries, never overwrites)
 # READ BY:    $create-stories (embed IDs in stories)
-#             $dev-story (current requirement text before implementing)
-#             $story-done (look up current requirement text at review time)
+#             $implement-story (current requirement text before implementing)
+#             $complete-story (look up current requirement text at review time)
 #             $story-readiness (validate TR-ID exists and is active)
 #             $create-epics (trace requirements to ADR coverage)
 #             $test-helpers (map requirements to tested systems)
-#             $adopt (brownfield audit: is the registry there)
+#             $audit-existing-game (brownfield audit: is the registry there)
 #             $create-architecture (reuses registered IDs in its baseline)
 #
 # ID FORMAT: TR-[system]-[NNN]
@@ -31,7 +31,7 @@
 #
 # STATUS VALUES: active | deprecated | "superseded-by: TR-[system]-NNN"
 #
-# LAYOUT: the one shape .codex/game-studios/scripts/registry.sh reads. requirements: holds
+# LAYOUT: the one shape resources/studio/scripts/registry.sh reads. requirements: holds
 #   a block list, or [] while it is empty. Each entry starts "- id: TR-..." with
 #   the dash at column 0, as in the examples (or 2, the same for every entry);
 #   its fields sit two columns past the dash. Quote a value that holds ": ". A

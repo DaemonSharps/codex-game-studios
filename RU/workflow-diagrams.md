@@ -15,7 +15,7 @@ flowchart TD
     D -->|Готов к развитию| E["Развить прототип в веб-проект"]
     E --> F["Добавить функцию и проверить игровой сценарий"]
     F -->|Следующая функция| F
-    F -->|Подготовка к выпуску| G["$cut и $release-checklist"]
+    F -->|Подготовка к выпуску| G["$reduce-scope и $release-checklist"]
 ```
 
 ## Этапы в режимах `standard` и `full`
@@ -23,37 +23,37 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["Концепция<br/>$brainstorm, $setup-engine, $map-systems"]
-    A --> B["Проектирование систем<br/>$design-system, $design-review"]
+    A --> B["Проектирование систем<br/>$design-game-system, $design-review"]
     B --> C["Техническая подготовка<br/>$create-architecture, $test-setup"]
     C --> D["Предпроизводство<br/>$ux-design, $vertical-slice, $create-stories"]
-    D --> E["Разработка<br/>$sprint-plan, $dev-story, $story-done"]
-    E --> F["Доработка<br/>$perf-profile, $balance-check, $team-qa"]
-    F --> G["Выпуск<br/>$release-checklist, $launch-checklist, $team-release"]
+    D --> E["Разработка<br/>$sprint-plan, $implement-story, $complete-story"]
+    E --> F["Доработка<br/>$perf-profile, $balance-check, $run-qa-cycle"]
+    F --> G["Выпуск<br/>$release-checklist, $launch-checklist, $release-game"]
 ```
 
-`$next-step` помогает определить этап. `$gate-check` проверяет готовность там, где этого требует режим проекта.
+`$next-step` помогает определить этап. `$check-stage-readiness` проверяет готовность там, где этого требует режим проекта.
 
 ## Дизайн системы и интерфейса
 
 ```mermaid
 flowchart LR
-    A["$map-systems<br/>Выбрать систему"] --> B["$design-system<br/>Правила и критерии приёмки"]
+    A["$map-systems<br/>Выбрать систему"] --> B["$design-game-system<br/>Правила и критерии приёмки"]
     B --> C["$design-review<br/>Сверить с концепцией игры"]
     C --> D["$ux-design<br/>Спроектировать затронутые экраны"]
     D --> E["$ux-review<br/>Проверить сценарии взаимодействия"]
 ```
 
-Утверждённая спецификация интерфейса служит входом для `$team-ui`. Для проверки связи между несколькими системами используйте `$review-all-gdds`.
+Утверждённая спецификация интерфейса служит входом для `$develop-ui`. Для проверки связи между несколькими системами используйте `$review-game-design`.
 
 ## Реализация задачи и проверки
 
 ```mermaid
 flowchart TD
     A["$story-readiness<br/>Уточнить границы и критерии задачи"] --> B["$qa-plan<br/>Определить проверки"]
-    B --> C["$dev-story<br/>Реализовать согласованную задачу"]
+    B --> C["$implement-story<br/>Реализовать согласованную задачу"]
     C --> D["$smoke-check и проверки из плана"]
     D -->|Есть замечания| C
-    D -->|Подтверждены критерии| E["$story-done<br/>Зафиксировать результат"]
+    D -->|Подтверждены критерии| E["$complete-story<br/>Зафиксировать результат"]
 ```
 
 `$test-evidence-review` проверяет качество подтверждений, а `$regression-suite` помогает найти пробелы в регрессии. Наблюдения по реальному плейтесту можно собрать через `$playtest-report`.
@@ -62,7 +62,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    A["$start или $adopt"] --> B["Определить движок, состояние кода и документов"]
+    A["$start или $audit-existing-game"] --> B["Определить движок, состояние кода и документов"]
     B --> C["Согласовать область подключения"]
     C --> D["$next-step<br/>Выбрать работу для текущего этапа"]
 ```

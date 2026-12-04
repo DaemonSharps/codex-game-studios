@@ -1,0 +1,5 @@
+interface:
+  display_name: "Set Up Engine"
+  short_description: "Choose and configure the project engine."
+policy:
+  allow_implicit_invocation: false

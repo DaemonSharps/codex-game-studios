@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 from pathlib import Path
 import tempfile
@@ -11,7 +10,6 @@ import tempfile
 
 PACKAGE = Path(__file__).resolve().parents[2]
 PROJECT_FILES = (
-    ".codex/config.toml",
     "project.yaml",
     "design/AGENTS.md",
     "design/registry/entities.yaml",
@@ -25,22 +23,23 @@ PROJECT_FILES = (
 )
 PROJECT_TEMPLATES = {
     "AGENTS.md": Path("resources/project-templates/AGENTS.md"),
+    ".codex/config.toml": Path("resources/project-templates/codex-config.toml"),
 }
-OPTIONAL_HOOKS = (".codex/hooks.json", "scripts/codex/hooks.py")
+OPTIONAL_HOOKS = {
+    ".codex/hooks.json": Path("resources/project-templates/codex-hooks.json"),
+    "scripts/codex/hooks.py": Path("scripts/codex/hooks.py"),
+}
 PLAYWRIGHT_CONFIGS = tuple(f"playwright.config.{extension}" for extension in ("ts", "js", "mts", "mjs", "cts", "cjs"))
 COMPONENT_FILES = {
     "architecture-registry": {
         "docs/registry/architecture.yaml": "docs/registry/architecture.yaml",
     },
     "godot-parse-check": {
-        ".codex/game-studios/scripts/godot-parse-check.gd": ".codex/game-studios/scripts/godot-parse-check.gd",
-    },
-    "studio-tests": {
-        ".codex/game-studios/studio-tests/catalog.yaml": ".codex/game-studios/studio-tests/catalog.yaml",
+        ".game-studios/scripts/godot-parse-check.gd": "resources/studio/scripts/godot-parse-check.gd",
     },
     "web-playwright": {
-        "playwright.config.ts": ".codex/game-studios/engines/web/scaffold/playwright.config.ts",
-        ".codex/game-studios/scripts/page-shot.sh": ".codex/game-studios/scripts/page-shot.sh",
+        "playwright.config.ts": "resources/studio/engines/web/scaffold/playwright.config.ts",
+        ".game-studios/scripts/page-shot.sh": "resources/studio/scripts/page-shot.sh",
     },
 }
 
@@ -55,9 +54,11 @@ def package_files(package: Path, with_hooks: bool, component: str | None = None)
             raise ValueError(f"Unknown project component: {component}") from error
         return {relative: package / source for relative, source in files.items()}
 
-    files = PROJECT_FILES + (OPTIONAL_HOOKS if with_hooks else ())
+    files = PROJECT_FILES
     sources = {relative: package / relative for relative in files}
     sources.update({relative: package / template for relative, template in PROJECT_TEMPLATES.items()})
+    if with_hooks:
+        sources.update({relative: package / template for relative, template in OPTIONAL_HOOKS.items()})
     return sources
 
 

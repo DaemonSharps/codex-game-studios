@@ -25,7 +25,7 @@ class ProjectSetupTests(unittest.TestCase):
                 path = package / source
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(f"component: {source}\n".encode())
-        config = Path(".codex/config.toml")
+        config = setup_project.PROJECT_TEMPLATES[".codex/config.toml"]
         (package / config).write_bytes((setup_project.PACKAGE / config).read_bytes())
         agent_template = setup_project.PROJECT_TEMPLATES["AGENTS.md"]
         (package / agent_template).write_bytes((setup_project.PACKAGE / agent_template).read_bytes())
@@ -52,14 +52,13 @@ class ProjectSetupTests(unittest.TestCase):
             path.relative_to(project).as_posix() for path in project.rglob("*") if path.is_file()
         })
         self.assertFalse((project / "scripts/codex/studio.py").exists())
-        self.assertFalse((project / ".codex/game-studios").exists())
-        self.assertFalse((project / ".codex/game-studios-LICENSE").exists())
+        self.assertFalse((project / ".game-studios").exists())
         project_agents = (project / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("Technology Stack", project_agents)
         self.assertNotIn("## Agent skills", project_agents)
         self.assertNotIn("DaemonSharps/codex-game-studios", project_agents)
-        self.assertIn("prefer built-in agents", project_agents)
-        self.assertIn("only when no project config already exists", project_agents)
+        self.assertIn("built-in Codex subagent", project_agents)
+        self.assertIn("Use a configured model only when", project_agents)
         game_config = tomllib.loads((project / ".codex/config.toml").read_text(encoding="utf-8"))
         self.assertEqual({"agents": {"default_subagent_model": "gpt-6-luna"}}, game_config)
         stamps = {relative: (project / relative).stat().st_mtime_ns for relative in sources}
@@ -72,7 +71,6 @@ class ProjectSetupTests(unittest.TestCase):
             "AGENTS.md": b"Project rules\n",
             "scripts/codex/studio.py": b"Custom launcher\n",
             ".codex/config.toml": b'[agents]\ndefault_subagent_model = "other-model"\n',
-            ".codex/agents/qa.toml": b'name = "project-qa"\n',
             ".codex/game-studios-runtime.json": b"Not a state file\n",
             ".codex/hooks.json": b"Custom hooks\n",
         }
@@ -104,13 +102,13 @@ class ProjectSetupTests(unittest.TestCase):
 
     def test_godot_parse_check_component_has_preview_and_no_profile_side_effects(self):
         project, package = self.fixture()
-        destination = project / ".codex/game-studios/scripts/godot-parse-check.gd"
-        source = package / ".codex/game-studios/scripts/godot-parse-check.gd"
+        destination = project / ".game-studios/scripts/godot-parse-check.gd"
+        source = package / "resources/studio/scripts/godot-parse-check.gd"
         output = io.StringIO()
         with redirect_stdout(output):
             setup_project.setup(project, package, apply=False, component="godot-parse-check")
         self.assertIn("1 new project files.", output.getvalue())
-        self.assertIn("Add: .codex/game-studios/scripts/godot-parse-check.gd", output.getvalue())
+        self.assertIn("Add: .game-studios/scripts/godot-parse-check.gd", output.getvalue())
         self.assertFalse(destination.exists())
         self.assertFalse((project / "scripts/codex/studio.py").exists())
 
@@ -125,30 +123,18 @@ class ProjectSetupTests(unittest.TestCase):
 
     def test_godot_component_preserves_an_existing_project_check(self):
         project, package = self.fixture()
-        destination = project / ".codex/game-studios/scripts/godot-parse-check.gd"
+        destination = project / ".game-studios/scripts/godot-parse-check.gd"
         destination.parent.mkdir(parents=True)
         destination.write_bytes(b"Project-owned parse check")
         with redirect_stdout(io.StringIO()):
             setup_project.setup(project, package, apply=True, component="godot-parse-check")
         self.assertEqual(b"Project-owned parse check", destination.read_bytes())
 
-    def test_studio_tests_component_is_project_local_and_preserves_catalog(self):
+    def test_skill_test_catalog_stays_in_package(self):
         project, package = self.fixture()
-        destination = project / ".codex/game-studios/studio-tests/catalog.yaml"
-        source = package / ".codex/game-studios/studio-tests/catalog.yaml"
-        output = io.StringIO()
-        with redirect_stdout(output):
-            setup_project.setup(project, package, apply=False, component="studio-tests")
-        self.assertIn("Add: .codex/game-studios/studio-tests/catalog.yaml", output.getvalue())
-        self.assertFalse(destination.exists())
-
-        with redirect_stdout(io.StringIO()):
-            setup_project.setup(project, package, apply=True, component="studio-tests")
-        self.assertEqual(source.read_bytes(), destination.read_bytes())
-        destination.write_text("project catalog\n", encoding="utf-8")
-        with redirect_stdout(io.StringIO()):
-            setup_project.setup(project, package, apply=True, component="studio-tests")
-        self.assertEqual("project catalog\n", destination.read_text(encoding="utf-8"))
+        setup_project.setup(project, package, apply=True)
+        self.assertFalse((project / ".game-studios/studio-tests").exists())
+        self.assertNotIn("studio-tests", setup_project.COMPONENT_FILES)
 
     def test_setup_does_not_write_through_a_project_directory_link(self):
         project, package = self.fixture()

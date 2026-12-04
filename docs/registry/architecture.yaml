@@ -20,7 +20,7 @@
 # READ BY:    $architecture-decision (Step 2 — before authoring begins)
 #             $architecture-review (Phase 4 — cross-ADR conflict baseline)
 #             $create-stories (to embed architectural constraints in stories)
-#             $dev-story (to check implementation against accepted stances)
+#             $implement-story (to check implementation against accepted stances)
 #
 # Search from the game project root:
 #   All state owners:       rg '^  - state:' docs/registry/architecture.yaml
@@ -30,7 +30,7 @@
 #   All forbidden patterns: rg '^  - pattern:' docs/registry/architecture.yaml (forbidden_patterns section)
 #   Superseded entries:     rg 'superseded_by: ADR-' docs/registry/architecture.yaml
 #
-# LAYOUT: the one shape .codex/game-studios/scripts/registry.sh reads. Each section is a
+# LAYOUT: the one shape resources/studio/scripts/registry.sh reads. Each section is a
 #   key at column 0 holding a block list, or [] while it is empty. Each entry
 #   starts with its section's name key ("- state:", "- contract:", "- system:"
 #   or "- target_fps:" for the frame budget, "- purpose:", "- pattern:"), the

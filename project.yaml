@@ -1,16 +1,13 @@
 # Codex Game Studios project configuration — single source of truth for project settings.
-# See .codex/game-studios/docs/effects-map.md for full schema.
+# See resources/studio/docs/effects-map.md for full schema.
 
 schema_version: 1
 
 framework:
-  version: 0.2.1
+  version: 0.3.0
 
-# Optional model overrides by Codex role name. Other roles use the subagent
-# default in .codex/config.toml (gpt-6-luna).
-# subagents:
-#   models:
-#     qa-tester: gpt-6-sol
+# Optional model overrides for built-in Codex subagents can be configured in
+# the game's Codex settings. Studio does not install role definitions.
 
 # NOTE: this template ships with no `modes:` block, and the six knobs below must
 # never be added to one.
@@ -28,5 +25,5 @@ framework:
 #
 # Per-developer preferences belong in `project.local.yaml` (gitignored), not
 # here. `$project-settings --local <key>=<value>` writes there; `$project-settings <key>=<value>`
-# edits this file. See `.codex/game-studios/docs/config-resolution.md` for the full
+# edits this file. See `resources/studio/docs/config-resolution.md` for the full
 # precedence order.
