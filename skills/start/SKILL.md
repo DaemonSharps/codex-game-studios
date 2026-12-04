@@ -25,11 +25,11 @@ The design documents, delegated agents and specialist workflows are studio mode,
 `standard` and `full` (Phase 6).
 
 It writes these settings to `project.yaml`, all through helpers, and only after an explicit yes:
-`project.stage` (with its legacy mirror `production/stage.txt`), `project.goal`, `modes.rigor`
+`project.stage`, `project.goal`, `modes.rigor`
 and `modes.automation`. It never writes `modes.review_mode` or `production/review-mode.txt`, and none
 of the other knobs rigor fronts (`modes.workflow`, `docs.density`, `qa.level`,
 `modes.story_granularity`, `team.size`): a written value pins that knob over the rigor expansion,
-and a mirror file outranks it. The make-me-a-game route writes nothing: `$prototype`'s card is
+and no local file overrides the common project stage. The make-me-a-game route writes nothing: `$prototype`'s card is
 that route's assumptions card.
 
 Ask with the question tool. Without one, list the options numbered and end your turn to wait. The
@@ -61,18 +61,25 @@ the user's answer in Phase 2.
 |---|---|
 | `engine`, `code_root`, `source_files` | Is an engine set, and how much code is there. `source_files` of `unknown` means the code root could not be found: say that, never "no code" |
 | `concept` | `design/gdd/game-concept.md` or `design/game-brief.md` exists |
-| `gdd_files`, `adr` | Design documents and architecture decisions on disk (they set the stage in Phase 4) |
+| `gdd_files`, `adr` | Design documents and architecture decisions on disk (evidence for the maturity assessment; not an automatic stage assignment) |
 | `prototype`, `sprint`, `milestone`, `story` | Other existing work |
 | `origin_url` | Contains `daemonsharps/codex-game-studios`, matched case-insensitively: the clone still points at the template repo, so a push or pull request would go there. A fork under another owner is the user's own |
 | `stage` | The stage already recorded, if any |
 
-Ignore `phase_inferred`: it guesses from file counts, and a project with code but no design
-documents is not in Production. If the helper fails, say so and read the same facts by hand
+Ignore `phase_inferred` when choosing a project stage: it is a file-count estimate, not the
+owner's selection. A project with code but no design documents can still be substantive existing
+work. If the helper fails, say so and read the same facts by hand
 (engine in `project.yaml`, the two concept files, the code root's files, `design/gdd/`).
 
 The helper does not report rigor, automation or the goal. Read `project.yaml`, if it exists, and
 note whether `modes.rigor`, `modes.automation` and `project.goal` are set: a set value is kept,
 and it is neither guessed nor asked again (Phases 4 and 5).
+
+When `stage` is unset, use the helper's counts only to find candidates. Inspect
+source files and game/design/production documents to confirm meaningful,
+non-whitespace content; zero-byte or whitespace-only installer files do not
+make this an existing game. Keep an unset stage unset while preserving the
+existing-work route for substantive code or documents.
 
 **Returning user** (an engine is set and `concept` is present): ask nothing. Say the engine, the
 concept or brief found, and the review mode: `modes.review_mode` if set, otherwise the one
@@ -92,8 +99,8 @@ Ask with the question tool: "Welcome! Where are you starting from with your game
 With `engine.name` set to an engine other than `web`, A reads `A) Make me a game`: a throwaway
 prototype of one mechanic in that engine, with a browser sketch as one option.
 
-Wait for the answer. If it contradicts Phase 1, say what you found once and ask again: D on an
-empty project ("this looks like a fresh template; would A or B fit better?"), or B with code on
+Wait for the answer. If it contradicts Phase 1, say what you found once and ask again: D on a
+project with no meaningful work ("this looks like a fresh template; would A or B fit better?"), or B with meaningful code on
 disk ("I found code in `[code_root]`; did you mean D?"). D on an empty project with no game
 found (Phase 3) asks first, in plain text, where their game is: a path, or drop it in this
 folder; an answer with no game in it gets the A-or-B question. If no option fits, let the user
@@ -159,7 +166,14 @@ Then, except on route A, say: "I'll lay out the full path in a moment."
 
 Work out three values.
 
-**Stage.** Paths B and C: `Concept`. Path D, from the Phase 1 rows:
+**Stage.** Paths B and C: `Concept`, because the user has chosen that starting
+path. Path D: keep an existing `project.stage`; if it is unset, leave it unset.
+Artifact evidence may describe observed maturity but does not choose or write a
+shared stage. Do not treat zero-byte or whitespace-only installer files as game
+work. For an unset stage with meaningful existing work, preserve the existing
+work route and recommend `$assess-project-stage` / `$audit-existing-game`.
+
+For a selected stage only, the usual artifact context is:
 
 | On disk | Stage |
 |---|---|
@@ -206,7 +220,7 @@ Show the card:
 
 ```
 What I'll set up
-  Stage:  [stage]  ([why, from what was found or picked])
+  Stage:  [configured stage, or "Not set" for Path D]  ([user choice / already configured / left unset])
   Rigor:  [value]  ([why, in the user's words] | [N] system design documents | already set)
           minimal: short brief, coarse stories, tests optional; about 4 steps to code
           standard: studio mode; about 8 design documents before code; standard QA evidence
@@ -217,15 +231,18 @@ What I'll set up
   $project-settings changes any of these any time.
 ```
 
-Then ask with the question tool: "Save these to `project.yaml` (and the stage to
-`production/stage.txt`)?" Options: `Save them` / `Change something` / `Don't save`. Ask no
+Then ask with the question tool: "Save these settings to `project.yaml`?" Options:
+`Save them` / `Change something` / `Don't save`. Ask no
 question about the rigor or the goal itself: the card shows them, and the user changes them there
 or later with `$project-settings`.
 
 - **Change something:** ask what to change, starting with a *guessed* goal, then show the card
   again with the new value and "you said" as its reason, and ask the save question again. A value
   changed here is saved even when it was already set.
-- **Save them:** run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper set-stage.sh "[stage]"`, then
+- **Save them:** when the user chose a stage on Paths B/C or explicitly confirmed
+  a change, run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper set-stage.sh "[stage]"`.
+  On Path D with an unset stage, do not call `set-stage.sh`; leave
+  `project.stage` unset. Then
   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper config-set.sh modes.rigor [value]` and
   `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" helper config-set.sh project.goal [value]`, each only when that key was not
   already set or was changed on the card. Check the read-back rows match. Say: "Saved. Rigor

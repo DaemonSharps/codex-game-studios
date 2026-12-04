@@ -124,7 +124,7 @@ For each story file found:
 | Control manifest | `docs/architecture/control-manifest.md` | HIGH — no layer rules for stories |
 | Manifest version stamp | In manifest header: `Manifest Version:` | MEDIUM — staleness checks blind |
 | Sprint status | `production/sprint-status.yaml` | MEDIUM — `$sprint-status` falls back to markdown |
-| Stage file | `project.stage` in `project.yaml` (fallback `production/stage.txt`) | MEDIUM — phase auto-detect unreliable |
+| Configured project stage | `project.stage` in `project.yaml` (optional; artifact assessment does not assign it) | MEDIUM — reported maturity is observational until the owner sets a stage |
 | Engine reference | Resolve VERSION.md for the project engine and compare it with the game pin | HIGH when there is no verified coverage for APIs required by the ADRs |
 | Architecture traceability | `docs/architecture/requirements-traceability.md` | MEDIUM — no persistent matrix |
 

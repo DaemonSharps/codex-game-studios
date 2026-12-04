@@ -11,7 +11,7 @@ skill is running during the silent read phase.
 Then read silently before presenting anything else.
 
 ### Existence check
-- `project.stage` in `project.yaml` (fallback `production/stage.txt`) — if either is present, use that value (authoritative phase)
+- `project.stage` in `project.yaml` — if present, use that configured value; otherwise assess maturity from artifacts without assigning a project stage
 - `design/gdd/game-concept.md` (or, at the minimal tier, `design/game-brief.md`) — concept exists?
 - `design/gdd/systems-index.md` — systems index exists?
 - Count GDD files: `design/gdd/*.md` (excluding game-concept.md and systems-index.md)
@@ -21,16 +21,25 @@ Then read silently before presenting anything else.
 - For the configured engine, resolve VERSION.md and check whether it covers the project pin. Shared pages count in a game without local overrides.
 - Glob `docs/adoption-plan-*.md` — note the filename of the most recent prior plan if any exist
 
-### Infer phase (if no project.stage / stage.txt)
+### Assess maturity (if `project.stage` is unset)
 Use the same heuristic as `$assess-project-stage`:
-- 10+ source files in the code root → Production
+- 10+ meaningful, non-whitespace source files in the code root → Production
 - Stories in `production/epics/` → Pre-Production
 - ADRs exist → Technical Setup
 - systems-index.md exists → Systems Design
 - game-concept.md (or `design/game-brief.md`) exists → Concept
-- Nothing → Fresh (not a brownfield project — suggest `$start`)
+- No meaningful source or game/design/production artifacts → Fresh (not a brownfield project — suggest `$start`)
 
-If the project appears fresh (no artifacts at all), use `ask the user`:
+Any meaningful source code is evidence of an existing game, including fewer
+than 10 files. The 10-file threshold is only the Production maturity heuristic.
+
+Ignore zero-byte and whitespace-only installer files. A detected maturity is
+observational and does not assign or write `project.stage`. If an explicit
+`Concept` conflicts with more advanced artifacts, report the discrepancy while
+keeping the configured stage authoritative.
+
+If the project appears fresh (no meaningful artifacts; empty installer files
+do not count), use `ask the user`:
 - "This looks like a fresh project — no existing artifacts found. `$audit-existing-game` is for
   projects with work to migrate. What would you like to do?"
   - "Run `$start` — begin guided first-time onboarding"

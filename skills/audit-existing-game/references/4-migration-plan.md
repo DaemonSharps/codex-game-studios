@@ -36,7 +36,7 @@ For each affected GDD, list which sections are missing and the fix:
 2. Run `$architecture-review` → bootstraps `tr-registry.yaml`
 3. Run `$create-control-manifest` → creates manifest with version stamp
 4. Run `$sprint-plan update` → creates `sprint-status.yaml`
-5. Run `$check-stage-readiness [phase]` (the gate into the phase the project is in; at Concept there is none — Concept is the default stage, nothing to run) → writes `project.stage` in `project.yaml` (and legacy `stage.txt`) authoritatively
+5. If the owner has selected a project stage, run `$check-stage-readiness [phase]` for that stage (at Concept there is no gate). If the stage is unset, present the artifact-based maturity assessment and ask the owner to confirm a target stage before running the gate. The assessment alone never writes `project.stage`.
 
 **At `workflow: minimal` the plan prescribes none of this sequence.** None of it
 is on the minimal path: ADRs are not expected, the brief's build order is the
