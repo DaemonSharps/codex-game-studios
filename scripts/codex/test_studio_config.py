@@ -183,6 +183,36 @@ class ResolveConfigTests(unittest.TestCase):
     def write(self, name: str, content: str) -> None:
         (self.project / name).write_text(content, encoding="utf-8", newline="")
 
+    def test_project_stage_comes_only_from_project_yaml_and_can_remain_unset(self) -> None:
+        (self.project / "production").mkdir()
+        (self.project / "production/stage.txt").write_text("Production\n", encoding="utf-8")
+        self.write("project.yaml", "project:\n  stage: Systems Design\n")
+
+        configured = studio_config.resolve_config(self.project, keys=["project.stage"])
+        self.assertIn("project.stage: Systems Design (project.yaml)", configured)
+
+        self.write("project.yaml", "project: {}\n")
+        unset = studio_config.resolve_config(self.project, keys=["project.stage"])
+        self.assertIn("project.stage: not set (unset)", unset)
+        self.assertEqual("Production\n", (self.project / "production/stage.txt").read_text(encoding="utf-8"))
+
+    def test_project_stage_local_override_is_ignored_and_diagnosed(self) -> None:
+        self.write("project.yaml", "project:\n  stage: Systems Design\n")
+        self.write("project.local.yaml", "project:\n  stage: Release\n")
+
+        result = studio_config.resolve_config(self.project, keys=["project.stage"])
+
+        self.assertIn("project.stage: Systems Design (project.yaml)", result)
+        self.assertIn("local: not locally overridable, ignored — project.stage", result)
+
+    def test_unknown_project_stage_is_preserved_and_reports_allowed_values(self) -> None:
+        self.write("project.yaml", "project:\n  stage: Experimental\n")
+
+        result = studio_config.resolve_config(self.project, keys=["project.stage"])
+
+        self.assertIn("project.stage: Experimental (project.yaml)", result)
+        self.assertIn("project.stage: 'Experimental' is not a valid value (expected: Concept|Systems Design|Technical Setup|Pre-Production|Production|Polish|Release)", result)
+
     def test_resolves_local_yaml_project_yaml_rigor_and_legacy_in_order(self) -> None:
         self.write(
             "project.yaml",
