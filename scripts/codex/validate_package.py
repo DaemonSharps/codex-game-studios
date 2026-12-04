@@ -14,6 +14,18 @@ except ImportError:  # Running the validator as a script from the package root.
 
 
 ROOT = Path(__file__).resolve().parents[2]
+APPROVED_CAPABILITIES = [
+    "Prototype browser games",
+    "Plan game systems",
+    "Implement game features",
+    "Review code and test evidence",
+    "Prepare game releases",
+]
+APPROVED_DEFAULT_PROMPTS = [
+    "Help me turn my game idea into a playable browser prototype.",
+    "I want to start making a game. Help me choose an engine and set up the project.",
+    "Review this game project and suggest the next step.",
+]
 
 
 def _required_text(mapping: dict, key: str, label: str, limit: int) -> str:
@@ -78,10 +90,12 @@ def validate_listing(plugin: dict, marketplace: dict, root: Path) -> None:
     if interface.get("category") != "Developer Tools":
         raise ValueError("interface.category must be Developer Tools")
     capabilities = interface.get("capabilities")
-    if not isinstance(capabilities, list) or len(capabilities) > 20 or any(
+    if not isinstance(capabilities, list) or not 1 <= len(capabilities) <= 20 or any(
         not isinstance(item, str) or not item.strip() or len(item) > 120 for item in capabilities
     ):
-        raise ValueError("interface.capabilities must contain up to 20 non-empty labels of 120 characters or fewer")
+        raise ValueError("interface.capabilities must contain 1 to 20 non-empty labels of 120 characters or fewer")
+    if capabilities != APPROVED_CAPABILITIES:
+        raise ValueError("interface.capabilities must match the five approved listing capabilities")
     for field, expected in (
         ("websiteURL", "https://github.com/DaemonSharps/codex-game-studios"),
         ("supportURL", "https://github.com/DaemonSharps/codex-game-studios/issues"),
@@ -101,7 +115,9 @@ def validate_listing(plugin: dict, marketplace: dict, root: Path) -> None:
         not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 128 or "@" in prompt or "\n" in prompt
         for prompt in prompts
     ) or len(set(prompts)) != len(prompts):
-        raise ValueError("interface.defaultPrompt must contain up to three unique prompts of 128 characters or fewer")
+        raise ValueError("interface.defaultPrompt must contain 1 to 3 unique prompts of 128 characters or fewer")
+    if prompts != APPROVED_DEFAULT_PROMPTS:
+        raise ValueError("interface.defaultPrompt must match the three approved listing prompts")
     for field, background in (("brandColor", "#FFFFFF"), ("brandColorDark", "#212121")):
         color = interface.get(field)
         if not isinstance(color, str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
