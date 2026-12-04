@@ -25,7 +25,7 @@ Record the resolved `project.stage` and source in the generated checklist. An ig
 **Scope this checklist to the project.** Emitting every item for every platform
 trains the reader to skip the list, which defeats the gate:
 
-- **`project.stage`** — resolve with `studio.py resolve-config --keys project.stage` and report its source. Read only the shared `project.yaml` value; do not read `project.local.yaml` or `production/stage.txt` as a fallback. Items for phases this project has not reached are out of scope; say so rather than listing them unchecked. If unset, mark stage-dependent rows and the Overall Status `NOT ASSESSED — project stage is unset`; do not infer `Concept` or assume launch scope. If invalid, name the value and allowed stages and stop before producing a readiness verdict. If a legacy `production/stage.txt` exists, identify it as ignored and not evidence.
+- **`project.stage`** — resolve with `studio.py resolve-config --keys project.stage` and report its source. Read only the shared `project.yaml` value; do not read `project.local.yaml` or `production/stage.txt` as a fallback. Items for phases this project has not reached are out of scope; say so rather than listing them unchecked. If unset, mark stage-dependent rows and the Overall Status `NOT ASSESSED — project stage is unset`; do not infer `Concept` or assume launch scope. If invalid, name the value and allowed stages and stop before producing a readiness verdict. Ignore legacy stage files without inspecting them.
 - **`modes.rigor`** — at `minimal`, drop items whose only justification is process
   weight this project has opted out of.
 - **`platform.cert_tier`** — emit certification items **only** for the tier the

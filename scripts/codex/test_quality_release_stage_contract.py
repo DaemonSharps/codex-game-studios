@@ -28,6 +28,24 @@ class QualityReleaseStageContractTests(unittest.TestCase):
                 self.assertRegex(content.lower(), r"ignored|ignore")
                 self.assertIn("project.yaml", content)
 
+    def test_stage_documents_use_project_yaml_as_the_only_configured_source(self):
+        examples = {
+            "config-resolution": ROOT / "resources/studio/docs/config-resolution.md",
+            "adoption-plan": ROOT / "resources/studio/docs/templates/adoption-plan.md",
+            "project-stage-report": ROOT / "resources/studio/docs/templates/project-stage-report.md",
+            "gate-contract": ROOT / "resources/studio/studio-tests/skills/gate/check-stage-readiness.md",
+        }
+        for name, path in examples.items():
+            with self.subTest(file=name):
+                content = path.read_text(encoding="utf-8")
+                self.assertNotIn("production/stage.txt", content)
+
+    def test_quality_and_release_skills_do_not_require_legacy_file_detection(self):
+        for name, path in SKILLS.items():
+            with self.subTest(file=name):
+                content = path.read_text(encoding="utf-8").lower()
+                self.assertNotIn("if `production/stage.txt` exists", content)
+
     def test_release_and_day_one_patch_require_release_gate_evidence(self):
         release = SKILLS["release-game"].read_text(encoding="utf-8")
         patch = SKILLS["day-one-patch"].read_text(encoding="utf-8")

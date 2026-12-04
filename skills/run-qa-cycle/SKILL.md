@@ -57,12 +57,11 @@ Before doing anything else, gather the full scope:
 2. Resolve `project.stage` from `project.yaml` with `studio.py resolve-config --keys project.stage`; record the reported source. `project.stage` is a shared project setting and `project.local.yaml` cannot override it. Do not read `production/stage.txt`.
    - If unset, report `Project stage: NOT SET — no stage is recorded in project.yaml`. Continue QA against the requested stories and their acceptance criteria without inferring a stage or excluding checks by phase.
    - If the configured value is invalid, report the value and allowed stages (`Concept`, `Pre-production`, `Production`, `Polish`, `Release`) and stop before QA planning. Do not substitute `Concept` or consult a legacy file.
-   - If `production/stage.txt` exists, mention it is ignored and is not evidence of the current stage.
 
 3. **Read the open bugs in scope** — the bugs already on file, before QA finds new ones: grep the `**Severity**`, `**Status**` and `**System**` lines of `production/qa/bugs/*.md`, as `$bug-triage` does. A bug is open unless its Status is `Closed` or `Verified Fixed`; it is in scope when its System is one the in-scope stories belong to, or it names an in-scope story — when unsure, list it. These go into the Phase 2 and Phase 6 briefs as **Open bugs in scope**: an open S1 or S2 here already makes the sign-off NOT APPROVED (Phase 6), whatever QA finds. No bug files → "Open bugs in scope: none on file".
 
 4. Count stories found and report to the user:
-   Include `Project stage: [value or NOT SET] — source: [project.yaml or unset]` in the QA plan and sign-off. If `production/stage.txt` exists, record it as ignored; it is not gate evidence.
+   Include `Project stage: [value or NOT SET] — source: [project.yaml or unset]` in the QA plan and sign-off. Ignore legacy stage files without inspecting them.
 
    > "QA cycle starting for [sprint/feature]. Found [N] stories. Open bugs in scope: [N — S1: n, S2: n, or none on file]. Current stage: [stage or NOT SET]. Ready to begin QA strategy?"
 
