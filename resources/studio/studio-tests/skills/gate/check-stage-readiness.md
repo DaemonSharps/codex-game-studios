@@ -16,8 +16,6 @@ If the target phase or required evidence is unavailable, ask for the missing cho
 - When the skill calls for independent work, verify bounded ownership, relevant inputs and expected outputs; independent tasks run in parallel where useful. Required reviews that cannot run are reported as NOT ASSESSED.
 
 
-## Stage decision and writeback scenarios
-
 - With no target and no `project.stage`, assess maturity from substantive game artifacts, cite the evidence, and ask the user to confirm the estimated stage and transition before running the gate. The assessment alone does not write `project.yaml`.
 - If the user declines that estimate, stop without writing a stage.
 - On PASS, ask for explicit advancement confirmation; on accepted CONCERNS, record each accepted risk and require explicit consent. Then invoke `set-stage.sh` and verify its `stage_yaml` readback.

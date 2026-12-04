@@ -22,10 +22,17 @@ class ValidatePackageTests(unittest.TestCase):
                 "longDescription": "A guided local game development workflow.",
                 "developerName": "DaemonSharps",
                 "category": "Developer Tools",
-                "capabilities": ["Prototype browser games"],
+                "capabilities": [
+                    "Prototype browser games", "Plan game systems", "Implement game features",
+                    "Review code and test evidence", "Prepare game releases",
+                ],
                 "websiteURL": "https://github.com/DaemonSharps/codex-game-studios",
                 "supportURL": "https://github.com/DaemonSharps/codex-game-studios/issues",
-                "defaultPrompt": ["Help me make a playable game prototype."],
+                "defaultPrompt": [
+                    "Help me turn my game idea into a playable browser prototype.",
+                    "I want to start making a game. Help me choose an engine and set up the project.",
+                    "Review this game project and suggest the next step.",
+                ],
                 "brandColor": "#030F38",
                 "brandColorDark": "#57F9E5",
                 "composerIcon": "./assets/icon.png",
@@ -38,6 +45,15 @@ class ValidatePackageTests(unittest.TestCase):
             (root / "assets").mkdir()
             (root / "assets/icon.png").write_bytes(tiny_png())
             validate_package.validate_listing(plugin, marketplace, root)
+            import copy
+            for field, value in (("capabilities", []), ("capabilities", ["Unapproved capability"]),
+                                 ("capabilities", ["x" * 121]), ("defaultPrompt", ["Unapproved prompt"]),
+                                 ("defaultPrompt", ["x" * 129])):
+                with self.subTest(field=field, value=value):
+                    candidate = copy.deepcopy(plugin)
+                    candidate["interface"][field] = value
+                    with self.assertRaisesRegex(ValueError, field):
+                        validate_package.validate_listing(candidate, marketplace, root)
 
     def test_rejects_invalid_listing_values_and_missing_icons(self):
         plugin = {
@@ -49,10 +65,17 @@ class ValidatePackageTests(unittest.TestCase):
                 "longDescription": "Description",
                 "developerName": "DaemonSharps",
                 "category": "Developer Tools",
-                "capabilities": ["Prototype browser games"],
+                "capabilities": [
+                    "Prototype browser games", "Plan game systems", "Implement game features",
+                    "Review code and test evidence", "Prepare game releases",
+                ],
                 "websiteURL": "https://github.com/DaemonSharps/codex-game-studios",
                 "supportURL": "https://github.com/DaemonSharps/codex-game-studios/issues",
-                "defaultPrompt": ["Help me make a playable game prototype."],
+                "defaultPrompt": [
+                    "Help me turn my game idea into a playable browser prototype.",
+                    "I want to start making a game. Help me choose an engine and set up the project.",
+                    "Review this game project and suggest the next step.",
+                ],
                 "brandColor": "#030F38",
                 "brandColorDark": "#57F9E5",
                 "composerIcon": "./assets/icon.png",

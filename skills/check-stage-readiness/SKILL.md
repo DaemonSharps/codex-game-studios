@@ -12,7 +12,7 @@ Ask when a workflow decision needs user input. Delegate independent work to Code
 
 For version-specific engine checks, use `engine.name` and `engine.version` from `project.yaml` with `$setup-engine reference <engine> [page]`. Report uncovered claims as `NOT ASSESSED`.
 
-Resolve `review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides` with `studio.py resolve-config --keys review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides`; pass keys as data. If unavailable, read `project.local.yaml` then `project.yaml`.
+Resolve `review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides` with `studio.py resolve-config --keys review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides`; pass keys as data. If unavailable, read settings from `project.local.yaml` then `project.yaml`; read `project.stage` only from `project.yaml`.
 Apply `--review` to override the resolved `review_mode`.
 
 # Phase Gate Validation

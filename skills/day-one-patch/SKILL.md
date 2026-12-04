@@ -41,7 +41,7 @@ Read:
 - `production/sprints/` most recent — understand what shipped
 - `production/security/security-audit-*.md` most recent — check for any open security items
 
-If `project.stage` is unset, report `NOT ASSESSED — project stage is unset` and stop; ask the owner to run `$check-stage-readiness release`. If the configured value is invalid, name it and list the allowed stages (`Concept`, `Pre-production`, `Production`, `Polish`, `Release`), then stop. Proceed only when the explicit shared value is `Release`; `Polish` alone is not a Release transition. A legacy `production/stage.txt` is ignored and cannot establish the stage.
+If `project.stage` is unset, report `NOT ASSESSED — project stage is unset` and stop; ask the owner to run `$check-stage-readiness release`. If the configured value is invalid, name it and list the allowed stages (`Concept`, `Pre-Production`, `Production`, `Polish`, `Release`), then stop. Proceed only when the explicit shared value is `Release`; `Polish` alone is not a Release transition. A legacy `production/stage.txt` is ignored and cannot establish the stage.
 
 **Check the premise, do not assume it.** This whole skill rests on there being a
 gold master that already passed a release gate — that premise is what justifies

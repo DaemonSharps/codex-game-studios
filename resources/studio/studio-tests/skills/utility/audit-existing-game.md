@@ -16,8 +16,6 @@ Missing engine or inaccessible build evidence is reported as NOT ASSESSED, not a
 
 Apply the package-wide quality rubric for invocation, approvals, delegation and NOT ASSESSED checks. Cite the actual files and commands used in the verdict.
 
-## Fresh-project scenario
-
 With no meaningful game artifacts, treat the project as fresh and offer `$start`; zero-byte or whitespace-only installer files do not count. Read a configured stage only from `project.yaml`, and do not assign an inferred stage.
 
 If the stage is unset, ask the owner to confirm a target before proposing `$check-stage-readiness`; the observed maturity alone does not authorize setting `project.stage`.
