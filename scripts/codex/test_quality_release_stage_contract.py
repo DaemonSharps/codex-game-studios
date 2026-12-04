@@ -46,6 +46,13 @@ class QualityReleaseStageContractTests(unittest.TestCase):
                 content = path.read_text(encoding="utf-8").lower()
                 self.assertNotIn("if `production/stage.txt` exists", content)
 
+    def test_stage_invalid_value_lists_all_seven_canonical_stages(self):
+        expected = "(`Concept`, `Systems Design`, `Technical Setup`, `Pre-Production`, `Production`, `Polish`, `Release`)"
+        for name in ("run-qa-cycle", "release-game", "day-one-patch"):
+            with self.subTest(skill=name):
+                content = SKILLS[name].read_text(encoding="utf-8")
+                self.assertIn(expected, content)
+
     def test_release_and_day_one_patch_require_release_gate_evidence(self):
         release = SKILLS["release-game"].read_text(encoding="utf-8")
         patch = SKILLS["day-one-patch"].read_text(encoding="utf-8")

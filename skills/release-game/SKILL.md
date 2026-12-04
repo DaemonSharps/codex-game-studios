@@ -36,7 +36,7 @@ Follow shared skill guidance for approval boundaries. Ask about new creative dec
 Before delegating or writing release artifacts, resolve `project.stage` with `studio.py resolve-config --keys project.stage` and record the value and source. Only `project.yaml` is authoritative; `project.local.yaml` cannot override it and `production/stage.txt` is ignored.
 
 - If the value is unset, report `NOT ASSESSED — project stage is unset` and stop the release workflow. Ask the owner to run `$check-stage-readiness release` and confirm the transition before retrying.
-- If the value is invalid, report the configured value and allowed stages (`Concept`, `Pre-production`, `Production`, `Polish`, `Release`) and stop. Never infer `Concept` or use a legacy file.
+- If the value is invalid, report the configured value and allowed stages (`Concept`, `Systems Design`, `Technical Setup`, `Pre-Production`, `Production`, `Polish`, `Release`) and stop. Never infer `Concept` or use a legacy file.
 - Proceed only when the resolved value is `Release`. Require the most recent stage-gate record to show PASS, or CONCERNS explicitly accepted by the user. If it is absent or not successful, report `NOT ASSESSED` or the recorded failure and stop. Preserve this gate evidence in the release plan and go/no-go record.
 ## Workstreams
 
