@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
-# set-stage.sh — write the project stage to project.yaml and the legacy
-# production/stage.txt, read both back, and say whether they agree.
+# set-stage.sh — write the project stage to project.yaml and read it back.
 #
-# Replaces the hand-run stage write: the primary write to project.yaml, the
-# legacy fallback write to production/stage.txt, and the check that both
-# landed. $start and $check-stage-readiness call it.
+# $start and $check-stage-readiness call it.
 #
 # THE ASK STAYS IN THE SKILL. A stage moves only on a $check-stage-readiness PASS (or a
 # CONCERNS whose risks the user accepted) with the user's yes; this script
@@ -26,20 +23,17 @@
 #   - no `project:` block: one is added after the `framework:` block, or at the
 #     end of the file when there is no `framework:` block
 #   - no project.yaml: it is created from $check-stage-readiness's minimal template
-# production/stage.txt gets the stage name with no trailing newline.
-# A file already holding the stage is left byte-for-byte alone. Each file's new
-# text is made in full first, then copied over it in place, so it keeps its
-# mode and a symlink stays one.
+# A file already holding the stage is left byte-for-byte alone. The new text
+# is made in full first, then copied over it in place, so it keeps its mode and
+# a symlink stays one.
 #
 # Output: TSV.
 #   project.yaml <replaced|inserted|added-block|created|unchanged> <line or ->
-#   stage.txt    <written|unchanged> -
 #   stage_yaml   <value read back> project.yaml
-#   stage_txt    <value read back> production/stage.txt
 #
-# Exit codes: 0 both files hold the stage; 1 cannot read the root, write a file,
+# Exit codes: 0 project.yaml holds the stage; 1 cannot read the root, write a file,
 # or find project-state.sh or the framework version; 2 usage error; 3 <Stage>
-# is not a stage name; 4 the two files disagree after writing; 5 project.yaml
+# is not a stage name; 5 project.yaml
 # has a layout this script will not edit (`project:` as a one-line value).
 # A 3 or a 5 writes nothing.
 #
@@ -273,35 +267,19 @@ else
   [ "$Y_ACTION" = "unchanged" ] && { rm -f "$Y_NEW"; Y_NEW=""; }
 fi
 
-# --- production/stage.txt --------------------------------------------------
-T_ACTION="written"
-if [ -f production/stage.txt ] && printf '%s' "$STAGE" | cmp -s - production/stage.txt; then
-  T_ACTION="unchanged"
-fi
-
+# --- read back through the shared project-state reader ---------------------
 if [ "$DRY" = 1 ]; then
   [ -n "$Y_NEW" ] && rm -f "$Y_NEW"
-  printf 'project.yaml\t%s\t%s\nstage.txt\t%s\t-\n' "$Y_ACTION" "$Y_LINE" "$T_ACTION"
+  printf 'project.yaml\t%s\t%s\n' "$Y_ACTION" "$Y_LINE"
   exit 0
 fi
 
 [ -n "$Y_NEW" ] && replace_file project.yaml "$Y_NEW"
-if [ "$T_ACTION" = "written" ]; then
-  mkdir -p production 2>/dev/null
-  T_NEW=$(mktemp "production/.game-studios-stage-XXXXXX" 2>/dev/null) || { echo "set-stage: cannot create a temporary file in production/" >&2; exit 1; }
-  printf '%s' "$STAGE" > "$T_NEW" || { rm -f "$T_NEW"; echo "set-stage: could not write production/stage.txt" >&2; exit 1; }
-  replace_file production/stage.txt "$T_NEW"
-fi
-
-# --- read back through the one reader -------------------------------------
-BACK=$(bash "$HERE/project-state.sh" --stage --root .)
+BACK=$(bash "$HERE/project-state.sh" --stage --root .) || { echo "set-stage: could not read project.stage back from project.yaml" >&2; exit 1; }
 SY=$(printf '%s\n' "$BACK" | awk -F'\t' '$1 == "stage_yaml" { print $2 }')
-ST=$(printf '%s\n' "$BACK" | awk -F'\t' '$1 == "stage_txt" { print $2 }')
-printf 'project.yaml\t%s\t%s\nstage.txt\t%s\t-\n' "$Y_ACTION" "$Y_LINE" "$T_ACTION"
-printf 'stage_yaml\t%s\tproject.yaml\nstage_txt\t%s\tproduction/stage.txt\n' "$SY" "$ST"
-if [ "$SY" != "$STAGE" ] || [ "$ST" != "$STAGE" ]; then
-  echo "set-stage: after writing, project.yaml reads '$SY' and production/stage.txt reads '$ST', not '$STAGE'." >&2
-  echo "  A split stage misleads every reader; fix the file that differs before going on." >&2
+printf 'project.yaml\t%s\t%s\nstage_yaml\t%s\tproject.yaml\n' "$Y_ACTION" "$Y_LINE" "$SY"
+if [ "$SY" != "$STAGE" ]; then
+  echo "set-stage: after writing, project.yaml reads '$SY', not '$STAGE'." >&2
   exit 4
 fi
 exit 0

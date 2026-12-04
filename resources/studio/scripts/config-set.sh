@@ -38,8 +38,7 @@
 #                                  of its scalar keys counts: an OS-aware
 #                                  command, a system override)
 #   reading a value back           the shared Python YAML reader, as project-state.sh does
-# project.stage is not edited here: it goes through set-stage.sh, which also
-# keeps production/stage.txt in step (the stage mirror).
+# project.stage is not edited here: it goes through set-stage.sh, the shared-stage writer.
 #
 # What the edit does (comments, other keys, line endings and a UTF-8 BOM kept):
 #   A  the key is set: its value is replaced, keeping quotes and an inline comment;
@@ -74,7 +73,7 @@
 #   readback   <value read back from the edited text>  <file>
 # Rows that cannot apply are left out (no shadow row for --local). A write that is
 # refused still prints the rows up to the one that refused it. For project.stage,
-# set-stage.sh's rows (project.yaml, stage.txt, stage_yaml, stage_txt) follow
+# set-stage.sh's rows (project.yaml, stage_yaml) follow
 # `edit via set-stage.sh` in place of `readback`.
 #
 # Exit codes: 0 done (or a dry run that would be); 1 cannot read the root, the
@@ -82,7 +81,7 @@
 # is not in the key's enum; 4 --local on a key that is not on the whitelist;
 # 5 a layout it will not edit; 6 no project.yaml; 7 the value read
 # back is not the one asked for. 3 to 7 write nothing. project.stage exits with
-# set-stage.sh's code, which means the same, its 4 (the files disagree) given as 7.
+# set-stage.sh's code, which means the same, its 4 (readback differs) given as 7.
 #
 # bash 3.2 and BWK awk safe, no Python.
 
@@ -304,7 +303,7 @@ if [ "$KEY" = project.stage ]; then
   [ -f "$HERE/set-stage.sh" ] || { echo "config-set: $HERE/set-stage.sh is missing" >&2; exit 1; }
   printf 'edit\tvia set-stage.sh\t-\n'
   # set-stage.sh's rows stand in for `readback`. Its exit codes mean what this
-  # script's do, except its 4 (the two files disagree after writing), which is
+  # script's do, except its 4 (readback differs), which is
   # this script's 7, so a 4 here always means nothing was written.
   if [ "$DRY" = 1 ]; then bash "$HERE/set-stage.sh" "$VALUE" --dry-run --root .; else bash "$HERE/set-stage.sh" "$VALUE" --root .; fi
   rc=$?
