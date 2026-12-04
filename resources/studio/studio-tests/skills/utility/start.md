@@ -15,3 +15,7 @@ Without a game root or creative direction, ask only the missing decision and con
 ## Evidence and boundaries
 
 Apply the package-wide quality rubric for invocation, approvals, delegation and NOT ASSESSED checks. Cite the actual files and commands used in the verdict.
+
+## Existing-work stage scenario
+
+When code or substantive design/production artifacts exist but `project.stage` is unset, preserve the existing-work route and leave the configured stage unset. Artifact-based maturity is explanatory evidence only. Ignore zero-byte or whitespace-only installer files, and never read `production/stage.txt`.
