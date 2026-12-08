@@ -9,6 +9,8 @@ For Godot, follow the [Godot workflows](../../resources/studio/engines/godot/gam
 
 Answer one question about a game's behavior from a real session or supplied player notes. For Web, use a browser session. For Unity, use [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md); for Godot, follow the linked workflows and distinguish headless checks from observed play. Analyze supplied real player notes as notes; if a live run needs an unavailable Editor or tool, state the exact blocker and report gameplay **NOT ASSESSED** without inventing observations.
 
+For Unreal, use [Unreal project workflows](../../resources/studio/engines/unreal/game-workflows.md). Analyze supplied real player notes as notes; if a live run needs an unavailable Editor or tool, name the exact blocker and report gameplay **NOT ASSESSED** without inventing observations.
+
 ## Choose the evidence source
 
 - If the user asks to run a Web game and a usable browser is available, do a short live browser scenario. For Godot, use the Godot-specific route below.

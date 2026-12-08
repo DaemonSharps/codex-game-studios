@@ -9,6 +9,8 @@ Work in the existing game root. Read its `AGENTS.md` files, relevant source and 
 
 For Unity, use [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md) to recognize the project, read its recorded version without treating it as an installed version, select applicable references, and report Editor/tool limits.
 
+For Unreal, use [Unreal project workflows](../../resources/studio/engines/unreal/game-workflows.md) to recognize the project, distinguish its declared engine association from an installed version, select applicable references and project commands, and report exact Editor/tool limits.
+
 ### Understand and plan
 
 Use the requested change and preferences already present in project docs, config, code, tests, and recent history. Inspect the project's actual scripts and tool versions before choosing commands or APIs. For Web, check `package.json`, its lockfile, build/test scripts, and the relevant browser tooling. Use the existing test framework and conventions; do not install dependencies or replace project configuration as a shortcut.
