@@ -4,7 +4,7 @@
 schema_version: 1
 
 framework:
-  version: 0.3.0
+  version: 0.4.0
 
 # Optional model overrides for built-in Codex subagents can be configured in
 # the game's Codex settings. Studio does not install role definitions.

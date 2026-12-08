@@ -1,5 +1,6 @@
 from contextlib import redirect_stdout
 import io
+import json
 from pathlib import Path
 import tempfile
 import tomllib
@@ -64,6 +65,19 @@ class ProjectSetupTests(unittest.TestCase):
         stamps = {relative: (project / relative).stat().st_mtime_ns for relative in sources}
         self.assertIn("0 new project files.", self.run_setup(project, package))
         self.assertEqual(stamps, {relative: (project / relative).stat().st_mtime_ns for relative in sources})
+
+    def test_new_project_framework_version_matches_plugin_version(self):
+        project, package = self.fixture()
+        (package / ".codex-plugin/plugin.json").parent.mkdir(parents=True, exist_ok=True)
+        (package / ".codex-plugin/plugin.json").write_bytes(
+            (setup_project.PACKAGE / ".codex-plugin/plugin.json").read_bytes()
+        )
+        (package / "project.yaml").write_bytes((setup_project.PACKAGE / "project.yaml").read_bytes())
+        self.run_setup(project, package)
+
+        plugin_version = json.loads((package / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))["version"]
+        project_yaml = (project / "project.yaml").read_text(encoding="utf-8")
+        self.assertRegex(project_yaml, rf"(?m)^  version: {plugin_version}$")
 
     def test_existing_paths_are_preserved_and_hooks_are_opt_in(self):
         project, package = self.fixture()

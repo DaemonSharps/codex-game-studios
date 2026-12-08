@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -67,6 +68,14 @@ class StageWriteTests(unittest.TestCase):
         self.assertIn("stage_yaml\tProduction\tproject.yaml", result.stdout)
         self.assertIn("stage: Production", (self.project / "project.yaml").read_text())
         self.assertEqual("legacy marker", (self.project / "production/stage.txt").read_text())
+
+    def test_creating_project_yaml_uses_plugin_version(self) -> None:
+        (self.project / "project.yaml").unlink()
+        result = self.run_script("set-stage.sh", "Concept")
+        self.assertEqual(0, result.returncode, result.stderr)
+        plugin = json.loads((ROOT / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
+        project_yaml = (self.project / "project.yaml").read_text(encoding="utf-8")
+        self.assertRegex(project_yaml, rf"(?m)^  version: {plugin['version']}$")
 
 
 if __name__ == "__main__":
