@@ -7,9 +7,11 @@ description: "Create a new playable game from the user's idea, prepare its proje
 
 Use the active package containing this skill. Read [package context](../../resources/package-context.md) to locate engine resources. Work in the game root the user names; for an empty directory, treat the request itself as the approved direction. Do not require `design-game`, onboarding, project stages, setup skills, registries, or grow workflows.
 
+For a Godot request, follow the [Godot workflows](../../resources/studio/engines/godot/game-workflows.md): author the native project without opening the editor and report unavailable engine checks honestly. The starter and helper steps below apply to Web.
+
 ### Understand the request
 
-Reuse the idea, player action, controls, and style already supplied. Ask only for a choice that materially changes the game. If the user gave enough to build a small first version, state any harmless assumption and proceed. For Unity, follow [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md): keep the requested engine, use the Unity project structure, and report any Editor-dependent work that cannot be checked. For Unreal, follow [Unreal project workflows](../../resources/studio/engines/unreal/game-workflows.md): use the project's Unreal structure and report the exact Editor or tool blocker for checks that cannot run.
+Reuse the idea, player action, controls, and style already supplied. Ask only for a choice that materially changes the game. If the user gave enough to build a small first version, state any harmless assumption and proceed. Keep the requested engine; do not route an explicitly requested native game to Web. For Godot, follow the native route linked above; for Unity, follow [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md) and report any Editor-dependent work that cannot be checked. For Unreal, follow [Unreal project workflows](../../resources/studio/engines/unreal/game-workflows.md) and report exact Editor or tool blockers.
 
 Keep the first playable scope small: one clear objective, a short repeatable action, visible feedback, and controls the user can try. Do not introduce new creative direction that would materially change the request without checking first.
 
