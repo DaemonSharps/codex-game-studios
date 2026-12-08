@@ -1,0 +1,8 @@
+{
+  "field": { "width": 640, "height": 360, "waterline": 210 },
+  "moveStep": 12,
+  "lighthouse": { "x": 320, "top": 220 },
+  "initialLight": { "x": 320, "y": 180 },
+  "guideRadius": 10,
+  "boats": [{ "x": 440, "y": 180 }, { "x": 160, "y": 180 }, { "x": 520, "y": 180 }]
+}
