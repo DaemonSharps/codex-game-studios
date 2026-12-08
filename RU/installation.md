@@ -16,7 +16,7 @@ codex plugin add codex-game-studios@codex-game-studios
 Для ручного поиска ресурса из установленного пакета:
 
 ```text
-python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" path resources
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" path engines/web/create-game
 ```
 
 [Контекст активного пакета](../resources/package-context.md)
