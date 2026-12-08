@@ -5,7 +5,7 @@ description: "Implement and verify a requested feature or bug fix in an existing
 
 ## Improve an existing game
 
-Work in the existing game root. Read its `AGENTS.md` files, relevant source and tests, project configuration, and current Git changes before editing. Resume from the files and project history; a Studio session file, onboarding, stage, registry, story, or checkpoint is not required. Do not scaffold or reorganize the project.
+Work in the existing game root. Read its `AGENTS.md` files, relevant source and tests, project configuration, and current Git changes before editing. Resume from the files and project history. Keep the existing project structure; do not scaffold or reorganize it.
 
 For Unity, use [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md) to recognize the project, read its recorded version without treating it as an installed version, select applicable references, and report Editor/tool limits.
 

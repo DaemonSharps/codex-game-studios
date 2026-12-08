@@ -3,7 +3,7 @@
 Use this page for Unreal work in `design-game`, `create-game`, `improve-game`,
 and `playtest`. The game project supplies its structure, declared engine
 association, commands, dependencies, and requested target. Do not require a Web
-prototype, Studio resolver, separate setup skill, or production registries.
+prototype or separate project setup.
 
 ## Identify the project and its version
 
@@ -22,13 +22,7 @@ prototype, Studio resolver, separate setup skill, or production registries.
   source/build files and CI only as needed. Preserve the project's folder layout
   and existing content. Do not scaffold over an existing game or create Studio
   lifecycle files.
-- Before making a version-specific API claim, read the effective reference for
-  the relevant topic: prefer the game's
-  `.game-studios/engine-reference/unreal/<page>`, otherwise use
-  `resources/engine-reference/unreal/<page>` from this package. Confirm that the
-  page covers the project's recorded version. If it does not, say what version or
-  topic is uncovered; do not infer support from a newer reference.
-
+- Before making a version-specific API claim, consult project documentation or an authoritative source for the recorded Unreal version. If the version or behavior cannot be confirmed, state the gap and do not present compatibility as established.
 ## Choose work and commands
 
 - For a new Unreal game, settle the requested game direction, then describe a

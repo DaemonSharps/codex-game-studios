@@ -7,10 +7,9 @@ FIXTURE="$(mktemp -d "${BASE}.XXXXXX")"
 BLOCKED="$(mktemp -d "${BASE}-blocked.XXXXXX")"
 trap 'rm -rf "$FIXTURE" "$BLOCKED"' EXIT
 "$HELPER" --root "$FIXTURE" --title "Lantern Test" > "$FIXTURE/create.log"
-grep -q '^CREATED[[:space:]]project.yaml$' "$FIXTURE/create.log"
-grep -q '^  name: Web$' "$FIXTURE/project.yaml"
 [ -f "$FIXTURE/tests/integration/creation.spec.ts" ]
 [ -f "$FIXTURE/playwright.config.ts" ]
+[ -f "$FIXTURE/package-lock.json" ]
 # A second invocation collides before it can modify anything.
 if "$HELPER" --root "$FIXTURE" --title "Changed" > "$FIXTURE/retry.log" 2>&1; then
   echo "retry unexpectedly succeeded against occupied paths" >&2; exit 1
@@ -48,7 +47,6 @@ if "$HELPER" --root "$PARTIAL" > "$PARTIAL/failure.log" 2>&1; then
 fi
 unset CREATE_WEB_GAME_REAL_CAT CREATE_WEB_GAME_TEST_COUNT
 [ ! -e "$PARTIAL/package.json" ]
-[ ! -e "$PARTIAL/project.yaml" ]
 [ ! -d "$PARTIAL/data" ]
 [ ! -d "$PARTIAL/src" ]
 printf 'create-web-game behavior checks passed\n'
