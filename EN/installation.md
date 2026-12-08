@@ -1,58 +1,22 @@
-# Install and set up Codex Game Studios
+# Codex Game Studios — install and use
 
 [Home](README.md) · [Русский](../RU/installation.md)
 
-## Install from the marketplace
-
-Installation requires Codex CLI. Game setup and configuration resolution require Python 3.11 or newer. Some helpers also require Bash. On Windows, Bash comes with Git for Windows. On macOS and Linux, you can use the system Bash.
-
-Run these commands once per Codex profile in a terminal:
+## Install
 
 ```powershell
 codex plugin marketplace add DaemonSharps/codex-game-studios
 codex plugin add codex-game-studios@codex-game-studios
 ```
 
-To test a downloaded version, extract the package and run the following commands from its root.
+Open the game's root folder in Codex and ask for the outcome you want. Choose `$design-game`, `$create-game`, `$improve-game`, or `$playtest`; the skills are independent. Installing the plugin does not create project files.
 
-```sh
-codex plugin marketplace add .
-codex plugin add codex-game-studios@codex-game-studios
-```
+The package supports Web, Godot, Unity, and Unreal. Skills follow the project's own structure and commands. The Web helper requires Python 3.10+ and Bash (Git for Windows on Windows); the game build uses Node.js and the project lockfile dependencies. The plugin does not install editors or SDKs, add hooks, or configure model settings. If a required tool is unavailable, the skill can continue within the available limits and mark an unrun build or game session **NOT ASSESSED**.
 
-## Set up a game folder
-
-1. Open the game's root folder as a trusted local project in Codex.
-2. In a new chat, invoke `$prototype`, `$start`, or `$next-step` for the current stage of the game.
-3. Review the plan when a workflow proposes creating settings or setting up checks for the chosen engine.
-
-Skills read shared rules, templates, helpers, and references from the package copy that Codex used to load them. Put game-specific reference pages under `.game-studios/engine-reference/`. Godot and Playwright files are created locally when you set up the corresponding checks.
-
-Use `$game-studios-setup` when you want to configure an existing game explicitly. Preview the project files first, or request optional hooks with `--with-hooks`. Setup preserves existing files. [Hooks and trust review](hooks.md)
-
-To run a helper in a terminal, choose the package and game directory explicitly. In the template checkout, the package is the checkout root.
+To locate a resource in the installed package manually:
 
 ```text
-python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" path
+python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" path engines/web/create-game
 ```
 
-Use the packaged invocation above for direct helper calls. Ask Codex for the installed package path if you need it. [How skills select the package](../resources/package-context.md)
-
-After installation and verification in the game, you can remove the separate `codex-game-studios` working clone. Codex manages the plugin cache.
-
-## Subagent models
-
-Studio workflows use built-in Codex subagents for bounded implementation and independent review. Each assignment names its inputs, file boundaries and expected result. The plugin does not install role definitions in the game. Codex reads local settings from the game's `.codex/config.toml` when present.
-
-Configure model overrides for supported built-in subagents in the game's Codex settings when needed:
-
-```toml
-[agents]
-default_subagent_model = "gpt-6-luna"
-```
-
-Use the model IDs supported by the current Codex session. [Codex subagents](https://developers.openai.com/codex/subagents)
-
-## Use a local clone as a project template
-
-Open a clone of `codex-game-studios` as a project in Codex Desktop, or start Codex CLI in the clone's root. Codex reads the published skills from `skills/`. Pick a starting workflow that fits your task. [Studio workflows](workflows.md)
+[Active package context](../resources/package-context.md)

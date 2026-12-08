@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Something isn't working as expected
+about: Report a problem with one of the game skills or supported engines
 title: "[Bug] "
 labels: bug
 assignees: ''
@@ -8,42 +8,24 @@ assignees: ''
 
 ## Description
 
-A clear description of what the bug is.
+What did you ask for, and what happened?
 
-## Steps to Reproduce
+## Expected result
 
-1. Open Codex in a project using this template
-2. Run `$<skill>` or trigger `<agent>`
-3. ...
-4. See error
+What should the skill or helper have done?
 
-## Expected Behavior
+## Reproduction
 
-What you expected to happen.
+1. Skill: `design-game`, `create-game`, `improve-game`, or `playtest`
+2. Engine: Web, Godot, Unity, or Unreal
+3. Steps and relevant project files or commands
 
-## Actual Behavior
+## Evidence
 
-What actually happened. Include any error messages or unexpected output.
+Include exact output, browser evidence, or logs. State which checks were not run.
 
 ## Environment
 
-- **OS**: (e.g., Windows 10, macOS 14, Ubuntu 24.04)
-- **Shell**: (e.g., Git Bash, zsh, bash)
-- **Codex version**: (run `codex --version`)
-- **Plugin version**:
-- **Installation**: marketplace or local template
-- **Python installed?**: Yes / No
-
-## Affected Component
-
-- [ ] Agent (which one?):
-- [ ] Skill (which one?):
-- [ ] Hook (which one?):
-- [ ] Rule (which one?):
-- [ ] Template
-- [ ] Documentation
-- [ ] Other:
-
-## Additional Context
-
-Any other context — screenshots, terminal output, or the session log if relevant.
+- OS and shell:
+- Codex version:
+- Plugin source/version:

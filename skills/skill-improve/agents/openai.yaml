@@ -1,5 +1,0 @@
-interface:
-  display_name: "Improve Skill"
-  short_description: "Review and improve a Codex skill."
-policy:
-  allow_implicit_invocation: false

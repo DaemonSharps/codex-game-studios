@@ -1,0 +1,12 @@
+; Minimal native project fixture for skill workflow review.
+; This compatibility feature does not claim an exact installed Godot version.
+config_version=5
+
+[application]
+config/name="Godot workflow fixture"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

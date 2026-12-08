@@ -1,24 +1,23 @@
 # Contributing to Codex Game Studios
 
-The plugin provides game development workflows. Keep game-specific output in the game's repository. For a new workflow, describe the gap it fills and the result a developer should expect.
+The package contains exactly four game-facing skills and supports Web, Godot, Unity, and Unreal. Keep instructions centered on the user's requested game result and use the smallest package surface that supports it.
 
-## Where to make changes
+## Where changes belong
 
-- Edit a skill in `skills/<name>/SKILL.md`. Its YAML front matter declares its name and description. Put skill-local references beside it. In a marketplace install the skill directory belongs to the plugin, while the working directory belongs to the game.
-- Describe delegation inside each workflow skill: state the subagent's task, inputs, file boundaries and expected result. Use built-in Codex subagents for specialized work and independent review.
-- Place shared rules, templates and Bash helpers under `resources/studio/`. Resolve game files from the game root. Keep the matching reference index up to date.
-- Project hooks are optional. The package template is `resources/project-templates/codex-hooks.json`; setup installs it as the game's `.codex/hooks.json` and installs `scripts/codex/hooks.py` beside the game launcher. Document event or dependency changes in both language guides.
+- Edit a skill in `skills/<name>/SKILL.md`; validate its links and frontmatter.
+- Keep engine-specific game workflows and fixtures under `resources/studio/engines/<engine>/`.
+- Keep only helpers with a live consumer and behavior checks. Do not add project hooks or a general lifecycle/configuration layer.
+- Keep game work in the user's game repository, not the plugin package.
 
-## Verify the change
+## Verify package changes
 
-Run these commands from the plugin root with Python 3.11 or newer.
+Run from the package root:
 
 ```sh
 python scripts/codex/validate_package.py
-python -m unittest discover -s scripts/codex
-python scripts/codex/hooks.py --self-test
+python -m unittest scripts.codex.test_validate_package
 ```
 
-For changes affecting setup, preview and apply it in an empty temporary game folder. Repeat setup to check that existing paths are kept. For a workflow change, invoke the skill in Codex and report the scenario and outcome. Verify Bash helper changes on the platforms affected.
+For Web starter changes, run the helper behavior test and the fixture's build, unit/browser tests, and observed input scenario when the environment permits. Distinguish source-skill/manual review from installed-plugin invocation. Native editor/build checks must be reported as NOT ASSESSED when the editor or required tools are unavailable.
 
-Follow the [collaboration protocol](docs/COLLABORATIVE-DESIGN-PRINCIPLE.md). An approved design plus an implementation request covers edits and checks within that scope; obtain a new decision for material creative changes and authorization for publication or release. Keep changes within the task's agreed file boundaries.
+Follow [the collaboration principles](docs/COLLABORATIVE-DESIGN-PRINCIPLE.md). An approved design plus an implementation request authorizes implementation and relevant checks; publishing or releasing still requires a separate request.

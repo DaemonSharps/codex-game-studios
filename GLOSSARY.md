@@ -1,19 +1,13 @@
 # Codex Game Studios
 
-Термины для разработки игры с помощью Studio.
+Terms for the four game-development skills.
 
-## Этапы
+**Design**: A concise statement of the player's goal, core action, controls, feedback, and material open choices. It can remain in conversation; a formal document is optional.
 
-**Этап проекта**:
-Общий согласованный уровень жизненного цикла игры. До его выбора этап остаётся незаданным; **оценка зрелости игры** не назначает его автоматически.
-_Avoid_: предполагаемый этап, этап отдельного участника
+**Playable game**: A project that was launched and accepts player input. Files or a successful build alone do not prove observed play.
 
-**Концепт**:
-Начальный **Этап проекта**, на котором формулируются идея и цель игры.
+**Improvement**: A requested change to an existing game, implemented within its current structure and checked against the affected behavior.
 
-**Оценка зрелости игры**:
-Диагностическое предположение о фактическом продвижении игры по её результатам и материалам. Она не изменяет **Этап проекта**.
-_Avoid_: этап проекта
+**Playtest**: An investigation of a focused question using a real session or actual player notes. Findings distinguish observations from interpretation and state evidence limits.
 
-**Существующая игра**:
-Игра с содержательными результатами работы — кодом, дизайном или планом производства. Пустая структура, созданная для начала работы, сама по себе существующей игрой не считается.
+**NOT ASSESSED**: A check that could not be performed with the available game, tools, or environment. It is not a pass.

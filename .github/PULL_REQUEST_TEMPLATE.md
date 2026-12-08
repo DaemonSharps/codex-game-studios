@@ -1,27 +1,16 @@
 ## Summary
 
-Brief description of what this PR does.
-
-## Type of Change
-
-- [ ] New agent
-- [ ] New skill
-- [ ] New hook or rule
-- [ ] Bug fix
-- [ ] Documentation improvement
-- [ ] Other:
+What user-visible game outcome or package behavior changed?
 
 ## Changes
 
--
--
--
+- Skills and resources touched:
+- Evidence and checks:
 
-## Checklist
+## Review checklist
 
-- [ ] I've tested this in a Codex session
-- [ ] New agents include the Collaboration Protocol section
-- [ ] New skills use the subdirectory format (`.agents/skills/<name>/SKILL.md`)
-- [ ] Reference docs are updated (agent-roster, skills-reference, hooks-reference, rules-reference)
-- [ ] Hook changes pass `python scripts/codex/hooks.py --self-test`
-- [ ] No hardcoded paths or platform-specific assumptions
+- [ ] The package contains exactly `design-game`, `create-game`, `improve-game`, and `playtest`.
+- [ ] The package supports Web, Godot, Unity, and Unreal.
+- [ ] Links and package metadata are valid.
+- [ ] Automated checks and observed gameplay are reported separately.
+- [ ] No unrelated project files or external publication were included.

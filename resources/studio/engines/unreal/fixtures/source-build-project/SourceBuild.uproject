@@ -1,0 +1,8 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "{5FFE8984-EA6F-49EC-859E-6CB8C10FE54D}",
+  "Category": "",
+  "Description": "Fixture for a source-build engine association.",
+  "Modules": [],
+  "Plugins": []
+}

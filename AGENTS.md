@@ -1,43 +1,10 @@
 # Codex Game Studios
 
-Start with `$prototype` for a browser game idea, `$start` for onboarding, or `$next-step` for a project already underway.
+This repository packages four independent game skills: `design-game`, `create-game`, `improve-game`, and `playtest`. Preserve support for Web, Godot, Unity, and Unreal.
 
-- Resolve settings from `project.local.yaml` and `project.yaml` before selecting code and test roots. Check `engines/engines.tsv` in the studio resources and request `$setup-engine reference <engine> VERSION.md` before using version-specific APIs. For each page, prefer `.game-studios/engine-reference/<engine>/<page>` in the game and fall back to `resources/engine-reference/<engine>/<page>` in the installed plugin. Use lowercase engine names.
-- Read the applicable `rules/` in the studio resources before editing a subsystem. Each rule identifies the paths or tasks it covers. Apply the scoped `AGENTS.md` in the relevant game directory.
-- Follow the [collaboration protocol](docs/COLLABORATIVE-DESIGN-PRINCIPLE.md). Confirm new creative decisions with the user. An approved design plus an implementation request authorizes implementation and checks. Confirm publishing and releases separately. Commit or push when the user authorizes it.
-- Delegate by ownership when appropriate. Give each Codex subagent the inputs, question, file boundaries and the absolute package and game paths when it needs Studio resources. Run independent assignments in parallel and collect findings before dependent work. Report any required independent review that could not run.
-- Use built-in Codex subagents for work that benefits from delegation. Assign each subagent a concrete task, file ownership, input and expected output. Use a configured model only when the game's `project.yaml` explicitly supplies a supported override.
-- Distinguish design review, static validation, automated tests and observed gameplay. Report the commands and scenarios actually run.
-
-For session recovery, check `production/session-state/active.md` when present. The studio resources include `docs/directory-structure.md`, `docs/coordination-rules.md`, `docs/coding-standards.md`, `docs/context-management.md` and `docs/config-resolution.md`.
-
-The installed plugin supplies Studio skills and shared resources. Use the [Studio package context](resources/package-context.md) to choose the active package and the game root. Run `python "<studio-package>/scripts/codex/studio.py" --project "<game-root>" path` to locate the shared directory, or add a path such as `rules/gameplay-code.md`. Replace `path` with `helper <name> [args]` to run a Bash helper.
-
-Read and write game files from the game root. Resolve machine settings from `project.yaml` and `project.local.yaml`; use the game's scoped rules and QA documents for constraints and test requirements. `.game-studios/` contains only game-owned engine reference overrides and first-use helper scripts; keep these files in Git. Studio skill-test catalog and results remain in the plugin package. Use `resolve-config --keys engine,workflow` with the package launcher to inspect the effective configuration.
-
-When maintaining this package, review changed skills and run `python scripts/codex/validate_package.py` from the plugin root.
-
-## Technology Stack
-
-- **Engine**: [CHOOSE: Web / Godot / Unity / Unreal]
-- **Language**: [CHOOSE after selecting an engine]
-- **Version Control**: Git with trunk-based development
-- **Build System**: [SPECIFY after selecting an engine]
-- **Asset Pipeline**: [SPECIFY after selecting an engine]
-
-<!-- ENGINE-REFERENCE -->
-
-## Agent skills
-
-### Issue tracker
-
-Issues and specs live in GitHub Issues for `DaemonSharps/codex-game-studios`.
-See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Use the standard Matt Pocock triage labels. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-This is a single-context repository. See `docs/agents/domain.md`.
+- Keep user-facing skill instructions concise and focused on their result. Do not add a Studio lifecycle, aliases, migration, project hooks, or another configuration framework.
+- Keep game files in the user's game root. Inspect local instructions and current changes before editing; preserve unrelated work and verify the requested behavior.
+- Engine workflow guidance lives under `resources/studio/engines/<engine>/`. Do not claim a native build or gameplay without running it.
+- Before changing package composition or metadata, read issue/spec context and update related links and validator expectations.
+- For package changes, run `python scripts/codex/validate_package.py` and relevant behavior tests. Report static checks, automated tests, installed-skill invocation, and observed gameplay separately.
+- No publish, deployment, or release occurs without an explicit request.
