@@ -7,9 +7,11 @@ description: "Create a new playable game from the user's idea, prepare its proje
 
 Use the active package containing this skill. Read [package context](../../resources/package-context.md) to locate its standalone Web starter and helper. Work in the game root the user names; for an empty directory, treat the request itself as the approved direction. Do not require `design-game`, onboarding, project stages, setup skills, registries, or grow workflows.
 
+For a Godot request, follow the [Godot workflows](../../resources/studio/engines/godot/game-workflows.md): author the native project without opening the editor and report unavailable engine checks honestly. The starter and helper steps below apply to Web.
+
 ### Understand the request
 
-Reuse the idea, player action, controls, and style already supplied. Ask only for a choice that materially changes the game. If the user gave enough to build a small first version, state any harmless assumption and proceed. Use Web for this route; if the user requested another engine, explain that this skill's current creation route covers Web and ask whether to proceed with Web.
+Reuse the idea, player action, controls, and style already supplied. Ask only for a choice that materially changes the game. If the user gave enough to build a small first version, state any harmless assumption and proceed. Use Web by default. For Godot, follow the native route linked above; for Unity or Unreal, explain the current engine coverage and ask whether to proceed with Web.
 
 Keep the first playable scope small: one clear objective, a short repeatable action, visible feedback, and controls the user can try. Do not introduce new creative direction that would materially change the request without checking first.
 

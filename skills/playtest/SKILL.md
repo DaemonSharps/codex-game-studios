@@ -1,18 +1,20 @@
 ---
 name: playtest
-description: "Run a focused browser playtest with observable input, or analyze real player notes."
+description: "Run a focused Web or Godot playtest with observable input, or analyze real player notes."
 ---
 
 # Playtest a game
 
-Answer one question about a Web game's behavior from a real browser session or supplied player notes.
+For Godot, follow the [Godot workflows](../../resources/studio/engines/godot/game-workflows.md) and distinguish a headless check from observed play.
+
+Answer one question about a Web or Godot game's behavior from an available player-facing run or supplied player notes.
 
 ## Choose the evidence source
 
-- If the user asks to run the game and a usable browser is available, do a short live scenario.
+- If the user asks to run a Web game and a usable browser is available, do a short live browser scenario. For Godot, use the Godot-specific route below.
 - If the user supplies player notes, analyze those notes and name them as the source. Do not imply you ran the game.
 - If both are available, clarify which source answers the user's question when that is material; otherwise use the requested source.
-- If neither a runnable game/browser nor real notes are available, report **NOT ASSESSED** and the exact missing access or input. Do not fill gaps with imagined observations.
+- If neither a runnable game with a usable display path nor real notes are available, report **NOT ASSESSED** and the exact missing access or input. Do not fill gaps with imagined observations.
 
 ## Live browser scenario
 
@@ -20,6 +22,10 @@ Answer one question about a Web game's behavior from a real browser session or s
 2. Choose a brief scenario that exercises the relevant control and game situation. Record the starting state, actual browser input, and visible result. A test hook or direct function call alone is not player input.
 3. Inspect the rendered game and capture available evidence, such as a screenshot. A screenshot without exercising input does not establish that controls work.
 4. Report observations as facts, then label interpretations separately. Include what could not be assessed. Do not call a mechanical check proof of enjoyment or usability.
+
+## Godot scenario
+
+Use the linked Godot workflows. Run the project command only if an executable is available; distinguish a headless check from visible, player-facing input. If no visible run is possible, state the blocker and mark observed play **NOT ASSESSED**.
 
 ## Supplied notes
 

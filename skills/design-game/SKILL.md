@@ -9,6 +9,8 @@ Use `design-game` when the user wants to shape a new game idea, decide how a mec
 
 Read the [active package context](../../resources/package-context.md) and [shared creative-work guidance](../../resources/studio/docs/creative-work-guidance.md). The package containing this loaded skill is the active package. Resolve its resources relative to this skill; do not search for a second installation or call the legacy YAML configuration helper.
 
+For a Godot project, also follow the [Godot workflows](../../resources/studio/engines/godot/game-workflows.md) for native project facts and version-sensitive claims.
+
 ## Work from the user's request
 
 1. Identify the player's role, intended experience, and the decision or question the user wants to resolve. Reuse details already given in the conversation or project; do not ask for them again.

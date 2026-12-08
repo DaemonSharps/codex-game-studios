@@ -11,7 +11,7 @@ Work in the existing game root. Read its `AGENTS.md` files, relevant source and 
 
 Use the requested change and preferences already present in project docs, config, code, tests, and recent history. Inspect the project's actual scripts and tool versions before choosing commands or APIs. For Web, check `package.json`, its lockfile, build/test scripts, and the relevant browser tooling. Use the existing test framework and conventions; do not install dependencies or replace project configuration as a shortcut.
 
-Trace the affected gameplay path and identify the smallest relevant files. For a bug, reproduce the reported failure and add a regression check that fails before the fix. For a feature, add a check for the requested behavior. Keep the change within the request. Ask before a material creative choice, a change to the agreed direction, or a substantial scope increase; proceed with reversible implementation details and state harmless assumptions.
+Trace the affected gameplay path and identify the smallest relevant files. For Godot, follow the [Godot workflows](../../resources/studio/engines/godot/game-workflows.md) to identify the native project, available CLI version, and project-supported checks. For a bug, reproduce the reported failure and add a regression check that fails before the fix. For a feature, add a check for the requested behavior. Keep the change within the request. Ask before a material creative choice, a change to the agreed direction, or a substantial scope increase; proceed with reversible implementation details and state harmless assumptions.
 
 ### Implement and verify
 
