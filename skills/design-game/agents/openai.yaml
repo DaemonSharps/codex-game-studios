@@ -1,0 +1,5 @@
+interface:
+  display_name: Design game
+  short_description: Shape a game idea or mechanic
+policy:
+  allow_implicit_invocation: true

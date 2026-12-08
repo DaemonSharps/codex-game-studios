@@ -1,6 +1,16 @@
 version: 2
 last_updated: ""
 skills:
+  - name: design-game
+    spec: resources/studio/studio-tests/skills/authoring/design-game.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: critical
+    category: authoring
   # Critical — the phase gate, the design and architecture reviews, story readiness and done
   - name: check-stage-readiness
     spec: resources/studio/studio-tests/skills/gate/check-stage-readiness.md
