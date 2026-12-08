@@ -872,3 +872,14 @@ skills:
     last_category_result: ""
     priority: critical
     category: creation
+
+  - name: improve-game
+    spec: resources/studio/studio-tests/skills/gameplay/improve-game.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: high
+    category: gameplay
