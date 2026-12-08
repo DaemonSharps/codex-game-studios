@@ -16,7 +16,7 @@ rigor changes what is required, not what is allowed. `$next-step` follows this r
 `minimal`.
 
 ```
-MINIMAL PATH (modes.rigor: minimal — the default; no $check-stage-readiness, stage stays Concept)
+MINIMAL PATH (modes.rigor: minimal — the default; no $check-stage-readiness, stage stays unset unless explicitly chosen)
   $prototype ("make me a game") ───────────────────────────────► design/game-brief.md (one page)
         │                                                          + prototypes/[name]/ (playable browser game)
         ▼

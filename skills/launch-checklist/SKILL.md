@@ -10,7 +10,7 @@ Use the [Studio package context](../../resources/package-context.md) for shared 
 Invoke this workflow as `$launch-checklist`. Treat any text following the skill name as its arguments (expected form: `[launch-date or 'dry-run']`).
 Ask when a workflow decision needs user input. Delegate independent work to Codex built-in subagents with a concrete task, relevant inputs and file boundaries. Report reviews that could not run.
 
-Resolve `rigor,workflow,project.stage,cert_tier,automation` with `studio.py resolve-config --keys rigor,workflow,project.stage,cert_tier,automation`; pass keys as data. If unavailable, read `project.local.yaml` then `project.yaml`.
+Resolve `rigor,workflow,project.stage,cert_tier,automation` with `studio.py resolve-config --keys rigor,workflow,project.stage,cert_tier,automation`; pass keys as data. If unavailable, read `project.local.yaml` then `project.yaml` for the other settings, but resolve `project.stage` only from shared `project.yaml`.
 **Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
 `project.yaml` → default `collaborative`). Follow shared skill guidance for
 creative decisions and scope changes. The requested checklist and evidence are
@@ -20,11 +20,12 @@ history changes require separate explicit approval.
 
 # Launch Checklist
 
+Record the resolved `project.stage` and source in the generated checklist. An ignored legacy file is not evidence.
+
 **Scope this checklist to the project.** Emitting every item for every platform
 trains the reader to skip the list, which defeats the gate:
 
-- **`project.stage`** — items for phases this project has not reached are out of
-  scope; say so rather than listing them unchecked.
+- **`project.stage`** — resolve with `studio.py resolve-config --keys project.stage` and report its source. Read only the shared `project.yaml` value; do not read `project.local.yaml` or `production/stage.txt` as a fallback. Items for phases this project has not reached are out of scope; say so rather than listing them unchecked. If unset, mark stage-dependent rows and the Overall Status `NOT ASSESSED — project stage is unset`; do not infer `Concept` or assume launch scope. If invalid, name the value and allowed stages and stop before producing a readiness verdict. Ignore legacy stage files without inspecting them.
 - **`modes.rigor`** — at `minimal`, drop items whose only justification is process
   weight this project has opted out of.
 - **`platform.cert_tier`** — emit certification items **only** for the tier the

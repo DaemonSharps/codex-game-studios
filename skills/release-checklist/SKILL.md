@@ -13,11 +13,12 @@ Invoke as `release-checklist`; arguments: `[platform: pc|console|mobile|all]`.
 Resolve `rigor,workflow,project.stage,cert_tier,automation` with `studio.py resolve-config`; use [shared skill guidance](../../resources/studio/docs/skill-operating-guidance.md) for precedence and fallback.
 # Release Checklist
 
+Record the resolved `project.stage` and source in the generated checklist. An ignored legacy file is not evidence.
+
 **Scope this checklist to the project.** Emitting every item for every platform
 trains the reader to skip the list, which defeats the gate:
 
-- **`project.stage`** — items for phases this project has not reached are out of
-  scope; say so rather than listing them unchecked.
+- **`project.stage`** — resolve with `studio.py resolve-config --keys project.stage` and report its source. Read only the shared `project.yaml` value; do not read `project.local.yaml` or `production/stage.txt` as a fallback. Items for phases this project has not reached are out of scope; say so rather than listing them unchecked. If unset, keep the checklist useful for build and platform evidence but mark every stage-dependent item `NOT ASSESSED — project stage is unset`; do not infer `Concept` or omit later-stage checks as though a phase were known. If invalid, name the value and allowed stages and stop before producing a readiness verdict. Ignore legacy stage files without inspecting them.
 - **`modes.rigor`** — at `minimal`, drop items whose only justification is process
   weight this project has opted out of.
 - **`platform.cert_tier`** — emit certification items **only** for the tier the

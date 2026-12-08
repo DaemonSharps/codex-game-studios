@@ -20,7 +20,7 @@
 # Output: TSV, one `key<TAB>value<TAB>source` row per fact, in this order:
 #   root, engine, code_root, source_files, concept, systems_index, gdd_files,
 #   adr, story, prototype, sprint, milestone, origin_url,
-#   stage_yaml, stage_txt, stage, phase, phase_inferred
+#   stage_yaml, stage_local, stage, phase, phase_inferred
 # `-` means no value. Every row is always printed, so a missing row is a bug,
 # never "nothing found".
 #   engine          engine.name from project.yaml
@@ -29,13 +29,14 @@
 #                   engine.code_root prints `-` and `invalid: <reason>`
 #   source_files    `unknown` when code_root is unset or invalid: unknown is not zero
 #   stage_yaml      project.stage in project.yaml as written (even if invalid)
-#   stage_txt       first non-blank line of production/stage.txt as written
-#   stage           the resolved stage: a valid stage_yaml, else a valid
-#                   stage_txt, else `-` (the resolve_setting order)
+#   stage_local     forbidden project.stage from project.local.yaml, if present
+#   stage           project.stage from project.yaml only; invalid values are
+#                   reported and cause a nonzero exit
 #   phase           the workflow-catalog phase key for `stage`
 #
 # Exit codes: 0 printed the facts; 1 the root is missing or unreadable;
-# 2 usage error. Reads only; never writes, never prompts.
+# 2 usage error; 3 invalid explicit project.stage. Reads only; never writes,
+# never prompts.
 #
 # bash 3.2 and BWK awk safe, no Python.
 
@@ -69,6 +70,7 @@ fi
 _yaml_helper_config_ready || { echo "project-state: the shared Python config reader is unavailable" >&2; exit 1; }
 # `pwd -W` (Git Bash) prints C:/..., the form the other helpers report.
 ROOT="$(pwd -W 2>/dev/null || pwd)"
+STAGE_INVALID=0
 
 # The seven stage names, in order. The same list as project.stage in
 # the shared configuration schema; a value outside it is not a stage.
@@ -92,20 +94,18 @@ yaml_get() {
   _yaml_helper_python_config get_yaml_key "$1" "$2"
 }
 
-# First non-blank line of a plain-text mirror, CR and outer spaces removed,
-# inner spaces kept ("Systems Design"), as yaml-helper.sh get_legacy_key reads it.
-first_line() {
-  [ -f "$1" ] || return 0
-  awk '{ sub(/\r$/, ""); sub(/^[ \t]+/, ""); sub(/[ \t]+$/, "");
-         if (length($0) > 0) { printf "%s", $0; exit } }' "$1"
-}
-
 stage_rows() {
-  local sy st stage="" src="" phase=""
+  local sy local_stage stage="" src="" phase=""
   sy=$(yaml_get project.yaml project.stage)
-  st=$(first_line production/stage.txt)
-  if [ -n "$sy" ] && is_stage "$sy"; then stage="$sy"; src="project.yaml"
-  elif [ -n "$st" ] && is_stage "$st"; then stage="$st"; src="production/stage.txt"
+  local_stage=$(yaml_get project.local.yaml project.stage)
+  if [ -n "$sy" ]; then
+    stage="$sy"
+    if is_stage "$sy"; then src="project.yaml"
+    else
+      src="invalid: project.yaml"
+      STAGE_INVALID=1
+      echo "project-state: project.stage '$sy' is invalid (expected: $STAGES)" >&2
+    fi
   fi
   # next-step/SKILL.md Step 2's map from a stage name to a workflow-catalog phase key.
   case "$stage" in
@@ -118,13 +118,14 @@ stage_rows() {
     "Release") phase="release" ;;
   esac
   if [ -f project.yaml ]; then row stage_yaml "$sy" project.yaml; else row stage_yaml "" absent; fi
-  if [ -f production/stage.txt ]; then row stage_txt "$st" production/stage.txt; else row stage_txt "" absent; fi
+  if [ -f project.local.yaml ]; then row stage_local "$local_stage" "not locally overridable"; else row stage_local "" absent; fi
   row stage "$stage" "${src:-unset}"
   row phase "$phase" "$( [ -n "$phase" ] && echo stage || echo unset )"
 }
 
 if [ "$STAGE_ONLY" = 1 ]; then
   stage_rows
+  [ "$STAGE_INVALID" = 0 ] || exit 3
   exit 0
 fi
 
@@ -218,4 +219,5 @@ elif [ -n "$SYSIDX" ]; then row phase_inferred systems-design "systems_index$NOT
 elif [ -n "$CONCEPT" ]; then row phase_inferred concept "concept$NOTE"
 else row phase_inferred concept "nothing$NOTE"
 fi
+[ "$STAGE_INVALID" = 0 ] || exit 3
 exit 0

@@ -44,10 +44,11 @@ Run `$sprint-plan update`
 - [ ] production/sprint-status.yaml created
 
 ### 3d. Set authoritative project stage
-Run `$check-stage-readiness [current-phase]` (the gate into the phase the project is in;
-at Concept there is none — Concept is the default stage, nothing to run)
+Run `$check-stage-readiness [current-stage]` when a project stage has been
+explicitly chosen. If it is unset, assess maturity and confirm a target before
+running the gate; an inferred stage is not written automatically.
 **Time**: 5 min
-- [ ] `project.stage` in `project.yaml` written (legacy `production/stage.txt` also updated)
+- [ ] Confirmed `project.stage` written to `project.yaml`
 
 ---
 

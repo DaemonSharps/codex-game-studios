@@ -13,7 +13,7 @@
 - Tests: [X%] ([coverage estimate])
 
 ## Stage Classification Rationale
-**Configured stage**: [`project.stage` in `project.yaml`, else `production/stage.txt`, else "not set"]
+**Configured stage**: [`project.stage` in `project.yaml`, or "not set"]
 **Observed stage**: [the stage the scanned artifacts indicate]
 [The indicators found for the observed stage. When the two stages disagree, say
 so: the configured stage may be stale, or work exists outside this repo. At

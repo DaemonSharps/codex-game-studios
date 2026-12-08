@@ -19,13 +19,13 @@ docs.density: balanced (rigor:standard)
 story_granularity: balanced (rigor:standard)
 qa.level: standard (rigor:standard)
 team.size: individual (rigor:standard)
-project.stage: Systems Design (production/stage.txt)
+project.stage: Production (project.yaml)
 automation_always_ask: scope_changes, file_deletions, schema_changes (default)
 engine: Godot 4.7 (project.yaml)
 testing.strict: logic=true integration=false visual=unset ui=unset config=unset (unset = each skill applies its own default)
 system_overrides: combat=full inventory=minimal
 notes: none
-Values above are fully resolved (local -> yaml -> legacy -> default). Use as-is.
+Values above are fully resolved (local -> yaml -> documented default). Use as-is.
 An inline --review flag, if passed, overrides review_mode.
 === end Codex Game Studios config ===
 ```
@@ -40,9 +40,12 @@ wrong value diagnosable — `review_mode: solo (rigor:minimal)` when `project.ya
 |---|---|---|
 | 1 | `project.local.yaml` | any setting on the `$project-settings --local` whitelist (15 keys — `modes.review_mode`, `modes.automation`, `modes.automation_always_ask`, `team.size`, all five `testing.strict.*`, `performance.enforce`, `features.session_state`, `features.token_budget_warn_at`, `features.read_guard`, `features.read_guard_kb`, `updates.check`) |
 | 2 | `project.yaml` | all keys |
-| 3 | legacy plain-text mirror | `modes.review_mode` → `production/review-mode.txt`; `project.stage` → `production/stage.txt` |
+| 3 | legacy plain-text mirror | `modes.review_mode` → `production/review-mode.txt` |
 | 4 | **`modes.rigor` expansion** | the six knobs `rigor` fronts — `modes.workflow`, `docs.density`, `qa.level`, `modes.story_granularity`, `modes.review_mode`, `team.size` |
 | 5 | documented default | the table below |
+
+`project.stage` is a shared setting sourced only from `project.yaml`. If it is
+absent, it remains unset; `project.local.yaml` cannot override it.
 
 An **enum-invalid value does not win** — the chain continues past it and the
 rejected value is named on the `notes:` line. A typo degrades to the documented

@@ -71,7 +71,7 @@ track, and the judgement calls.
 - Count level designs in `design/levels/`
 
 **Source Code** (the code root — `src/` Godot and Web, `Assets/` Unity, `Source/` Unreal; resolve per `<studio-package>/resources/studio/docs/code-root-resolution.md`):
-- Count source files (language-agnostic)
+- Count only source files with meaningful, non-whitespace content; empty installer files are not code evidence
 - Identify major systems (directories with 5+ files)
 - Check for core/, gameplay/, ai/, networking/, ui/ directories
 - Estimate lines of code (rough scale)
@@ -102,7 +102,19 @@ track, and the judgement calls.
 
 ### 2. Classify Project Stage
 
-Based on scanned artifacts, determine stage. Check `project.stage` in `project.yaml` first (if present); else `production/stage.txt` (legacy fallback) — either is an explicit override from `$check-stage-readiness`. Otherwise, auto-detect using these heuristics (check from most-advanced backward):
+Based on scanned artifacts, determine the **observed maturity**. Read the
+configured stage only from `project.stage` in `project.yaml`. If it is set, it
+is the configured stage; compare it with artifact observations and report any
+disagreement. If it is unset, use the artifact heuristics below as an assessment
+only. This skill never writes an inferred stage to `project.yaml` and never runs
+`set-stage.sh`.
+
+Before counting source files or documents as evidence, confirm that at least one
+candidate contains meaningful, non-whitespace content. Ignore empty installer
+files. If the code root cannot be resolved, report the code-based maturity as
+NOT ASSESSED rather than treating it as zero.
+
+Use the following heuristics from most-advanced backward:
 
 > **Always run the heuristics, even when a stage is configured — then COMPARE.**
 > The configured value is authoritative for what the stage *is*; it is not
@@ -122,9 +134,9 @@ Based on scanned artifacts, determine stage. Check `project.stage` in `project.y
 >
 > **A disagreement makes Stage Confidence CONCERNS** (step 4) — ambiguous
 > signals by definition — however complete the artifacts are. One exception: at
-> `workflow: minimal` nothing runs `$check-stage-readiness`, so the configured stage stays
-> where `$start` set it. There, report the observed stage and say the configured
-> one is not advanced at this tier; that lag is expected, not a disagreement.
+> `workflow: minimal` nothing runs `$check-stage-readiness`, so a configured
+> stage is not advanced at this tier; an unset stage remains unset. Report the
+> observed maturity and keep it separate from the configured stage.
 
 | Stage | Indicators |
 |-------|-----------|
@@ -160,13 +172,17 @@ for gaps the tier above says to surface):
 ### 4. Generate Stage Report
 
 Use template: `<studio-package>/resources/studio/docs/templates/project-stage-report.md`
+for the report body, but replace its single stage line with separate configured
+stage and observed-maturity lines as shown below. Never treat observed maturity
+as a configured stage.
 
 **Report structure**:
 ```markdown
 # Project Stage Analysis
 
 **Date**: [date]
-**Stage**: [Concept/Systems Design/Technical Setup/Pre-Production/Production/Polish/Release]
+**Configured stage**: [value from project.yaml, or "Not set"]
+**Observed maturity**: [Concept/Systems Design/Technical Setup/Pre-Production/Production/Polish/Release, based on artifacts]
 **Stage Confidence**: [PASS — clearly detected / CONCERNS — ambiguous signals / NOT ASSESSED — a check the stage depends on did not run / FAIL — critical gaps block progress]
 
 ## Completeness Overview

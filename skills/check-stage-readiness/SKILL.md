@@ -12,7 +12,7 @@ Ask when a workflow decision needs user input. Delegate independent work to Code
 
 For version-specific engine checks, use `engine.name` and `engine.version` from `project.yaml` with `$setup-engine reference <engine> [page]`. Report uncovered claims as `NOT ASSESSED`.
 
-Resolve `review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides` with `studio.py resolve-config --keys review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides`; pass keys as data. If unavailable, read `project.local.yaml` then `project.yaml`.
+Resolve `review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides` with `studio.py resolve-config --keys review_mode,workflow,qa.level,testing.strict,performance.enforce,team.size,project.stage,system_overrides`; pass keys as data. If unavailable, read settings from `project.local.yaml` then `project.yaml`; read `project.stage` only from `project.yaml`.
 Apply `--review` to override the resolved `review_mode`.
 
 # Phase Gate Validation
@@ -35,7 +35,7 @@ The project progresses through these stages:
 6. **Polish** — Performance, playtesting, bug fixing
 7. **Release** — Launch prep, certification
 
-**When a gate passes** (or the user explicitly accepts a CONCERNS verdict's risks — Section 6), update the stage in both `project.yaml` (set `project.stage: <new-stage>`) AND write the new stage name to `production/stage.txt` (single line, e.g. `Production`). Dual-write keeps backward compatibility with hooks that haven't migrated yet. This updates the status line immediately.
+**When a gate passes** (or the user explicitly accepts a CONCERNS verdict's risks — Section 6), update only `project.stage` in `project.yaml`. Read the value back through the shared project-state reader. Ignore and leave any existing `production/stage.txt` untouched.
 
 ---
 
@@ -84,10 +84,16 @@ when set explicitly (a full-rigor project gets the `studio` set; lighter tiers
 get `individual`).
 
 - **With argument**: `$check-stage-readiness production` — validate readiness for that specific phase
-- **No argument**: Auto-detect current stage using the same heuristics as
-  `$assess-project-stage`, then **confirm with the user before running**:
+- **No argument, stage set**: Use `project.stage` from `project.yaml` and confirm
+  the detected transition with the user before running.
+- **No argument, stage unset**: Diagnose maturity from substantive game artifacts
+  using `$assess-project-stage`, cite the evidence, and ask the user to confirm
+  the estimated current stage and proposed transition. Do not write that estimate.
+  If they decline or choose another stage, stop or run only the gate they select;
+  do not infer consent from silence. An empty setup is not an artifact-based stage.
 
-  Ask with the question tool:
+For either path, ask with the question tool:
+
   - Prompt: "Detected stage: **[current stage]**. Running gate for [Current] → [Next] transition. Is this correct?"
   - Options:
     - `[A] Yes — run this gate`

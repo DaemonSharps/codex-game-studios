@@ -1,14 +1,14 @@
 # $check-stage-readiness — Handoff Contract
 
 ## Role in Pipeline
-Validates whether the project is ready to advance from one development stage to the next by auditing required artifacts and quality checks, producing a PASS / NOT ASSESSED / CONCERNS / FAIL verdict (NOT ASSESSED outranks PASS — a gate that could not check part of its scope has not established readiness; see SKILL.md's verdict section for the precedence order), and — on PASS with user confirmation, or on CONCERNS when the user explicitly accepts the listed risks — writing the new stage name to `project.stage` in `project.yaml` (and legacy `production/stage.txt` for backward compatibility).
+Validates whether the project is ready to advance from one development stage to the next by auditing required artifacts and quality checks, producing a PASS / NOT ASSESSED / CONCERNS / FAIL verdict (NOT ASSESSED outranks PASS — a gate that could not check part of its scope has not established readiness; see SKILL.md's verdict section for the precedence order), and — on PASS with user confirmation, or on CONCERNS when the user explicitly accepts the listed risks — writing the new stage name to `project.stage` in `project.yaml` only.
 
 ## Inputs Required
 
 ### Files That Must Exist
 | File | Required Fields / Sections | Read-Only? |
 |------|---------------------------|-----------|
-| `project.yaml` (`project.stage`, fallback `production/stage.txt`) | Stage name (used when no argument provided, to auto-detect current stage) | Yes |
+| `project.yaml` (`project.stage`; absent remains unset) | Stage name (used when set; when absent, stage maturity is estimated from artifacts and confirmed with the user) | Yes |
 | `project.yaml` (`modes.workflow`, which follows `modes.rigor` — `minimal` by default; `workflow_overrides.system_overrides.*`, `workflow_overrides.art_bible_strict`) | Workflow tier — selects the per-gate artifact checklist (Section 2b); per-system overrides resolved when validating MVP GDDs | Yes |
 | `$setup-engine reference <engine> VERSION.md` | Engine version, post-cutoff risk levels (read during engine validation checks) | Yes |
 | `project.yaml` and `docs/architecture/control-manifest.md` | Machine settings and project coding constraints used in quality checks | Yes |
@@ -25,7 +25,7 @@ Validates whether the project is ready to advance from one development stage to 
 | Polish → Release | Full story test evidence for all Must Have stories, QA sign-off report, localization check, `production/qa/` QA plan, release checklist output, changelog, the newest full-scope `production/security/security-audit-*.md` (plus any later `quick` re-run) |
 
 ### Preconditions
-- The target phase argument must be one of: `systems-design`, `technical-setup`, `pre-production`, `production`, `polish`, `release`; if omitted, auto-detects from `project.stage` in `project.yaml` (fallback `production/stage.txt`) and validates the next transition
+- The target phase argument must be one of: `systems-design`, `technical-setup`, `pre-production`, `production`, `polish`, `release`; if omitted, uses `project.stage` from `project.yaml`; when absent, estimates maturity from substantive game artifacts, presents evidence and asks the user to confirm the estimate before validating the transition
 - The skill does not require any prior skill to have run in the same session, but it will surface missing prerequisites (e.g., missing ADRs, missing playtest reports) as blockers in the verdict
 
 ## Outputs Produced
@@ -34,20 +34,20 @@ Validates whether the project is ready to advance from one development stage to 
 | File | Guaranteed Fields / Sections | Notes |
 |------|------------------------------|-------|
 | `production/gate-checks/gate-[phase]-[date].md` (or path chosen by user) | Full checklist with per-item status, Blockers list, Recommendations, Verdict, Chain-of-Verification note | written after completing the requested gate assessment |
-| `project.yaml` (`project.stage`) + legacy `production/stage.txt` | New stage name (dual-write for backward compat) | written ONLY when the verdict is PASS and the user explicitly confirms, or the verdict is CONCERNS and the user explicitly accepts the listed risks; never written on FAIL or NOT ASSESSED |
+| `project.yaml` (`project.stage`) | New stage name | written ONLY when the verdict is PASS and the user explicitly confirms, or the verdict is CONCERNS and the user explicitly accepts the listed risks; never written on FAIL or NOT ASSESSED |
 
 ### Output Guarantees
 - The gate report always contains: artifact checklist (with file sizes or "MISSING"), quality check results, list of blockers (empty if PASS), recommendations, and the Chain-of-Verification note — plus an `### Accepted Risks` section (each concern, accepted by the user, dated) when the user advanced on CONCERNS
-- `project.stage` (and legacy `production/stage.txt`) is updated to the new stage name only on a confirmed PASS, or on CONCERNS after the user explicitly accepts the risks — never speculatively
+- `project.stage` is updated to the new stage name only on a confirmed PASS, or on CONCERNS after the user explicitly accepts the risks — never speculatively
 - Any item that cannot be automatically verified is marked `MANUAL CHECK NEEDED` and the user is asked before the verdict is finalized
 
 ## Immutability Rules
 - READS but does NOT modify: all GDDs in `design/gdd/`, all ADRs in `docs/architecture/`, `docs/architecture/control-manifest.md`, `docs/architecture/tr-registry.yaml`, `project.yaml`, `$setup-engine reference <engine> VERSION.md`, `$setup-engine reference <engine> deprecated-apis.md`, all story files in `production/epics/`, all sprint files in `production/sprints/`, all playtest files in `production/qa/playtests/`, source files in the code root (Grep only), test files under the engine's test root (run via Bash)
-- MODIFIES: `project.yaml` (`project.stage` only) + legacy `production/stage.txt` (both on a confirmed PASS or an accepted CONCERNS override only), `production/gate-checks/[report].md` (new file, with user approval)
+- MODIFIES: `project.yaml` (`project.stage` only, on a confirmed PASS or an accepted CONCERNS override), `production/gate-checks/[report].md` (new file, with user approval)
 - Does NOT modify story files, ADRs, GDDs, or any source/test code
 
 ## Hard Constraints (Never Violate)
-- Never writes stage (either `project.yaml` `project.stage` or legacy `production/stage.txt`) unless the verdict is PASS and the user has explicitly confirmed advancement, or the verdict is CONCERNS and the user has explicitly accepted every listed risk (recorded in the report's `### Accepted Risks`)
+- Never writes `project.stage` unless the verdict is PASS and the user has explicitly confirmed advancement, or the verdict is CONCERNS and the user has explicitly accepted every listed risk (recorded in the report's `### Accepted Risks`)
 - Never writes stage on a FAIL or NOT ASSESSED verdict under any circumstances — no override turns either into a stage change
 - Never auto-advances stage — even a PASS verdict requires explicit user confirmation before the file is written
 - Never assumes PASS for items that cannot be automatically verified — always marks them `MANUAL CHECK NEEDED` and asks the user
@@ -70,11 +70,11 @@ Validates whether the project is ready to advance from one development stage to 
 | Production → Polish | `$perf-profile`, `$playtest-report`, `$smoke-check` |
 | Polish → Release | `$launch-checklist`, `$release-game` (the release checklist, changelog and security audit are done before this gate) |
 
-- Downstream skills read `project.stage` from `project.yaml` (fallback `production/stage.txt`) to confirm their phase is active before proceeding
+- Downstream skills read `project.stage` from `project.yaml` to confirm their phase is active before proceeding
 - `$create-epics` reads `docs/architecture/control-manifest.md` — required at `full`, read if present at `standard` — and the Pre-Production → Production gate checks it
 
 ## Known Fragile Points
-- `project.stage` in `project.yaml` (with legacy `production/stage.txt` as fallback) is the authoritative stage indicator — if either is manually edited to a wrong value outside of `$check-stage-readiness`, auto-detection in future sessions will be incorrect; never edit them outside `$check-stage-readiness`'s stage write
+- `project.stage` in `project.yaml` (without a legacy-file fallback) is the authoritative stage indicator — if manually edited to a wrong value outside of `$check-stage-readiness`, auto-detection in future sessions will be incorrect; never edit it outside `$check-stage-readiness`'s stage write
 - The Production → Polish gate runs the test suite via Bash. If the test runner command is not configured or fails to start (e.g. gdUnit4 is not installed at `addons/gdUnit4/`), the test check yields `NOT ASSESSED`, which outranks PASS — so the gate cannot advance a stage on the strength of a suite that never ran. With a concern also found, the verdict is CONCERNS, and its override is not offered while that check is NOT ASSESSED
 - The Pre-Production → Production gate has a hard Vertical Slice validation block; any subjective checklist item (e.g., "core mechanic feels good") requires the person's answer to a question — if the user answers without playing the build, a false PASS is possible
 - Gate report files in `production/gate-checks/` are not validated for completeness by any downstream skill; a partial report written due to a session interruption will look identical to a complete one

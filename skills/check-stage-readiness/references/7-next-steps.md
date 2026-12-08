@@ -10,7 +10,7 @@
 - 7. Closing Next-Step Widget: per gate, and the `workflow: minimal` route
 - 8. Follow-Up Actions
 
-After the verdict is presented and any stage update is complete (project.yaml + stage.txt), close with a next-step question, asked with the question tool.
+After the verdict is presented and any confirmed stage update in project.yaml is complete, close with a next-step question, asked with the question tool.
 
 **Tailor the options to the gate that just ran.** The argument names the phase
 being entered, so `$check-stage-readiness systems-design` is the Concept → Systems Design gate.

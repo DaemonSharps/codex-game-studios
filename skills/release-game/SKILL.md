@@ -30,6 +30,14 @@ Apply `--review` to override the resolved `review_mode`.
 `team.size` controls parallelism only: `individual` keeps work sequential, `small` parallelizes independent work where useful, and `studio` may assign one built-in subagent to each independent workstream. It never selects a named role pool. Use `worker` for bounded authoring and implementation, and `explorer` for read-only reviews.
 
 Follow shared skill guidance for approval boundaries. Ask about new creative decisions and scope changes; after the approved scope is clear, complete its deliverables and checks without per-phase or per-file permission prompts. Publishing, deployment, release, overwrite and Git history changes require their own approval.
+
+## Project stage preflight
+
+Before delegating or writing release artifacts, resolve `project.stage` with `studio.py resolve-config --keys project.stage` and record the value and source. Only `project.yaml` is authoritative; `project.local.yaml` cannot override it and `production/stage.txt` is ignored.
+
+- If the value is unset, report `NOT ASSESSED — project stage is unset` and stop the release workflow. Ask the owner to run `$check-stage-readiness release` and confirm the transition before retrying.
+- If the value is invalid, report the configured value and allowed stages (`Concept`, `Systems Design`, `Technical Setup`, `Pre-Production`, `Production`, `Polish`, `Release`) and stop. Never infer `Concept` or use a legacy file.
+- Proceed only when the resolved value is `Release`. Require the most recent stage-gate record to show PASS, or CONCERNS explicitly accepted by the user. If it is absent or not successful, report `NOT ASSESSED` or the recorded failure and stop. Preserve this gate evidence in the release plan and go/no-go record.
 ## Workstreams
 
 - Release planning, quality, security, localization, deployment, and post-release checks.
@@ -89,6 +97,7 @@ Launch independent agents in parallel where the pipeline allows it (e.g., Phase 
 
 ### Phase 1: Release Planning
 Delegate to **scope review**:
+- Include the resolved stage (`Release`, source `project.yaml`) and the successful Release gate record path, verdict and date in `production/releases/release-plan-[version].md`.
 - Confirm all milestone acceptance criteria are met
 - Identify any scope items deferred from this release
 - Set the target release date and communicate to team
@@ -128,6 +137,7 @@ spawned, the go/no-go record says `independent technical review sign-off: not ru
 recorded as such and never counted as a sign-off.
 
 Delegate to **scope review**, passing every sign-off collected so far:
+- Include `project.stage: Release` (source: `project.yaml`) and the Release gate record path, verdict and date in `production/releases/go-no-go-[version].md`.
 - Collect sign-off from: QA planning, release planning, deployment automation, security review (if spawned in Phase 3), networking review (if spawned in Phase 3), and independent technical review (if spawned above)
 - Carry a stage-check override, if there was one, into the go/no-go record as its `Stage override:` line
 - Evaluate any open issues — are they blocking or can they ship?
@@ -228,4 +238,4 @@ Verdict: **BLOCKED** — release halted; the stage check stopped it, go/no-go wa
 
 - Monitor post-release dashboards for 48 hours.
 - Run `$retrospective` if significant issues occurred during the release.
-- `project.stage` reads `Release` unless the stage check was overridden: `$check-stage-readiness release` is the Polish → Release readiness gate, run before this skill. After an override the stage still reads what it did. Only `$check-stage-readiness` changes `project.stage` (on a PASS, or a CONCERNS whose risks the user accepted), so this skill never writes it or `production/stage.txt`. `Release` is the terminal stage in the `project.stage` enum — there is no post-launch stage value. Record live/post-launch status in the release report, not in `project.stage`.
+- `$check-stage-readiness release` is the Polish → Release readiness gate and must record its result before this skill. This skill resolves `project.stage` only from `project.yaml`, never writes it, and ignores `production/stage.txt`. `Release` is the terminal stage in the enum — there is no post-launch stage value. Record live/post-launch status in the release report, not in `project.stage`.

@@ -15,3 +15,5 @@ Missing project files or conflicting stage evidence are named; uncertain stage i
 ## Evidence and boundaries
 
 Apply the package-wide quality rubric for invocation, approvals, delegation and NOT ASSESSED checks. Cite the actual files and commands used in the verdict.
+
+Report artifact-derived maturity separately from the configured stage. If `project.stage` is unset, say so and do not write an inferred value. Ignore zero-byte or whitespace-only installer files; never read `production/stage.txt`.

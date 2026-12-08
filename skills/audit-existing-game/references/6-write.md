@@ -59,10 +59,12 @@ Run `$sprint-plan update`
 - [ ] production/sprint-status.yaml created
 
 ### 3d. Set authoritative project stage
-Run `$check-stage-readiness [current-phase]` (the gate into the phase the project is in;
-at Concept there is none — Concept is the default stage, nothing to run)
+Only when the owner has selected the target stage, run
+`$check-stage-readiness [selected-phase]` (at Concept there is no gate). If the
+stage is unset, report observed maturity and ask the owner to confirm a target
+before running a gate. Do not set a stage from the audit's inference.
 **Time**: 5 min
-- [ ] `project.stage` in `project.yaml` written (legacy `production/stage.txt` also updated)
+- [ ] `project.stage` in `project.yaml` written only after an approved gate
 
 ---
 

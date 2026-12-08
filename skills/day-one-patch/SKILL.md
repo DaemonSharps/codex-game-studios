@@ -35,14 +35,13 @@ ships. It is a mini-sprint — not a hotfix, not a full sprint.
 ## Phase 1: Load Release Context
 
 Read:
-- `project.stage` in `project.yaml` (fallback `production/stage.txt`) — confirm project is in Release stage
+- `project.stage` resolved with `studio.py resolve-config --keys project.stage`; record the value and source. Only `project.yaml` is authoritative; do not read `project.local.yaml` or `production/stage.txt` as a fallback.
 - The most recent file in `production/gate-checks/` — read the release gate verdict
 - `production/qa/bugs/*.md` — load all bugs with Status: Open or Fixed — Pending Verification
 - `production/sprints/` most recent — understand what shipped
 - `production/security/security-audit-*.md` most recent — check for any open security items
 
-If the resolved stage (project.yaml → stage.txt) is not `Release` or `Polish`:
-> "Day-one patch prep is for Release-stage projects. Current stage: [stage]. This skill is not appropriate until you are approaching launch."
+If `project.stage` is unset, report `NOT ASSESSED — project stage is unset` and stop; ask the owner to run `$check-stage-readiness release`. If the configured value is invalid, name it and list the allowed stages (`Concept`, `Systems Design`, `Technical Setup`, `Pre-Production`, `Production`, `Polish`, `Release`), then stop. Proceed only when the explicit shared value is `Release`; `Polish` alone is not a Release transition. A legacy `production/stage.txt` is ignored and cannot establish the stage.
 
 **Check the premise, do not assume it.** This whole skill rests on there being a
 gold master that already passed a release gate — that premise is what justifies
@@ -51,15 +50,16 @@ it from the stage value:
 
 - **No file in `production/gate-checks/`**, or none recording a release-gate
   verdict: report `Release gate: NOT ASSESSED — no gate-check record found`. Do
-  not proceed silently. Say plainly that the reduced QA scope below is justified
-  by a gate nobody can find, and ask whether to run `$check-stage-readiness` first or
-  proceed with a full QA pass instead.
+  not proceed. Ask the owner to run `$check-stage-readiness release` and retry
+  only after a successful Release gate record exists.
 - **The most recent record is FAIL, CONCERNS or NOT ASSESSED**: name it and stop.
   A day-one patch on top of a build that never passed its gate is not a day-one
   patch; it is the release gate, arriving late and scoped to the wrong changes.
 - `project.stage: Release` on its own does **not** establish this. The stage is a
   claim about where the project is; the gate record is the evidence that it earned
-  the position.
+  the position. Preserve the successful Release gate path and verdict in the patch
+  record. If the record is missing or unsuccessful, stop with NOT ASSESSED or the
+  recorded failure rather than relying on `stage.txt` or the configured stage.
 
 ---
 
@@ -182,6 +182,8 @@ one, which is the worst possible audience for an unverified change.
 **Target release**: [launch date or "day of launch"]
 **Base build**: [gold master tag or commit]
 **Patch build**: [patch tag or commit]
+**Project stage**: [Release — source: project.yaml]
+**Release gate**: [production/gate-checks/<file> — verdict and date]
 
 ---
 
@@ -201,6 +203,8 @@ one, which is the worst possible audience for an unverified change.
 
 ## QA Sign-Off
 
+**Project stage source**: `project.yaml` — [resolved value]
+**Release gate evidence**: [record path, verdict, date]
 **QA scope**: [Targeted smoke / Broader regression]
 **Verdict**: [PASS / PASS WITH WARNINGS / NOT ASSESSED]
 **Independent QA review**: [subagent result and evidence]

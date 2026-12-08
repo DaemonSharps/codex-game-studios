@@ -1,15 +1,36 @@
 {
   "name": "codex-game-studios",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Game development workflows for Codex, from prototype to playtest and release.",
   "repository": "https://github.com/DaemonSharps/codex-game-studios",
   "license": "MIT",
+  "author": {
+    "name": "DaemonSharps"
+  },
   "skills": "./skills/",
   "requires_local_executor": true,
   "interface": {
     "displayName": "Codex Game Studios",
-    "shortDescription": "Plan, build, and playtest games in Codex",
-    "category": "Development",
+    "shortDescription": "Build and playtest games",
+    "longDescription": "Turn a game idea into a playable browser prototype, then plan, implement, test, and review a game in a local repository. Codex Game Studios provides guided workflows for Web, Godot, Unity, and Unreal projects. It uses project-owned settings and engine references, and asks before new creative decisions or publication.",
+    "developerName": "DaemonSharps",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Prototype browser games",
+      "Plan game systems",
+      "Implement game features",
+      "Review code and test evidence",
+      "Prepare game releases"
+    ],
+    "websiteURL": "https://github.com/DaemonSharps/codex-game-studios",
+    "supportURL": "https://github.com/DaemonSharps/codex-game-studios/issues",
+    "defaultPrompt": [
+      "Help me turn my game idea into a playable browser prototype.",
+      "I want to start making a game. Help me choose an engine and set up the project.",
+      "Review this game project and suggest the next step."
+    ],
+    "brandColor": "#030F38",
+    "brandColorDark": "#57F9E5",
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png"
   },
