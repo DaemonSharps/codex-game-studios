@@ -11,6 +11,8 @@ Read the [active package context](../../resources/package-context.md) and [share
 
 When the user wants a Unity game, retain the requested engine in the direction and first scope; do not route them to a Web prototype. Use [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md) for what Unity project evidence and version-aware claims can support.
 
+When the user wants an Unreal game, retain Unreal in the direction and first scope; do not route them to a Web prototype. Use [Unreal project workflows](../../resources/studio/engines/unreal/game-workflows.md) for what project evidence and version-aware claims can support.
+
 ## Work from the user's request
 
 1. Identify the player's role, intended experience, and the decision or question the user wants to resolve. Reuse details already given in the conversation or project; do not ask for them again.

@@ -9,7 +9,7 @@ Use the active package containing this skill. Read [package context](../../resou
 
 ### Understand the request
 
-Reuse the idea, player action, controls, and style already supplied. Ask only for a choice that materially changes the game. If the user gave enough to build a small first version, state any harmless assumption and proceed. For Unity, follow [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md): keep the requested engine, use the Unity project structure, and report any Editor-dependent work that cannot be checked.
+Reuse the idea, player action, controls, and style already supplied. Ask only for a choice that materially changes the game. If the user gave enough to build a small first version, state any harmless assumption and proceed. For Unity, follow [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md): keep the requested engine, use the Unity project structure, and report any Editor-dependent work that cannot be checked. For Unreal, follow [Unreal project workflows](../../resources/studio/engines/unreal/game-workflows.md): use the project's Unreal structure and report the exact Editor or tool blocker for checks that cannot run.
 
 Keep the first playable scope small: one clear objective, a short repeatable action, visible feedback, and controls the user can try. Do not introduce new creative direction that would materially change the request without checking first.
 
@@ -29,8 +29,10 @@ Keep the first playable scope small: one clear objective, a short repeatable act
 
 For Unity, put requested C# source under `Assets/` and use commands that the project documents and the environment can run. Do not invent a Unity command or treat source creation as a complete playable project. If the Editor or another required tool is unavailable, state the exact blocker and mark build, launch, and gameplay **NOT ASSESSED**.
 
+For Unreal, follow the project structure and documented commands; do not invent a build command or treat source files as proof of a playable project. If Unreal Editor or another required tool is unavailable, give the exact blocker and mark the affected build, launch, and gameplay checks **NOT ASSESSED**.
+
 ### Report
 
-For Web, give the launch command and controls, link the screenshot, and report exact browser and build/test commands. For Unity, summarize the project files changed and the documented commands available. Separate static validation, automated checks, and observed gameplay. If an Editor or other required tool is unavailable, name it and mark the affected build, launch, or gameplay check **NOT ASSESSED**; do not infer success from files or a successful build. Report any remaining issue with its exact path or error.
+For Web, give the launch command and controls, link the screenshot, and report exact browser and build/test commands. For Unity or Unreal, summarize the project files changed and the documented commands available. Separate static validation, automated checks, and observed gameplay. If an Editor or other required tool is unavailable, name it and mark the affected build, launch, or gameplay check **NOT ASSESSED**; do not infer success from files or a successful build. Report any remaining issue with its exact path or error.
 
 Only prepare a distributable export if requested. A local build for verification does not publish or deploy the game.
