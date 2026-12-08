@@ -1,11 +1,13 @@
 ---
 name: playtest
-description: "Run a focused browser playtest with observable input, or analyze real player notes."
+description: "Run a focused Web or available Unity playtest, or analyze real player notes."
 ---
 
 # Playtest a game
 
-Answer one question about a Web game's behavior from a real browser session or supplied player notes.
+Answer one question about a game's behavior from a real session or supplied player notes. For Web, use a browser session; for Unity, see the Unity-specific evidence limits below.
+
+For Unity, use [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md). Analyze supplied real player notes as notes; if a live run needs an unavailable Editor or tool, state the exact blocker and report gameplay **NOT ASSESSED** without inventing observations.
 
 ## Choose the evidence source
 
