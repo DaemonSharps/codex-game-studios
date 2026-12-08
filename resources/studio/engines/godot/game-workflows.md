@@ -18,5 +18,4 @@ Use this page for the four user-facing game skills when the project is Godot. Wo
 - **playtest:** attempt a player-facing run only when an available Godot executable and usable display path support it. If only headless execution is possible, report that limitation and **NOT ASSESSED** for observed play. Player notes remain a separate evidence source.
 
 ## Source version-specific claims
-
-Before recommending a Godot API or version-sensitive setting, read the matching page under `resources/engine-reference/godot/` (or the game's `.game-studios/engine-reference/godot/` override) and compare the documented coverage with the exact output of `godot --version`. State the source and version it covers. If the installed version is unavailable, differs from the reference, or the relevant behavior is not covered, do not assert compatibility: report **NOT SOURCEABLE** with the missing source/version evidence. A project compatibility feature is not a substitute for this check.
+Use the project documentation or an authoritative source for the exact engine version before relying on a version-specific API. If the version or behavior cannot be confirmed, state the gap and avoid presenting compatibility as established.

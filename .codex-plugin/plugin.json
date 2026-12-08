@@ -1,7 +1,7 @@
 {
   "name": "codex-game-studios",
   "version": "0.4.0",
-  "description": "Game development workflows for Codex, from prototype to playtest and release.",
+  "description": "Four practical game-development skills for design, creation, improvement, and playtesting across Web, Godot, Unity, and Unreal.",
   "repository": "https://github.com/DaemonSharps/codex-game-studios",
   "license": "MIT",
   "author": {
@@ -12,22 +12,21 @@
   "interface": {
     "displayName": "Codex Game Studios",
     "shortDescription": "Build and playtest games",
-    "longDescription": "Turn a game idea into a playable browser prototype, then plan, implement, test, and review a game in a local repository. Codex Game Studios provides guided workflows for Web, Godot, Unity, and Unreal projects. It uses project-owned settings and engine references, and asks before new creative decisions or publication.",
+    "longDescription": "Use four independent skills to design a game, create a playable project, improve an existing game, or investigate player experience. Supports Web, Godot, Unity, and Unreal. No stages, registries, or project hooks.",
     "developerName": "DaemonSharps",
     "category": "Developer Tools",
     "capabilities": [
-      "Prototype browser games",
-      "Plan game systems",
-      "Implement game features",
-      "Review code and test evidence",
-      "Prepare game releases"
+      "Design game concepts and mechanics",
+      "Create playable games across four engines",
+      "Improve existing gameplay and performance",
+      "Playtest games with clear evidence"
     ],
     "websiteURL": "https://github.com/DaemonSharps/codex-game-studios",
     "supportURL": "https://github.com/DaemonSharps/codex-game-studios/issues",
     "defaultPrompt": [
-      "Help me turn my game idea into a playable browser prototype.",
-      "I want to start making a game. Help me choose an engine and set up the project.",
-      "Review this game project and suggest the next step."
+      "Help me design a game idea or mechanic.",
+      "Create a playable game in my chosen engine.",
+      "Improve or playtest my existing game."
     ],
     "brandColor": "#030F38",
     "brandColorDark": "#57F9E5",
@@ -36,7 +35,7 @@
   },
   "extensions": {
     "com.openai": {
-      "onboardingSkill": "./skills/game-studios-setup/SKILL.md"
+      "onboardingSkill": "./skills/create-game/SKILL.md"
     }
   }
 }

@@ -28,20 +28,6 @@ TITLE_HTML=$(TITLE="$TITLE" awk 'BEGIN { t = ENVIRON["TITLE"]; s = ""
   print s }')
 TITLE="$TITLE_HTML" awk '{ while ((i = index($0, "@TITLE@")) > 0) $0 = substr($0, 1, i - 1) ENVIRON["TITLE"] substr($0, i + 7); print }' "$STAGE/index.html" > "$STAGE/index.tmp" && mv "$STAGE/index.tmp" "$STAGE/index.html"
 
-cat > "$STAGE/project.yaml" <<'EOF'
-project:
-  name: "Web game"
-engine:
-  name: Web
-  language: TypeScript
-  code_root: src
-  test_root: tests
-commands:
-  run: npm run dev
-  build: npm run build
-  test: npm test
-  smoke: npm run smoke
-EOF
 NODEV=$(node --version 2>/dev/null | tr -d '\r' | head -1)
 if [[ "$NODEV" =~ ^v([0-9]+)\.([0-9]+) ]]; then
   major="${BASH_REMATCH[1]}"; minor="${BASH_REMATCH[2]}"; status=ok

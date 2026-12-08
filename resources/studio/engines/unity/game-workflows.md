@@ -2,8 +2,7 @@
 
 Use this page for the Unity route in `design-game`, `create-game`, `improve-game`,
 and `playtest`. The project is the source of truth for its structure, commands,
-dependencies, and requested target. Do not require Web, the Studio resolver, an
-extra setup skill, or production registries.
+dependencies, and requested target. Follow the requested Unity project and its own documentation.
 
 ## Identify the project and its version
 
@@ -32,15 +31,7 @@ extra setup skill, or production registries.
 - For an existing game, use the project's own structure and documented scripts.
   Make the smallest requested change in `Assets/` and matching tests where the
   project provides them. Do not scaffold over an existing Unity project.
-- Before making version-specific API claims, check the effective reference for the
-  relevant page: prefer the game's `.game-studios/engine-reference/unity/` page,
-  otherwise use `resources/engine-reference/unity/` from this package. Check that
-  the page actually covers the version in `ProjectVersion.txt`. If it does not,
-  say what is not covered; do not present a guess as sourced guidance.
-- Use only commands documented by the project or confirmed available in its
-  environment. Do not assume `Unity`, Unity Hub, a license, SDK, or a headless
-  build command is installed just because project files exist.
-
+- Before making version-specific API claims, consult project documentation or an authoritative source for the recorded Unity version. If the version or behavior cannot be confirmed, state the gap and do not present compatibility as established.
 ## Check and report honestly
 
 - If a requested Editor operation cannot run, state the exact missing executable,

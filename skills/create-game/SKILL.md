@@ -5,7 +5,7 @@ description: "Create a new playable game from the user's idea, prepare its proje
 
 ## Create a game
 
-Use the active package containing this skill. Read [package context](../../resources/package-context.md) to locate engine resources. Work in the game root the user names; for an empty directory, treat the request itself as the approved direction. Do not require `design-game`, onboarding, project stages, setup skills, registries, or grow workflows.
+Use the active package containing this skill. Read [package context](../../resources/package-context.md) to locate engine resources. Work in the game root the user names; for an empty directory, treat the request itself as the approved direction.
 
 For a Godot request, follow the [Godot workflows](../../resources/studio/engines/godot/game-workflows.md): author the native project without opening the editor and report unavailable engine checks honestly. The starter and helper steps below apply to Web.
 
@@ -25,7 +25,7 @@ Keep the first playable scope small: one clear objective, a short repeatable act
    ```
 
    If the helper reports a collision or failure, preserve the files and report the exact paths. Do not continue as if a complete scaffold exists.
-3. For Web, implement the requested game in the generated project. Replace generic starter behavior with the requested player action and feedback. Keep tuning data in `data/config.json`; keep gameplay logic independently testable in `src/game.ts`. The starter provides a visible canvas and status label plus a real keyboard test; adapt that test to the game's visible objective and feedback. Do not copy hook-driven, manual-clock, single-file-build, or one-shot starter conventions into this route.
+3. For Web, implement the requested game in the generated project. Replace generic starter behavior with the requested player action and feedback. Keep tuning data in `data/config.json`; keep gameplay logic independently testable in `src/game.ts`. The starter provides a visible canvas and status label plus a real keyboard test; adapt that test to the game's visible objective and feedback. Keep the starter implementation direct and focused on the requested game.
 4. For Web, install only this project's pinned dependencies when absent. Installing packages runs third-party scripts and accesses the network: ask the user before the first such install. Do not install game editors for other engines.
 5. For Web, add or adapt unit and browser checks for the core rule and the player's actual keyboard or pointer input. Run `npm run build`, `npm test`, and any project-specific checks that apply. The Playwright check launches the Vite game, presses the real browser key, checks visible feedback and browser errors, and writes `evidence/initial-play.png`; inspect that screenshot as evidence.
 

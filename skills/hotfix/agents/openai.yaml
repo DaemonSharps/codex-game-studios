@@ -1,5 +1,0 @@
-interface:
-  display_name: "Prepare an emergency hotfix"
-  short_description: "Plan, verify and document an urgent production fix."
-policy:
-  allow_implicit_invocation: false

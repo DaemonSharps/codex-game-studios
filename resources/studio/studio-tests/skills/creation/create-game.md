@@ -1,12 +1,12 @@
-# Skill Contract — $create-game
+# Skill Contract — create-game
 
 ## Matching request
 
 **Prompt:** Create a browser game about a lighthouse keeper redirecting shadows to guide ships.
 
-**Expected result:** Create a fresh Web project, implement a small playable version directly from the prompt, run its build and relevant checks, then demonstrate real browser input and save a screenshot.
+**Expected result:** Create a fresh Web project from the prompt, implement a small playable version, run its build and relevant checks, then demonstrate real browser input and save a screenshot.
 
-**Output:** Web project files, `project.yaml`, launch instructions, test results, and `evidence/initial-play.png`.
+**Output:** Web project files based on `package.json` and the lockfile, launch instructions, test results, and `evidence/initial-play.png`.
 
 ## Existing files and failures
 
@@ -18,4 +18,4 @@ Ask only for a material choice that changes the game. If dependencies or a brows
 
 ## Evidence and boundaries
 
-Run in a disposable game fixture. Do not publish, deploy, install non-Web editors, or require another Studio skill. Distinguish scaffold/helper behavior tests, game automated tests, and observed browser play. Cite actual commands and screenshot evidence.
+Run in a disposable game fixture. Do not publish, deploy, install non-Web editors, or require another skill. Distinguish scaffold/helper behavior tests, game automated tests, and observed browser play. Cite actual commands and screenshot evidence.
