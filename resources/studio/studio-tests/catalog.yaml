@@ -631,6 +631,17 @@ skills:
     priority: low
     category: utility
 
+  - name: playtest
+    spec: resources/studio/studio-tests/skills/playtesting/playtest.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: high
+    category: playtesting
+
   - name: milestone-review
     spec: resources/studio/studio-tests/skills/sprint/milestone-review.md
     last_static: ""
