@@ -850,3 +850,14 @@ skills:
     last_category_result: ""
     priority: high
     category: utility
+
+  - name: create-game
+    spec: resources/studio/studio-tests/skills/creation/create-game.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: critical
+    category: creation

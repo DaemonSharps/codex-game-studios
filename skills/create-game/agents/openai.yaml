@@ -1,0 +1,5 @@
+interface:
+  display_name: "Create a game"
+  short_description: "Create and verify a playable Web game"
+policy:
+  allow_implicit_invocation: true
