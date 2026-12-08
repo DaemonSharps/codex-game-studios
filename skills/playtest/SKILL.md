@@ -1,20 +1,20 @@
 ---
 name: playtest
-description: "Run a focused Web or available Unity playtest, or analyze real player notes."
+description: "Run a focused Web, Godot, or available Unity playtest, or analyze real player notes."
 ---
 
 # Playtest a game
 
-Answer one question about a game's behavior from a real session or supplied player notes. For Web, use a browser session; for Unity, see the Unity-specific evidence limits below.
+For Godot, follow the [Godot workflows](../../resources/studio/engines/godot/game-workflows.md) and distinguish a headless check from observed play.
 
-For Unity, use [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md). Analyze supplied real player notes as notes; if a live run needs an unavailable Editor or tool, state the exact blocker and report gameplay **NOT ASSESSED** without inventing observations.
+Answer one question about a game's behavior from a real session or supplied player notes. For Web, use a browser session. For Unity, use [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md); for Godot, follow the linked workflows and distinguish headless checks from observed play. Analyze supplied real player notes as notes; if a live run needs an unavailable Editor or tool, state the exact blocker and report gameplay **NOT ASSESSED** without inventing observations.
 
 ## Choose the evidence source
 
-- If the user asks to run the game and a usable browser is available, do a short live scenario.
+- If the user asks to run a Web game and a usable browser is available, do a short live browser scenario. For Godot, use the Godot-specific route below.
 - If the user supplies player notes, analyze those notes and name them as the source. Do not imply you ran the game.
 - If both are available, clarify which source answers the user's question when that is material; otherwise use the requested source.
-- If neither a runnable game/browser nor real notes are available, report **NOT ASSESSED** and the exact missing access or input. Do not fill gaps with imagined observations.
+- If neither a runnable game with a usable display path nor real notes are available, report **NOT ASSESSED** and the exact missing access or input. Do not fill gaps with imagined observations.
 
 ## Live browser scenario
 
@@ -22,6 +22,10 @@ For Unity, use [Unity project workflows](../../resources/studio/engines/unity/ga
 2. Choose a brief scenario that exercises the relevant control and game situation. Record the starting state, actual browser input, and visible result. A test hook or direct function call alone is not player input.
 3. Inspect the rendered game and capture available evidence, such as a screenshot. A screenshot without exercising input does not establish that controls work.
 4. Report observations as facts, then label interpretations separately. Include what could not be assessed. Do not call a mechanical check proof of enjoyment or usability.
+
+## Godot scenario
+
+Use the linked Godot workflows. Run the project command only if an executable is available; distinguish a headless check from visible, player-facing input. If no visible run is possible, state the blocker and mark observed play **NOT ASSESSED**.
 
 ## Supplied notes
 

@@ -10,6 +10,7 @@ Use `design-game` when the user wants to shape a new game idea, decide how a mec
 Read the [active package context](../../resources/package-context.md) and [shared creative-work guidance](../../resources/studio/docs/creative-work-guidance.md). The package containing this loaded skill is the active package. Resolve its resources relative to this skill; do not search for a second installation or call the legacy YAML configuration helper.
 
 When the user wants a Unity game, retain the requested engine in the direction and first scope; do not route them to a Web prototype. Use [Unity project workflows](../../resources/studio/engines/unity/game-workflows.md) for what Unity project evidence and version-aware claims can support.
+For a Godot project, also follow the [Godot workflows](../../resources/studio/engines/godot/game-workflows.md) for native project facts and version-sensitive claims.
 
 ## Work from the user's request
 
